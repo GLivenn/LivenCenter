@@ -371,6 +371,63 @@ public partial class App : Application
                         setSec?.Execute("overview");
                     }
                 }, logger);
+
+                // 15. Boost Fixes (BoosterX-grade 2-column category rail + expandable real fixes!)
+                await CaptureAsync(Path.Combine(outDir, "15_boost_fixes.png"), () =>
+                {
+                    settingsVm.SetThemeCommand.Execute("Dark");
+                    settingsVm.SelectAccentCommand.Execute("emerald");
+                    settingsVm.AccentIntensityPercent = 60;
+                    if (mainVm.ActiveModuleView is Avalonia.Controls.Control ctrl && ctrl.DataContext is object bvm)
+                    {
+                        var t = bvm.GetType();
+                        t.GetProperty("IsInnerSidebarExpanded")?.SetValue(bvm, true);
+                        var setSec = t.GetProperty("SetSectionCommand")?.GetValue(bvm) as System.Windows.Input.ICommand;
+                        setSec?.Execute("fixes");
+                        if (t.GetProperty("VisibleFixes")?.GetValue(bvm) is System.Collections.IEnumerable fixes)
+                        {
+                            foreach (var f in fixes)
+                            {
+                                f.GetType().GetProperty("IsExpanded")?.SetValue(f, true);
+                                break;
+                            }
+                        }
+                    }
+                }, logger);
+
+                // 16. Boost Unavailable tab (unsupported parameters cleanly isolated here!)
+                await CaptureAsync(Path.Combine(outDir, "16_boost_unavailable.png"), () =>
+                {
+                    if (mainVm.ActiveModuleView is Avalonia.Controls.Control ctrl && ctrl.DataContext is object bvm)
+                    {
+                        var setSec = bvm.GetType().GetProperty("SetSectionCommand")?.GetValue(bvm) as System.Windows.Input.ICommand;
+                        setSec?.Execute("unavailable");
+                    }
+                }, logger);
+
+                // 17. Boost Global Cross-Tab Search (search box below Boost title + highlighted tab badges + inline results!)
+                await CaptureAsync(Path.Combine(outDir, "17_boost_global_search.png"), () =>
+                {
+                    if (mainVm.ActiveModuleView is Avalonia.Controls.Control ctrl && ctrl.DataContext is object bvm)
+                    {
+                        var t = bvm.GetType();
+                        t.GetProperty("GlobalSearchQuery")?.SetValue(bvm, "Обновлен");
+                    }
+                }, logger);
+
+                // 18. Boost Overview scrolled down (verifies Temp Disk card + 2x2 Hardware specs + fixed Power Plan parentheses!)
+                await CaptureAsync(Path.Combine(outDir, "18_boost_overview_bottom.png"), () =>
+                {
+                    if (mainVm.ActiveModuleView is Avalonia.Controls.Control ctrl && ctrl.DataContext is object bvm)
+                    {
+                        var t = bvm.GetType();
+                        t.GetProperty("GlobalSearchQuery")?.SetValue(bvm, string.Empty);
+                        var setSec = t.GetProperty("SetSectionCommand")?.GetValue(bvm) as System.Windows.Input.ICommand;
+                        setSec?.Execute("overview");
+                        var sv = ctrl.FindControl<Avalonia.Controls.ScrollViewer>("OverviewScrollViewer");
+                        if (sv != null) sv.Offset = new Vector(0, 600);
+                    }
+                }, logger);
             }
         }
         catch (Exception ex)

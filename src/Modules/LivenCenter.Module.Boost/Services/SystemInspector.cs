@@ -38,11 +38,71 @@ public sealed partial class SystemInspector
         public ulong ullAvailExtendedVirtual;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct PerformanceInformation
+    {
+        public uint cb;
+        public nuint CommitTotal;
+        public nuint CommitLimit;
+        public nuint CommitPeak;
+        public nuint PhysicalTotal;
+        public nuint PhysicalAvailable;
+        public nuint SystemCache;
+        public nuint KernelTotal;
+        public nuint KernelPaged;
+        public nuint KernelNonpaged;
+        public nuint PageSize;
+        public uint HandleCount;
+        public uint ProcessCount;
+        public uint ThreadCount;
+    }
+
     [DllImport("kernel32.dll")]
     private static extern bool GetSystemPowerStatus(out SystemPowerStatus status);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
     private static extern bool GlobalMemoryStatusEx(ref MemoryStatusEx lpBuffer);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool K32GetPerformanceInfo(out PerformanceInformation pi, uint cb);
+
+    public static LiveMemorySnapshot ReadLiveMemoryInfo()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            try
+            {
+                var cb = (uint)Marshal.SizeOf<PerformanceInformation>();
+                if (K32GetPerformanceInfo(out var pi, cb) && pi.PageSize > 0)
+                {
+                    var pageSize = (double)pi.PageSize;
+                    var totalMb = (long)Math.Round((double)pi.PhysicalTotal * pageSize / (1024.0 * 1024.0));
+                    var availMb = (long)Math.Round((double)pi.PhysicalAvailable * pageSize / (1024.0 * 1024.0));
+                    var usedMb = Math.Max(0, totalMb - availMb);
+                    var rawCacheMb = (long)Math.Round((double)pi.SystemCache * pageSize / (1024.0 * 1024.0));
+                    var cachedMb = Math.Clamp(rawCacheMb, 0, availMb);
+                    var freeMb = Math.Max(0, availMb - cachedMb);
+                    return new LiveMemorySnapshot(totalMb, usedMb, cachedMb, availMb, freeMb);
+                }
+            }
+            catch { }
+
+            try
+            {
+                var mem = new MemoryStatusEx { dwLength = (uint)Marshal.SizeOf<MemoryStatusEx>() };
+                if (GlobalMemoryStatusEx(ref mem))
+                {
+                    var totalMb = (long)Math.Round(mem.ullTotalPhys / (1024.0 * 1024.0));
+                    var availMb = (long)Math.Round(mem.ullAvailPhys / (1024.0 * 1024.0));
+                    var usedMb = Math.Max(0, totalMb - availMb);
+                    return new LiveMemorySnapshot(totalMb, usedMb, 0, availMb, availMb);
+                }
+            }
+            catch { }
+        }
+
+        return new LiveMemorySnapshot(0, 0, 0, 0, 0);
+    }
 
     public SystemEnvironmentInfo Inspect()
     {
@@ -117,11 +177,14 @@ public sealed partial class SystemInspector
 
         try
         {
-            var mem = new MemoryStatusEx { dwLength = (uint)Marshal.SizeOf<MemoryStatusEx>() };
-            if (GlobalMemoryStatusEx(ref mem))
+            var memSnap = ReadLiveMemoryInfo();
+            if (memSnap.TotalMb > 0)
             {
-                info.TotalRamGb = Math.Round(mem.ullTotalPhys / (1024.0 * 1024.0 * 1024.0), 1);
-                info.AvailableRamGb = Math.Round(mem.ullAvailPhys / (1024.0 * 1024.0 * 1024.0), 1);
+                info.TotalRamMb = memSnap.TotalMb;
+                info.AvailableRamMb = memSnap.AvailableMb;
+                info.CachedRamMb = memSnap.CachedMb;
+                info.TotalRamGb = Math.Round(memSnap.TotalMb / 1024.0, 1);
+                info.AvailableRamGb = Math.Round(memSnap.AvailableMb / 1024.0, 1);
             }
         }
         catch { }
@@ -329,7 +392,7 @@ public sealed partial class SystemInspector
         ProbeNicPowerSaving(info);
 
         // Real probe for presence of all services referenced in catalog
-        foreach (var svc in new[] { "DiagTrack", "dmwappushservice", "WerSvc", "SysMain", "WSearch", "Spooler", "ShellHWDetection", "WinDefend", "wuauserv", "MapsBroker", "NvTelemetryContainer" })
+        foreach (var svc in new[] { "DiagTrack", "dmwappushservice", "WerSvc", "SysMain", "WSearch", "Spooler", "ShellHWDetection", "WinDefend", "wuauserv", "MapsBroker", "NvTelemetryContainer", "lfsvc" })
         {
             if (ReadServiceStartType(svc).HasValue)
                 info.PresentServices.Add(svc);
@@ -491,7 +554,7 @@ public sealed partial class SystemInspector
             if (!anyPresent)
             {
                 var names = string.Join(", ", svcOps.Select(o => o.ServiceName));
-                return (false, $"Служба ({names}) отсутствует в вашей сборке Windows", $"Service ({names}) is not installed on this Windows build");
+                return (false, $"Служба ({names}) отсутствует в текущей редакции Windows", $"Service ({names}) is not present in this Windows installation");
             }
         }
 
@@ -671,7 +734,8 @@ public sealed partial class SystemInspector
     [GeneratedRegex(@"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")]
     private static partial Regex GuidRegex();
 
-    [GeneratedRegex(@"\(([^)]+)\)")]
+    // Matches outer parentheses cleanly even when power plan name itself contains nested parentheses like "Balanced (LLC)"!
+    [GeneratedRegex(@"\((.+)\)\s*$")]
     private static partial Regex PowerPlanNameRegex();
 
     [GeneratedRegex(@"0x([0-9a-fA-F]{8})")]

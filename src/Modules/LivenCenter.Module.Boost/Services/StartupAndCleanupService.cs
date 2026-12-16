@@ -30,7 +30,7 @@ public sealed class StartupAndCleanupService
         ("Microsoft.Getstarted", "Tips (Советы)", "Обучающие карточки Windows", "Windows Tips & onboarding", true, null, null),
         ("Microsoft.WindowsFeedbackHub", "Feedback Hub", "Центр отзывов и телеметрии Microsoft", "Microsoft Feedback Hub", true, null, null),
         ("Microsoft.MicrosoftOfficeHub", "Microsoft 365 (Office Hub)", "Рекламный ярлык подписки Office 365", "Office 365 promo launcher", true, null, null),
-        ("Microsoft.OutlookForWindows", "Новый Outlook (веб-клиент)", "Предустановленный веб-почтовик Win11 24H2+", "Preinstalled web Outlook client", true, null, null),
+        ("Microsoft.OutlookForWindows", "Новый Outlook (веб-клиент)", "Предустановленный веб-почтовик Windows 11", "Preinstalled web Outlook client", true, null, null),
         ("Microsoft.WindowsCommunicationsApps", "Почта и Календарь", "Классическая почта Windows", "Windows Mail & Calendar", true, null, null),
         ("Microsoft.WindowsMaps", "Карты Windows", "Офлайн-карты Windows", "Windows Maps", true, null, null),
         ("Microsoft.People", "Люди (People)", "Старая адресная книга Microsoft", "Legacy People contacts hub", true, null, null),

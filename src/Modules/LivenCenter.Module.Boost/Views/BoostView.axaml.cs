@@ -25,6 +25,18 @@ public partial class BoostView : UserControl
         }
     }
 
+    private void OnFixHeaderPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+
+        if (sender is Control { DataContext: FixItemViewModel fix })
+        {
+            fix.IsExpanded = !fix.IsExpanded;
+            e.Handled = true;
+        }
+    }
+
     private async void OnAddDefenderExclusionClick(object? sender, RoutedEventArgs e)
     {
         if (DataContext is not BoostViewModel vm) return;

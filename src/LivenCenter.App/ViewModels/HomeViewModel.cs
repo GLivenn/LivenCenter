@@ -32,6 +32,7 @@ public sealed class ModuleCardViewModel : ViewModelBase
     public bool ShowOpenButton => IsInstalled && !HasUpdate && !IsBusy;
 
     public string Description => _entry.Manifest.GetDescription(_loc.CurrentLanguage);
+    public string LongDescription => _entry.Manifest.GetLongDescription(_loc.CurrentLanguage);
     public IReadOnlyList<string> Permissions => _entry.Manifest.GetPermissions(_loc.CurrentLanguage);
     public string SourceSummary
     {
@@ -134,6 +135,7 @@ public sealed class ModuleCardViewModel : ViewModelBase
     public void RefreshLocalization()
     {
         OnPropertyChanged(nameof(Description));
+        OnPropertyChanged(nameof(LongDescription));
         OnPropertyChanged(nameof(Permissions));
         OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(OpenLabel));

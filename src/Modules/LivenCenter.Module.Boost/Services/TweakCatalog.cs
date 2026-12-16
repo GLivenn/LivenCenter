@@ -290,13 +290,60 @@ public static class TweakCatalog
                 Operations = new[]
                 {
                     RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects", "VisualFXSetting", 3, 0),
+                    RegBinary("HKCU", @"Control Panel\Desktop", "UserPreferencesMask", "9012038010000000", "9E3E078012000000"),
                     RegString("HKCU", @"Control Panel\Desktop\WindowMetrics", "MinAnimate", "0", "1"),
                     RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarAnimations", 0, 1),
                     RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\DWM", "EnableAeroPeek", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\DWM", "AlwaysHibernateThumbnails", 0, 1),
                     RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ListviewShadow", 0, 1),
                     RegString("HKCU", @"Control Panel\Desktop", "FontSmoothing", "2", "2"),
                     RegString("HKCU", @"Control Panel\Desktop", "DragFullWindows", "1", "1"),
                     RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "IconsOnly", 0, 0)
+                }
+            },
+            new()
+            {
+                Id = "disable-transparency",
+                Group = BoostSectionGroup.GamingInput,
+                IconKey = "layers",
+                SubGroupRu = "Мышь, ввод и интерфейс",
+                SubGroupEn = "Mouse, Input & Interface",
+                TitleRu = "Отключить системную прозрачность (Acrylic / Mica)",
+                TitleEn = "Disable Windows Transparency Effects (Acrylic / Mica)",
+                DescriptionRu = "Отключает фоновое размытие панели задач, меню «Пуск» и системных окон Windows, снижая нагрузку на композитор DWM и GPU.",
+                DescriptionEn = "Turns off background blur on the taskbar, Start menu, and Windows panels to reduce DWM compositor GPU overhead.",
+                WhatBreaksRu = "Панель задач и меню «Пуск» станут непрозрачными без эффекта размытия.",
+                WhatBreaksEn = "Taskbar and Start menu become solid without blur effects.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "GPU / UI",
+                ImpactTagEn = "GPU / UI",
+                Risk = BoostRiskLevel.Safe,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize", "EnableTransparency", 0, 1)
+                }
+            },
+            new()
+            {
+                Id = "disable-notifications",
+                Group = BoostSectionGroup.GamingInput,
+                IconKey = "bell-off",
+                SubGroupRu = "Мышь, ввод и интерфейс",
+                SubGroupEn = "Mouse, Input & Interface",
+                TitleRu = "Отключить системные уведомления и Центр действий",
+                TitleEn = "Disable System Notifications & Action Center",
+                DescriptionRu = "Отключает всплывающие баннеры уведомлений Windows и панель Центра уведомлений, чтобы они не отвлекали во время работы и игр.",
+                DescriptionEn = "Disables Windows toast notification banners and the Action Center notification panel.",
+                WhatBreaksRu = "Перестанут появляться системные всплывающие уведомления в правом нижнем углу экрана.",
+                WhatBreaksEn = "System toast popups in the bottom-right corner will no longer appear.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Комфорт / Фон",
+                ImpactTagEn = "Focus / Idle",
+                Risk = BoostRiskLevel.Moderate,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\PushNotifications", "ToastEnabled", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Policies\Microsoft\Windows\Explorer", "DisableNotificationCenter", 1, null, revertDelete: true)
                 }
             },
             new()
@@ -393,15 +440,20 @@ public static class TweakCatalog
                 SourceTag = "BoosterX + LLC",
                 Operations = new[]
                 {
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-310093Enabled", 0, 1),
                     RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-338387Enabled", 0, 1),
                     RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-338388Enabled", 0, 1),
                     RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-338389Enabled", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-338393Enabled", 0, 1),
                     RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-353694Enabled", 0, 1),
                     RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-353696Enabled", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SoftLandingEnabled", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SystemPaneSuggestionsEnabled", 0, 1),
                     RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SilentInstalledAppsEnabled", 0, 1),
                     RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "RotatingLockScreenEnabled", 0, 1),
                     RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "RotatingLockScreenOverlayEnabled", 0, 1),
                     RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowSyncProviderNotifications", 0, 1),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\Explorer", "HideRecommendedSection", 1, null, revertDelete: true),
                     RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\CloudContent", "DisableWindowsConsumerFeatures", 1, null, revertDelete: true),
                     RegDword("HKCU", @"SOFTWARE\Policies\Microsoft\Windows\CloudContent", "DisableWindowsSpotlightFeatures", 1, null, revertDelete: true)
                 }
@@ -415,8 +467,8 @@ public static class TweakCatalog
                 SubGroupEn = "Telemetry & AI",
                 TitleRu = "Отключить Windows Copilot и Recall (AI)",
                 TitleEn = "Disable Windows Copilot & Recall (AI)",
-                DescriptionRu = "Через официальные политики Windows 11 отключает встроенного ИИ-ассистента Copilot и фоновый сбор снимков экрана Windows Recall (24H2+).",
-                DescriptionEn = "Uses official Windows 11 policies to disable Windows Copilot and background Recall snapshots (24H2+).",
+                DescriptionRu = "Через официальные политики Windows 11 отключает встроенного ИИ-ассистента Copilot и фоновый сбор снимков экрана Windows Recall.",
+                DescriptionEn = "Uses official Windows 11 policies to disable Windows Copilot and background Windows Recall snapshots.",
                 WhatBreaksRu = "Скроется кнопка Copilot на панели задач и отключится история снимков Recall.",
                 WhatBreaksEn = "Copilot button is hidden and Windows Recall snapshot history is disabled.",
                 Impact = BoostImpactLevel.Medium,
@@ -486,6 +538,31 @@ public static class TweakCatalog
                 Operations = new[]
                 {
                     new TweakOperation { Kind = BoostOperationKind.PowerCoreParkingDisable }
+                }
+            },
+            new()
+            {
+                Id = "disable-power-throttling",
+                Group = BoostSectionGroup.SystemPower,
+                IconKey = "bolt",
+                SubGroupRu = "Электропитание и накопители",
+                SubGroupEn = "Power & Storage",
+                TitleRu = "Отключить Power Throttling процессора",
+                TitleEn = "Disable Windows CPU Power Throttling",
+                DescriptionRu = "Запрещает Windows искусственно снижать частоты и приоритет фоновых потоков (голос в Discord, OBS, аудио-обработка, игровые клиенты).",
+                DescriptionEn = "Prevents Windows from artificially downclocking background threads (Discord voice, OBS, audio processing, launchers).",
+                WhatBreaksRu = "На ноутбуках от батареи увеличит энергопотребление; на стационарных ПК побочных эффектов нет. Требуется перезагрузка.",
+                WhatBreaksEn = "Increases battery draw on laptops; zero side effects on desktop PCs. Requires reboot.",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "1% Low / Стабильность",
+                ImpactTagEn = "1% Low / Stability",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                LaptopSensitive = true,
+                RequiresReboot = true,
+                Operations = new[]
+                {
+                    RegDword("HKLM", @"SYSTEM\CurrentControlSet\Control\Power\PowerThrottling", "PowerThrottlingOff", 1, 0)
                 }
             },
             new()
@@ -622,6 +699,9 @@ public static class TweakCatalog
                 Operations = new[]
                 {
                     RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\DataCollection", "AllowTelemetry", 0, null, revertDelete: true),
+                    RegDword("HKLM", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection", "AllowTelemetry", 0, null, revertDelete: true),
+                    RegDword("HKLM", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection", "MaxTelemetryAllowed", 0, null, revertDelete: true),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\DataCollection", "DisableOneSettingsDownloads", 1, null, revertDelete: true),
                     RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\AdvertisingInfo", "Enabled", 0, 1),
                     RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\System", "EnableActivityFeed", 0, null, revertDelete: true),
                     RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\System", "PublishUserActivities", 0, null, revertDelete: true),
@@ -678,7 +758,11 @@ public static class TweakCatalog
                 {
                     RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors", "DisableLocation", 1, null, revertDelete: true),
                     RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors", "DisableWindowsLocationProvider", 1, null, revertDelete: true),
-                    RegString("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location", "Value", "Deny", "Allow")
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors", "DisableLocationScripting", 1, null, revertDelete: true),
+                    RegString("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location", "Value", "Deny", "Allow"),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location", "ShowGlobalPrompts", 0, 1),
+                    RegString("HKLM", @"SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location", "Value", "Deny", "Allow"),
+                    Svc("lfsvc", 4, 3)
                 }
             },
             new()
@@ -690,21 +774,27 @@ public static class TweakCatalog
                 SubGroupEn = "Privacy & Telemetry",
                 TitleRu = "Отключить облачную синхронизацию Microsoft",
                 TitleEn = "Disable Microsoft Cloud Sync",
-                DescriptionRu = "Отключает фоновую синхронизацию тем, буфера обмена между устройствами и Cross-Device Resume чистыми ключами (без IFEO-хаков).",
-                DescriptionEn = "Disables background settings sync, cross-device clipboard, and Cross-Device Resume via clean policies (zero IFEO hacks).",
+                DescriptionRu = "Отключает фоновую синхронизацию настроек, тем, буфера обмена между устройствами и Cross-Device Resume через официальные параметры Windows.",
+                DescriptionEn = "Disables background settings sync, themes, cross-device clipboard, and Cross-Device Resume via official Windows settings.",
                 WhatBreaksRu = "Темы, обои и буфер обмена перестанут синхронизироваться между несколькими ПК с одним Microsoft-аккаунтом.",
                 WhatBreaksEn = "Themes, wallpapers, and clipboard won't sync across multiple PCs using the same Microsoft account.",
                 Impact = BoostImpactLevel.Low,
                 ImpactTagRu = "Приватность / Фон",
                 ImpactTagEn = "Privacy / Idle",
                 Risk = BoostRiskLevel.Moderate,
-                SourceTag = "LLC (чистая версия)",
                 Operations = new[]
                 {
                     RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync", "SyncPolicy", 5, null, revertDelete: true),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\Personalization", "Enabled", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\BrowserSettings", "Enabled", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\Credentials", "Enabled", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\Language", "Enabled", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\Accessibility", "Enabled", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\Windows", "Enabled", 0, 1),
                     RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\System", "AllowCrossDeviceClipboard", 0, null, revertDelete: true),
                     RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\Messaging", "AllowMessageSync", 0, null, revertDelete: true),
-                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\CrossDeviceResume\Configuration", "IsResumeAllowed", 0, 1)
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\CrossDeviceResume\Configuration", "IsResumeAllowed", 0, 1),
+                    RegDword("HKLM", @"SOFTWARE\Microsoft\PolicyManager\default\Connectivity\DisableCrossDeviceResume", "value", 1, null, revertDelete: true)
                 }
             },
             new()
@@ -931,15 +1021,14 @@ public static class TweakCatalog
                 SubGroupEn = "Background Activity",
                 TitleRu = "Ограничить фоновую работу UWP-приложений",
                 TitleEn = "Restrict Background UWP Store Apps",
-                DescriptionRu = "Запрещает приложениям из Microsoft Store крутиться в фоне, пока вы их сами не откроете (с правильным флагом GlobalUserDisabled=1).",
-                DescriptionEn = "Prevents Microsoft Store UWP apps from running in the background until opened (using proper GlobalUserDisabled=1).",
+                DescriptionRu = "Запрещает приложениям из Microsoft Store работать в фоне, пока вы их не откроете вручную.",
+                DescriptionEn = "Prevents Microsoft Store UWP apps from running in the background until opened manually.",
                 WhatBreaksRu = "Уведомления от приложений из Microsoft Store (Почта, Будильник) будут приходить только при их открытии. Обычные .exe программы не затрагиваются.",
                 WhatBreaksEn = "Notifications from Microsoft Store apps (Mail, Alarms) only arrive while open. Regular .exe desktop apps are unaffected.",
                 Impact = BoostImpactLevel.Medium,
                 ImpactTagRu = "ОЗУ / ЦП",
                 ImpactTagEn = "RAM / CPU",
                 Risk = BoostRiskLevel.Moderate,
-                SourceTag = "BoosterX + LLC (испр.)",
                 Operations = new[]
                 {
                     RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications", "GlobalUserDisabled", 1, 0),
@@ -959,8 +1048,8 @@ public static class TweakCatalog
                 SubGroupEn = "Updates & Drivers",
                 TitleRu = "Запретить автоподмену драйверов через Windows Update",
                 TitleEn = "Block Driver Overwrites via Windows Update",
-                DescriptionRu = "Официальные политики ExcludeWUDriversInQualityUpdate=1 — Windows больше не будет втихую перезатирать ваши свежие драйверы GPU и чипсета старыми версиями.",
-                DescriptionEn = "Official ExcludeWUDriversInQualityUpdate=1 policy prevents Windows Update from silently overwriting your GPU and chipset drivers.",
+                DescriptionRu = "Официальные политики запрещают Центру обновлений втихую перезатирать ваши свежие драйверы видеокарты и чипсета старыми версиями и скачивать метаданные устройств из сети.",
+                DescriptionEn = "Official policies stop Windows Update from silently overwriting your GPU and chipset drivers or downloading device metadata automatically.",
                 WhatBreaksRu = "При подключении нового специфического оборудования драйвер может понадобиться скачать вручную с сайта производителя.",
                 WhatBreaksEn = "New specialized hardware may require manually installing its driver from the manufacturer's website.",
                 Impact = BoostImpactLevel.High,
@@ -968,13 +1057,17 @@ public static class TweakCatalog
                 ImpactTagEn = "GPU Stability",
                 Risk = BoostRiskLevel.Safe,
                 InSafePreset = true,
-                SourceTag = "BoosterX + LLC",
                 Operations = new[]
                 {
                     RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", "ExcludeWUDriversInQualityUpdate", 1, null, revertDelete: true),
                     RegDword("HKLM", @"SOFTWARE\Microsoft\WindowsUpdate\UX\Settings", "ExcludeWUDriversInQualityUpdate", 1, null, revertDelete: true),
                     RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\DriverSearching", "DontSearchWindowsUpdate", 1, null, revertDelete: true),
-                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\DriverSearching", "SearchOrderConfig", 0, null, revertDelete: true)
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\DriverSearching", "DriverUpdateWizardWuSearchEnabled", 0, null, revertDelete: true),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\DriverSearching", "DontPromptForWindowsUpdate", 1, null, revertDelete: true),
+                    RegDword("HKCU", @"SOFTWARE\Policies\Microsoft\Windows\DriverSearching", "DontPromptForWindowsUpdate", 1, null, revertDelete: true),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\DriverSearching", "SearchOrderConfig", 0, null, revertDelete: true),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\Device Metadata", "PreventDeviceMetadataFromNetwork", 1, null, revertDelete: true),
+                    RegDword("HKLM", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Device Metadata", "PreventDeviceMetadataFromNetwork", 1, null, revertDelete: true)
                 }
             },
             new()
@@ -986,15 +1079,14 @@ public static class TweakCatalog
                 SubGroupEn = "Updates & Drivers",
                 TitleRu = "Безопасная пауза автообновлений Windows",
                 TitleEn = "Safe Pause for Automatic Windows Updates",
-                DescriptionRu = "Переводит Центр обновлений в ручной режим уведомлений (AUOptions=2) и ставит официальную паузу обновлений без вырезания служб и без IFEO-хаков. 100% безопасно для будущего апдейта до 26H2!",
-                DescriptionEn = "Switches Windows Update to notify-only (AUOptions=2) with official update pause — zero service breakage or IFEO hacks. Fully safe for future 26H2 upgrades!",
-                WhatBreaksRu = "Windows перестанет сама качать патчи и внезапно перезагружать ПК. Чтобы обновиться до 26H2 позже — просто снимите этот тумблер.",
-                WhatBreaksEn = "Windows won't auto-download patches or force restarts. Toggle off anytime to cleanly upgrade to 26H2+.",
+                DescriptionRu = "Переводит Центр обновлений в ручной режим уведомлений (AUOptions=2) и ставит официальную паузу без повреждения системных служб — полностью совместимо со следующими версиями Windows.",
+                DescriptionEn = "Switches Windows Update to notify-only (AUOptions=2) with an official update pause without breaking system services — fully compatible with future Windows releases.",
+                WhatBreaksRu = "Windows перестанет сама скачивать патчи и внезапно перезагружать ПК. Когда понадобится обновиться до новой версии ОС — просто снимите этот тумблер.",
+                WhatBreaksEn = "Windows won't auto-download patches or force restarts. Whenever you want to upgrade Windows later, simply toggle this off.",
                 Impact = BoostImpactLevel.High,
                 ImpactTagRu = "Комфорт / Фон",
                 ImpactTagEn = "No Forced Reboots",
                 Risk = BoostRiskLevel.Moderate,
-                SourceTag = "BoosterX + LLC (чистая)",
                 CustomProbe = env => env.IsWindowsUpdatePaused,
                 CapabilityCheck = env => env.PresentServices.Count == 0 || env.PresentServices.Contains("wuauserv")
                     ? (true, string.Empty, string.Empty)
@@ -1259,6 +1351,29 @@ public static class TweakCatalog
                     RegDword("HKLM", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Wpad", "WpadOverride", 1, null, revertDelete: true)
                 }
             },
+            new()
+            {
+                Id = "disable-remote-assistance",
+                Group = BoostSectionGroup.ServicesNetwork,
+                IconKey = "shield",
+                SubGroupRu = "Сеть и безопасность",
+                SubGroupEn = "Network & Security",
+                TitleRu = "Отключить Удалённого помощника (Remote Assistance)",
+                TitleEn = "Disable Windows Remote Assistance",
+                DescriptionRu = "Запрещает входящие подключения через встроенную функцию «Удалённый помощник Windows» (fAllowToGetHelp=0), закрывая лишнюю поверхность удалённого доступа.",
+                DescriptionEn = "Blocks incoming Windows Remote Assistance sessions (fAllowToGetHelp=0) to reduce unnecessary remote access surface.",
+                WhatBreaksRu = "Встроенная функция Windows «Пригласить помощника» перестанет принимать подключения (TeamViewer / AnyDesk / RustDesk работают как обычно).",
+                WhatBreaksEn = "Built-in Windows Remote Assistance won't accept invites (TeamViewer / AnyDesk / RustDesk are unaffected).",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Безопасность",
+                ImpactTagEn = "Security",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                Operations = new[]
+                {
+                    RegDword("HKLM", @"SYSTEM\CurrentControlSet\Control\Remote Assistance", "fAllowToGetHelp", 0, 1)
+                }
+            },
 
             // =========================================================================
             // BLOCK 9 — EXPERT 🔴 (BEHIND WARNING & OFF BY DEFAULT)
@@ -1328,8 +1443,8 @@ public static class TweakCatalog
                 TitleEn = "Disable Multi-Plane Overlay (MPO)",
                 DescriptionRu = "Задаёт Dwm\\OverlayTestMode=5. Помогает устранить чёрные экраны, мерцания в браузере и микрофризы при Alt+Tab на проблемных драйверах NVIDIA/AMD.",
                 DescriptionEn = "Sets Dwm\\OverlayTestMode=5 to fix flickering, black screens, and Alt+Tab stutters on affected NVIDIA/AMD drivers.",
-                WhatBreaksRu = "На Windows 11 24H2+ может слегка увеличить задержку вывода в оконном/безрамочном режиме. Включайте, только если реально есть мерцания/статтеры.",
-                WhatBreaksEn = "On Windows 11 24H2+ may slightly increase borderless windowed latency. Enable only if experiencing flicker or stutters.",
+                WhatBreaksRu = "В новых сборках Windows 11 может слегка увеличить задержку вывода в оконном/безрамочном режиме. Включайте, только если реально есть мерцания или статтеры.",
+                WhatBreaksEn = "On modern Windows 11 builds it may slightly increase borderless windowed latency. Enable only if experiencing flicker or stutters.",
                 Impact = BoostImpactLevel.Medium,
                 ImpactTagRu = "Фикс мерцаний",
                 ImpactTagEn = "Flicker Fix",
@@ -1393,6 +1508,7 @@ public static class TweakCatalog
         {
             selected.Remove("power-ultimate");
             selected.Remove("disable-core-parking");
+            selected.Remove("disable-power-throttling");
             selected.Remove("disable-hibernation");
             selected.Remove("disable-pcie-usb-saving");
             selected.Remove("network-disable-powersaving");
@@ -1401,6 +1517,7 @@ public static class TweakCatalog
         {
             selected.Add("power-ultimate");
             selected.Add("disable-core-parking");
+            selected.Add("disable-power-throttling");
             selected.Add("disable-hibernation");
             selected.Add("network-disable-powersaving");
         }
@@ -1469,6 +1586,19 @@ public static class TweakCatalog
             RevertDeleteValue = revertDelete
         };
 
+    private static TweakOperation RegBinary(string hive, string subKey, string name, string applyHex, string? revertHex, bool revertDelete = false)
+        => new()
+        {
+            Kind = BoostOperationKind.RegistrySet,
+            Hive = hive,
+            SubKey = subKey,
+            ValueName = name,
+            ValueKind = BoostRegValueKind.Binary,
+            ApplyValue = applyHex,
+            RevertValue = revertHex,
+            RevertDeleteValue = revertDelete
+        };
+
     private static TweakOperation Svc(string name, int applyStart, int revertStart)
         => new()
         {
@@ -1477,4 +1607,223 @@ public static class TweakCatalog
             ApplyStartType = applyStart,
             RevertStartType = revertStart
         };
+
+    public static IReadOnlyList<BoostFixDefinition> AllFixes { get; } = new List<BoostFixDefinition>
+    {
+        // === NETWORK ===
+        new()
+        {
+            Id = "fix_network",
+            Category = BoostFixCategory.Network,
+            IconKey = "wifi",
+            TitleRu = "Сброс сети (Winsock + IP + DNS)",
+            TitleEn = "Reset Network Stack (Winsock + IP + DNS)",
+            DescriptionRu = "Очищает DNS-кэш и сбрасывает каталоги Winsock и TCP/IP. Помогает при обрывах интернета, ошибках подключения и повисших сокетах.",
+            DescriptionEn = "Flushes DNS cache and resets Winsock & TCP/IP stacks. Fixes connection drops, DNS errors, and stuck sockets.",
+            RebootRecommended = true
+        },
+        new()
+        {
+            Id = "fix_ipv6",
+            Category = BoostFixCategory.Network,
+            IconKey = "globe",
+            TitleRu = "Восстановление IPv6",
+            TitleEn = "Restore IPv6 Connectivity",
+            DescriptionRu = "Возвращает DisabledComponents=0, сбрасывает стек IPv6 и включает привязку ms_tcpip6 на сетевых адаптерах (исправляет проблемы с VPN, Xbox и современными сервисами).",
+            DescriptionEn = "Resets DisabledComponents=0, repairs IPv6 stack, and re-enables ms_tcpip6 adapter bindings (fixes VPN, Xbox, and modern apps).",
+            RebootRecommended = true
+        },
+        new()
+        {
+            Id = "fix_winhttp_proxy",
+            Category = BoostFixCategory.Network,
+            IconKey = "share",
+            TitleRu = "Сброс системного прокси WinHTTP",
+            TitleEn = "Reset System WinHTTP Proxy",
+            DescriptionRu = "Очищает зависшие системные настройки прокси после VPN-клиентов или утилит обхода, восстанавливая работу Microsoft Store и обновлений.",
+            DescriptionEn = "Clears stuck WinHTTP proxy entries left behind by VPNs or tunneling tools so Windows services and Store connect normally."
+        },
+
+        // === UPDATES & STORE ===
+        new()
+        {
+            Id = "fix_wu_services",
+            Category = BoostFixCategory.UpdatesStore,
+            IconKey = "refresh-cw",
+            TitleRu = "Возобновить и починить Центр обновлений Windows",
+            TitleEn = "Resume & Repair Windows Update Services",
+            DescriptionRu = "Снимает паузу обновлений, убирает ограничивающую политику AUOptions и возвращает штатный запуск служб wuauserv, BITS, CryptSvc и msiserver.",
+            DescriptionEn = "Clears update pauses and AUOptions policies, restoring normal startup for wuauserv, BITS, CryptSvc, and msiserver."
+        },
+        new()
+        {
+            Id = "fix_wu_deep",
+            Category = BoostFixCategory.UpdatesStore,
+            IconKey = "download",
+            TitleRu = "Глубокий сброс кэша обновлений (SoftwareDistribution + catroot2)",
+            TitleEn = "Deep Reset Windows Update Cache (SoftwareDistribution + catroot2)",
+            DescriptionRu = "Останавливает службы обновлений, очищает повреждённые папки SoftwareDistribution\\Download и catroot2, затем перезапускает службы. Лечит зависшие патчи и ошибки 0x8007xxxx.",
+            DescriptionEn = "Stops update services, clears corrupted SoftwareDistribution\\Download and catroot2 caches, and restarts services to fix stuck updates."
+        },
+        new()
+        {
+            Id = "fix_store",
+            Category = BoostFixCategory.UpdatesStore,
+            IconKey = "layers",
+            TitleRu = "Сброс и перерегистрация Microsoft Store",
+            TitleEn = "Reset & Re-register Microsoft Store",
+            DescriptionRu = "Запускает штатный wsreset.exe и перерегистрирует пакет Microsoft.WindowsStore, если магазин не открывается или бесконечно крутится загрузка.",
+            DescriptionEn = "Runs wsreset.exe and re-registers Microsoft.WindowsStore when Store fails to open or hangs on downloads."
+        },
+
+        // === SYSTEM ===
+        new()
+        {
+            Id = "fix_explorer",
+            Category = BoostFixCategory.System,
+            IconKey = "monitor",
+            TitleRu = "Перезапуск Проводника (Explorer)",
+            TitleEn = "Restart File Explorer",
+            DescriptionRu = "Перезапускает процесс explorer.exe — мгновенно применяет изменения панели задач и контекстного меню, лечит зависший рабочий стол.",
+            DescriptionEn = "Restarts explorer.exe to instantly apply taskbar/context-menu tweaks and recover a frozen desktop.",
+            RequiresAdmin = false
+        },
+        new()
+        {
+            Id = "fix_iconcache",
+            Category = BoostFixCategory.System,
+            IconKey = "sparkles",
+            TitleRu = "Пересборка кэша иконок и эскизов",
+            TitleEn = "Rebuild Icon & Thumbnail Cache",
+            DescriptionRu = "Удаляет повреждённые базы iconcache_*.db и thumbcache_*.db и перезапускает Проводник. Исправляет белые сломанные ярлыки и чёрные превью.",
+            DescriptionEn = "Clears corrupted iconcache_*.db and thumbcache_*.db files and restarts Explorer to fix blank icons and broken thumbnails."
+        },
+        new()
+        {
+            Id = "fix_sfc_dism",
+            Category = BoostFixCategory.System,
+            IconKey = "wrench",
+            TitleRu = "Проверка и ремонт системных файлов (DISM + SFC)",
+            TitleEn = "Repair System Files (DISM + SFC)",
+            DescriptionRu = "Открывает терминал с официальными командами DISM /RestoreHealth и sfc /scannow для восстановления повреждённых файлов Windows.",
+            DescriptionEn = "Launches DISM /RestoreHealth followed by sfc /scannow in a visible terminal to repair corrupted Windows system files."
+        },
+        new()
+        {
+            Id = "fix_search",
+            Category = BoostFixCategory.System,
+            IconKey = "search",
+            TitleRu = "Восстановление поиска Windows",
+            TitleEn = "Repair Windows Search",
+            DescriptionRu = "Возвращает автоматический запуск службы WSearch и перезапускает процесс SearchHost, если перестал работать поиск в меню «Пуск» или Проводнике.",
+            DescriptionEn = "Restores WSearch service startup and restarts SearchHost when Start menu or Explorer search stops responding."
+        },
+        new()
+        {
+            Id = "fix_fontcache",
+            Category = BoostFixCategory.System,
+            IconKey = "keyboard",
+            TitleRu = "Сброс кэша системных шрифтов (FontCache)",
+            TitleEn = "Rebuild Windows Font Cache",
+            DescriptionRu = "Очищает повреждённый системный кэш шрифтов и перезапускает службу FontCache — лечит артефакты текста, квадраты вместо букв и зависания приложений.",
+            DescriptionEn = "Clears corrupted Windows font cache files and restarts FontCache to fix garbled text or missing glyphs."
+        },
+
+        // === GAMING & DISPLAY ===
+        new()
+        {
+            Id = "fix_directx_cache",
+            Category = BoostFixCategory.GamingDisplay,
+            IconKey = "gpu",
+            TitleRu = "Очистка кэша DirectX и шейдеров GPU",
+            TitleEn = "Reset DirectX & GPU Shader Cache",
+            DescriptionRu = "Очищает кэш шейдеров DirectX, NVIDIA и AMD — помогает убрать статтеры, вылеты и графические артефакты после обновления видеодрайвера.",
+            DescriptionEn = "Clears DirectX, NVIDIA, and AMD shader caches to resolve stutters, crashes, and artifacts after driver updates."
+        },
+        new()
+        {
+            Id = "fix_xbox_services",
+            Category = BoostFixCategory.GamingDisplay,
+            IconKey = "gamepad",
+            TitleRu = "Восстановление служб Xbox и Game Pass",
+            TitleEn = "Restore Xbox & Game Pass Services",
+            DescriptionRu = "Возвращает штатный запуск служб XboxGipSvc, XblAuthManager, XblGameSave и XboxNetApiSvc — исправляет ошибки входа и синхронизации сохранений в Xbox / Minecraft / Forza.",
+            DescriptionEn = "Restores normal startup for XboxGipSvc, XblAuthManager, XblGameSave, and XboxNetApiSvc to fix Game Pass sign-in and cloud saves."
+        },
+        new()
+        {
+            Id = "fix_display_cache",
+            Category = BoostFixCategory.GamingDisplay,
+            IconKey = "overlay",
+            TitleRu = "Сброс конфигурации мониторов и масштабирования",
+            TitleEn = "Reset Monitor Configuration & Scaling Cache",
+            DescriptionRu = "Очищает сохранённую топологию дисплеев в GraphicsDrivers — исправляет «пропавший» второй монитор, сбитую герцовку и баги масштабирования DPI.",
+            DescriptionEn = "Clears saved GraphicsDrivers display topology to fix phantom monitors, stuck refresh rates, and DPI scaling glitches.",
+            RebootRecommended = true
+        },
+
+        // === AUDIO & DEVICES ===
+        new()
+        {
+            Id = "fix_audio",
+            Category = BoostFixCategory.AudioDevices,
+            IconKey = "megaphone",
+            TitleRu = "Перезапуск и восстановление звука Windows",
+            TitleEn = "Restart & Repair Windows Audio Services",
+            DescriptionRu = "Переводит службы AudioEndpointBuilder и Audiosrv в автозапуск и перезапускает их — быстро возвращает пропавший звук без перезагрузки ПК.",
+            DescriptionEn = "Ensures AudioEndpointBuilder and Audiosrv are set to automatic and restarts them to recover missing audio immediately."
+        },
+        new()
+        {
+            Id = "fix_bluetooth",
+            Category = BoostFixCategory.AudioDevices,
+            IconKey = "usb",
+            TitleRu = "Восстановление служб Bluetooth",
+            TitleEn = "Restore Bluetooth Services",
+            DescriptionRu = "Возвращает штатный запуск служб bthserv и BTAGService — помогает, если пропал переключатель Bluetooth или не подключаются наушники и геймпад.",
+            DescriptionEn = "Restores startup for bthserv and BTAGService when Bluetooth disappears or fails to pair headphones and controllers."
+        },
+        new()
+        {
+            Id = "fix_print_spooler",
+            Category = BoostFixCategory.AudioDevices,
+            IconKey = "printer",
+            TitleRu = "Восстановление печати и «Печать в PDF»",
+            TitleEn = "Restore Print Spooler & Print to PDF",
+            DescriptionRu = "Возвращает автоматический запуск службы Spooler — исправляет неработающие принтеры и пропавший виртуальный принтер Microsoft Print to PDF.",
+            DescriptionEn = "Re-enables and starts the Print Spooler service to restore physical printers and Microsoft Print to PDF."
+        },
+
+        // === SECURITY & SERVICES ===
+        new()
+        {
+            Id = "fix_clipboard_sync",
+            Category = BoostFixCategory.SecurityServices,
+            IconKey = "cloud-off",
+            TitleRu = "Восстановление истории буфера обмена (Win+V)",
+            TitleEn = "Restore Clipboard History & Sync (Win+V)",
+            DescriptionRu = "Снимает блокирующую политику буфера, включает историю Win+V и перезапускает службу cbdhsvc.",
+            DescriptionEn = "Clears restrictive clipboard policies, re-enables Win+V history, and restarts the clipboard user service."
+        },
+        new()
+        {
+            Id = "fix_security_center",
+            Category = BoostFixCategory.SecurityServices,
+            IconKey = "shield",
+            TitleRu = "Восстановление Центра безопасности Windows",
+            TitleEn = "Restore Windows Security Center Services",
+            DescriptionRu = "Возвращает автозапуск служб wscsvc и SecurityHealthService, если окно «Безопасность Windows» открывается пустым.",
+            DescriptionEn = "Restores automatic startup for wscsvc and SecurityHealthService when Windows Security shows a blank page."
+        },
+        new()
+        {
+            Id = "fix_wmi",
+            Category = BoostFixCategory.SecurityServices,
+            IconKey = "database",
+            TitleRu = "Проверка и восстановление WMI-репозитория",
+            TitleEn = "Verify & Salvage WMI Repository",
+            DescriptionRu = "Выполняет winmgmt /verifyrepository и /salvagerepository и перезапускает службу Winmgmt — чинит ошибки мониторинга железа и системных утилит.",
+            DescriptionEn = "Runs winmgmt /verifyrepository & /salvagerepository and restarts Winmgmt to fix broken hardware monitoring tools."
+        }
+    };
 }

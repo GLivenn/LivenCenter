@@ -1026,6 +1026,64 @@ public sealed class SecurityAndModuleTests
         }
     }
 
+    [Fact]
+    public void Boost_ZeroStubs_All20FixesHandled_LiveRamAndPowerPlanClean_NoPersonalCopy()
+    {
+        // 1. Every tweak in catalog has at least one real system operation (zero stubs!)
+        Assert.True(TweakCatalog.All.Count >= 53, $"Expected >=53 tweaks, got {TweakCatalog.All.Count}");
+        foreach (var t in TweakCatalog.All)
+        {
+            Assert.True(t.Operations.Count > 0, $"Tweak '{t.Id}' has no operations (stub!)");
+        }
+
+        // 2. Every fix in AllFixes (all 20) is explicitly implemented in BoostEngine runner script (zero stubs!)
+        var script = BoostEngine.BuildHardenedRunnerScript();
+        Assert.Equal(20, TweakCatalog.AllFixes.Count);
+        foreach (var fix in TweakCatalog.AllFixes)
+        {
+            Assert.Contains($"'{fix.Id}'", script, StringComparison.Ordinal);
+        }
+        Assert.Contains("'purge_memory_full'", script, StringComparison.Ordinal);
+
+        // 3. No hardcoded personal/version copy ("26H2", "25H2", "BoosterX", "LLC OS", "IFEO") in catalog UI text
+        var forbidden = new[] { "26H2", "25H2", "BoosterX", "LLC OS", "IFEO" };
+        foreach (var t in TweakCatalog.All)
+        {
+            var allText = $"{t.TitleRu} {t.TitleEn} {t.DescriptionRu} {t.DescriptionEn} {t.WhatBreaksRu} {t.WhatBreaksEn} {t.ImpactTagRu} {t.ImpactTagEn}";
+            foreach (var bad in forbidden)
+                Assert.DoesNotContain(bad, allText, StringComparison.OrdinalIgnoreCase);
+        }
+        foreach (var f in TweakCatalog.AllFixes)
+        {
+            var allText = $"{f.TitleRu} {f.TitleEn} {f.DescriptionRu} {f.DescriptionEn}";
+            foreach (var bad in forbidden)
+                Assert.DoesNotContain(bad, allText, StringComparison.OrdinalIgnoreCase);
+        }
+
+        // 4. Live memory telemetry + balanced PowerPlan regex on Windows
+        if (OperatingSystem.IsWindows())
+        {
+            var ram = SystemInspector.ReadLiveMemoryInfo();
+            Assert.True(ram.TotalMb > 512, $"Unexpected TotalMb={ram.TotalMb}");
+            Assert.True(ram.UsedMb > 0 && ram.UsedMb <= ram.TotalMb);
+            Assert.True(ram.AvailableMb > 0 && ram.AvailableMb <= ram.TotalMb);
+
+            var env = new SystemInspector().Inspect();
+            var openParens = env.ActivePowerPlanName.Count(c => c == '(');
+            var closeParens = env.ActivePowerPlanName.Count(c => c == ')');
+            Assert.Equal(openParens, closeParens);
+        }
+
+        // 5. ModuleManifest LongDescription fallback
+        var manifest = new ModuleManifest
+        {
+            DescriptionRu = "Коротко",
+            LongDescriptionRu = "Подробное описание модуля."
+        };
+        Assert.Equal("Подробное описание модуля.", manifest.GetLongDescription("ru"));
+        Assert.Equal("Коротко", new ModuleManifest { DescriptionRu = "Коротко" }.GetLongDescription("ru"));
+    }
+
     private sealed class FakeHostContext : IHostContext
     {
         public FakeHostContext(string moduleDir) => ModuleDirectory = moduleDir;

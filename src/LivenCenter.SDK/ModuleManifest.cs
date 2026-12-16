@@ -19,6 +19,12 @@ public sealed class ModuleManifest
     [JsonPropertyName("descriptionEn")]
     public string DescriptionEn { get; set; } = string.Empty;
 
+    [JsonPropertyName("longDescriptionRu")]
+    public string LongDescriptionRu { get; set; } = string.Empty;
+
+    [JsonPropertyName("longDescriptionEn")]
+    public string LongDescriptionEn { get; set; } = string.Empty;
+
     [JsonPropertyName("entryAssembly")]
     public string EntryAssembly { get; set; } = string.Empty;
 
@@ -53,6 +59,13 @@ public sealed class ModuleManifest
         => string.Equals(lang, "en", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(DescriptionEn)
             ? DescriptionEn
             : DescriptionRu;
+
+    public string GetLongDescription(string lang)
+    {
+        if (string.Equals(lang, "en", StringComparison.OrdinalIgnoreCase))
+            return !string.IsNullOrWhiteSpace(LongDescriptionEn) ? LongDescriptionEn : GetDescription(lang);
+        return !string.IsNullOrWhiteSpace(LongDescriptionRu) ? LongDescriptionRu : GetDescription(lang);
+    }
 
     public IReadOnlyList<string> GetPermissions(string lang)
         => string.Equals(lang, "en", StringComparison.OrdinalIgnoreCase) && PermissionsEn.Count > 0

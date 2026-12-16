@@ -347,11 +347,15 @@ public sealed partial class BoostEngine
         return ExecutePlanAsync(plan, ct: ct);
     }
 
-    public Task<BoostExecutionResult> ExecuteSingleActionAsync(BoostPlanStep step, CancellationToken ct = default)
+    public Task<BoostExecutionResult> ExecuteSingleActionAsync(
+        BoostPlanStep step,
+        bool isEn = false,
+        Action<int, string>? onProgress = null,
+        CancellationToken ct = default)
     {
         var plan = new BoostExecutionPlan { CreateRestorePoint = false };
         plan.Steps.Add(step);
-        return ExecutePlanAsync(plan, ct: ct);
+        return ExecutePlanAsync(plan, isEn: isEn, onProgress: onProgress, ct: ct);
     }
 
     public Task<BoostExecutionResult> ExecuteStepsAsync(IEnumerable<BoostPlanStep> steps, CancellationToken ct = default)
@@ -996,7 +1000,8 @@ foreach ($step in $plan.Steps) {
                 }
             }
             'purge_standby' {
-                Add-Type -TypeDefinition @"
+                if (-not ('LivenMemoryPurge' -as [type])) {
+                    Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
 public static class LivenMemoryPurge {
@@ -1010,7 +1015,7 @@ public static class LivenMemoryPurge {
     [DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
     [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
     [DllImport("ntdll.dll")] static extern int NtSetSystemInformation(int SystemInformationClass, ref int SystemInformation, int SystemInformationLength);
-    public static int Purge() {
+    public static int RunListCommand(int cmd) {
         IntPtr tok;
         if (!OpenProcessToken(GetCurrentProcess(), 0x0028, out tok)) return -1;
         try {
@@ -1018,14 +1023,51 @@ public static class LivenMemoryPurge {
             if (!LookupPrivilegeValue(null, "SeProfileSingleProcessPrivilege", out luid)) return -2;
             var tp = new TOKEN_PRIVILEGES { PrivilegeCount = 1, Luid = luid, Attributes = 2 };
             AdjustTokenPrivileges(tok, false, ref tp, 0, IntPtr.Zero, IntPtr.Zero);
-            int cmd = 4; // MemoryPurgeStandbyList
             return NtSetSystemInformation(80, ref cmd, sizeof(int));
         } finally { CloseHandle(tok); }
     }
 }
 "@ -ErrorAction Stop
-                $st = [LivenMemoryPurge]::Purge()
-                if ($st -ne 0) { throw "NtSetSystemInformation returned status $st" }
+                }
+                $st = [LivenMemoryPurge]::RunListCommand(4)
+                if ($st -ne 0) { throw "NtSetSystemInformation(Standby) returned status $st" }
+                $applied++
+            }
+            'purge_memory_full' {
+                if (-not ('LivenMemoryPurge' -as [type])) {
+                    Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public static class LivenMemoryPurge {
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    struct LUID { public uint LowPart; public int HighPart; }
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    struct TOKEN_PRIVILEGES { public int PrivilegeCount; public LUID Luid; public int Attributes; }
+    [DllImport("advapi32.dll", SetLastError = true)] static extern bool OpenProcessToken(IntPtr ProcessHandle, uint DesiredAccess, out IntPtr TokenHandle);
+    [DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern bool LookupPrivilegeValue(string lpSystemName, string lpName, out LUID lpLuid);
+    [DllImport("advapi32.dll", SetLastError = true)] static extern bool AdjustTokenPrivileges(IntPtr TokenHandle, bool DisableAllPrivileges, ref TOKEN_PRIVILEGES NewState, int BufferLength, IntPtr PreviousState, IntPtr ReturnLength);
+    [DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
+    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+    [DllImport("ntdll.dll")] static extern int NtSetSystemInformation(int SystemInformationClass, ref int SystemInformation, int SystemInformationLength);
+    public static int RunListCommand(int cmd) {
+        IntPtr tok;
+        if (!OpenProcessToken(GetCurrentProcess(), 0x0028, out tok)) return -1;
+        try {
+            LUID luid;
+            if (!LookupPrivilegeValue(null, "SeProfileSingleProcessPrivilege", out luid)) return -2;
+            var tp = new TOKEN_PRIVILEGES { PrivilegeCount = 1, Luid = luid, Attributes = 2 };
+            AdjustTokenPrivileges(tok, false, ref tp, 0, IntPtr.Zero, IntPtr.Zero);
+            return NtSetSystemInformation(80, ref cmd, sizeof(int));
+        } finally { CloseHandle(tok); }
+    }
+}
+"@ -ErrorAction Stop
+                }
+                # 2=EmptyWorkingSets, 3=FlushModifiedList, 4=PurgeStandbyList
+                [void][LivenMemoryPurge]::RunListCommand(2)
+                [void][LivenMemoryPurge]::RunListCommand(3)
+                $st = [LivenMemoryPurge]::RunListCommand(4)
+                if ($st -ne 0) { throw "NtSetSystemInformation(Full) returned status $st" }
                 $applied++
             }
             'cleanup_system' {
@@ -1054,6 +1096,20 @@ public static class LivenMemoryPurge {
                 netsh int ip reset | Out-Null
                 $applied++
             }
+            'fix_ipv6' {
+                $tcKey = [Microsoft.Win32.Registry]::LocalMachine.CreateSubKey('SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters', $true)
+                if ($tcKey) {
+                    try { $tcKey.SetValue('DisabledComponents', 0, [Microsoft.Win32.RegistryValueKind]::DWord) } finally { $tcKey.Dispose() }
+                }
+                netsh int ipv6 reset | Out-Null
+                Get-NetAdapterBinding -ComponentID ms_tcpip6 -ErrorAction SilentlyContinue | Enable-NetAdapterBinding -ComponentID ms_tcpip6 -ErrorAction SilentlyContinue | Out-Null
+                $applied++
+            }
+            'fix_winhttp_proxy' {
+                netsh winhttp reset proxy | Out-Null
+                ipconfig /flushdns | Out-Null
+                $applied++
+            }
             'fix_explorer' {
                 Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
                 Start-Sleep -Milliseconds 500
@@ -1070,6 +1126,9 @@ public static class LivenMemoryPurge {
             }
             'fix_store' {
                 Start-Process wsreset.exe -WindowStyle Hidden -ErrorAction SilentlyContinue
+                Get-AppxPackage -AllUsers Microsoft.WindowsStore -ErrorAction SilentlyContinue | ForEach-Object {
+                    Add-AppxPackage -DisableDevelopmentMode -Register "$($_.InstallLocation)\AppXManifest.xml" -ErrorAction SilentlyContinue
+                }
                 $applied++
             }
             'fix_wu_services' {
@@ -1091,8 +1150,108 @@ public static class LivenMemoryPurge {
                 }
                 $applied++
             }
+            'fix_wu_deep' {
+                foreach ($s in @('wuauserv','bits','cryptsvc')) { Stop-Service -Name $s -Force -ErrorAction SilentlyContinue }
+                Get-ChildItem "$env:SystemRoot\SoftwareDistribution\Download" -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+                $cat2 = "$env:SystemRoot\System32\catroot2"
+                if (Test-Path $cat2) {
+                    Get-ChildItem $cat2 -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+                }
+                foreach ($s in @('cryptsvc','bits','wuauserv')) {
+                    sc.exe config $s start= demand | Out-Null
+                    Start-Service -Name $s -ErrorAction SilentlyContinue
+                }
+                $applied++
+            }
             'fix_sfc_dism' {
                 Start-Process -FilePath 'cmd.exe' -ArgumentList '/k echo === LivenCenter Boost: DISM + SFC === && DISM /Online /Cleanup-Image /RestoreHealth && sfc /scannow && echo. && echo Done! You can close this window.'
+                $applied++
+            }
+            'fix_search' {
+                sc.exe config WSearch start= delayed-auto | Out-Null
+                Start-Service -Name WSearch -ErrorAction SilentlyContinue
+                Stop-Process -Name SearchHost, SearchApp -Force -ErrorAction SilentlyContinue
+                $applied++
+            }
+            'fix_fontcache' {
+                Stop-Service -Name FontCache -Force -ErrorAction SilentlyContinue
+                Get-ChildItem "$env:SystemRoot\ServiceProfiles\LocalService\AppData\Local\FontCache" -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+                sc.exe config FontCache start= auto | Out-Null
+                Start-Service -Name FontCache -ErrorAction SilentlyContinue
+                $applied++
+            }
+            'fix_directx_cache' {
+                foreach ($p in @("$env:LOCALAPPDATA\D3DSCache","$env:LOCALAPPDATA\NVIDIA\DXCache","$env:LOCALAPPDATA\NVIDIA\GLCache","$env:LOCALAPPDATA\AMD\DxCache")) {
+                    if (Test-Path $p) {
+                        Get-ChildItem $p -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+                    }
+                }
+                $applied++
+            }
+            'fix_xbox_services' {
+                foreach ($s in @('XboxGipSvc','XblAuthManager','XblGameSave','XboxNetApiSvc')) {
+                    $k = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey("SYSTEM\CurrentControlSet\Services\$s", $true)
+                    if ($k) {
+                        try { $k.SetValue('Start', 3, [Microsoft.Win32.RegistryValueKind]::DWord) } finally { $k.Dispose() }
+                    }
+                }
+                $applied++
+            }
+            'fix_display_cache' {
+                foreach ($sub in @('Configuration','Connectivity','ScaleFactors')) {
+                    $p = "HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\$sub"
+                    if (Test-Path $p) { Remove-Item -Path $p -Recurse -Force -ErrorAction SilentlyContinue }
+                }
+                $applied++
+            }
+            'fix_audio' {
+                foreach ($s in @('AudioEndpointBuilder','Audiosrv')) {
+                    sc.exe config $s start= auto | Out-Null
+                    Restart-Service -Name $s -Force -ErrorAction SilentlyContinue
+                }
+                $applied++
+            }
+            'fix_bluetooth' {
+                foreach ($s in @('bthserv','BTAGService')) {
+                    $k = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey("SYSTEM\CurrentControlSet\Services\$s", $true)
+                    if ($k) {
+                        try { $k.SetValue('Start', 3, [Microsoft.Win32.RegistryValueKind]::DWord) } finally { $k.Dispose() }
+                        Start-Service -Name $s -ErrorAction SilentlyContinue
+                    }
+                }
+                $applied++
+            }
+            'fix_print_spooler' {
+                sc.exe config Spooler start= auto | Out-Null
+                Start-Service -Name Spooler -ErrorAction SilentlyContinue
+                $applied++
+            }
+            'fix_clipboard_sync' {
+                $sys = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey('SOFTWARE\Policies\Microsoft\Windows\System', $true)
+                if ($sys) {
+                    try { $sys.DeleteValue('AllowCrossDeviceClipboard', $false) } finally { $sys.Dispose() }
+                }
+                $cb = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('SOFTWARE\Microsoft\Clipboard', $true)
+                if ($cb) {
+                    try { $cb.SetValue('EnableClipboardHistory', 1, [Microsoft.Win32.RegistryValueKind]::DWord) } finally { $cb.Dispose() }
+                }
+                Get-Service -Name 'cbdhsvc*' -ErrorAction SilentlyContinue | Restart-Service -Force -ErrorAction SilentlyContinue
+                $applied++
+            }
+            'fix_security_center' {
+                foreach ($s in @('wscsvc','SecurityHealthService')) {
+                    $k = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey("SYSTEM\CurrentControlSet\Services\$s", $true)
+                    if ($k) {
+                        try { $k.SetValue('Start', 2, [Microsoft.Win32.RegistryValueKind]::DWord) } finally { $k.Dispose() }
+                        Start-Service -Name $s -ErrorAction SilentlyContinue
+                    }
+                }
+                $applied++
+            }
+            'fix_wmi' {
+                & winmgmt /verifyrepository | Out-Null
+                & winmgmt /salvagerepository | Out-Null
+                Restart-Service -Name Winmgmt -Force -ErrorAction SilentlyContinue
                 $applied++
             }
             'sched_task_toggle' {

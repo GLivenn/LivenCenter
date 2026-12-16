@@ -348,8 +348,9 @@
             </Button>
           </Grid>
 
-          <TextBlock Text="{Binding Description}"
+          <TextBlock Text="{Binding LongDescription}"
                      Classes="body"
+                     LineHeight="22"
                      TextWrapping="Wrap" />
 
           <StackPanel Spacing="8">

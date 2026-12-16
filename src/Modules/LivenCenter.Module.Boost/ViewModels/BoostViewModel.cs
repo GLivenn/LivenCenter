@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
+using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
 using LivenCenter.Module.Boost.Models;
@@ -65,16 +66,38 @@ public sealed class TweakItemViewModel : INotifyPropertyChanged
         ["disc"] = Geometry.Parse("M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3ZM12 9A3 3 0 1 0 12 15A3 3 0 1 0 12 9"),
         ["wifi"] = Geometry.Parse("M5 12.5A10 10 0 0 1 19 12.5M8.5 16A5 5 0 0 1 15.5 16M2 9A14.5 14.5 0 0 1 22 9M12 19.5H12.01"),
         ["lock"] = Geometry.Parse("M6 11H18V20H6V11ZM8 11V7A4 4 0 0 1 16 7V11"),
+        ["bell-off"] = Geometry.Parse("M8.7 3A6 6 0 0 1 18 8C18 11.5 19.3 13.7 20 15H18M6.3 6.3A6 6 0 0 0 6 8C6 12 4 14 3 15H15M10 19A2 2 0 0 0 14 19M3 3L21 21"),
         ["alert"] = Geometry.Parse("M12 3L21 19H3L12 3ZM12 9V13M12 16.5V16.6"),
         ["sliders"] = Geometry.Parse("M4 7H20M4 12H20M4 17H20M9 5V9M15 10V14M10 15V19")
     };
+
+    internal static Geometry ResolveIcon(string key)
+        => IconGeometries.TryGetValue(key, out var g) ? g : IconGeometries["sliders"];
 
     public TweakDefinition Def { get; }
     public string Id => Def.Id;
     public BoostSectionGroup Group => Def.Group;
     public BoostRiskLevel Risk => Def.Risk;
     public BoostImpactLevel Impact => Def.Impact;
-    public Geometry IconGeometry => IconGeometries.TryGetValue(Def.IconKey, out var g) ? g : IconGeometries["sliders"];
+    public Geometry IconGeometry => ResolveIcon(Def.IconKey);
+    public string SectionKey => Group switch
+    {
+        BoostSectionGroup.GamingInput => "gaming",
+        BoostSectionGroup.SystemPower => "system",
+        BoostSectionGroup.Telemetry => "telemetry",
+        BoostSectionGroup.ServicesNetwork => "services",
+        BoostSectionGroup.Defender => "defender",
+        _ => "expert"
+    };
+    public string SectionBadgeText => Group switch
+    {
+        BoostSectionGroup.GamingInput => _isEn ? "Gaming & Input" : "Игры и ввод",
+        BoostSectionGroup.SystemPower => _isEn ? "System & Power" : "Система и питание",
+        BoostSectionGroup.Telemetry => _isEn ? "Telemetry" : "Телеметрия",
+        BoostSectionGroup.ServicesNetwork => _isEn ? "Services & Net" : "Службы и сеть",
+        BoostSectionGroup.Defender => "Windows Defender",
+        _ => _isEn ? "Expert" : "Эксперт"
+    };
 
     public string SubGroup => _isEn ? Def.SubGroupEn : Def.SubGroupRu;
     public string Title => _isEn ? Def.TitleEn : Def.TitleRu;
@@ -467,6 +490,74 @@ public sealed class AppxItemViewModel : INotifyPropertyChanged
         => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }
 
+public sealed class FixItemViewModel : INotifyPropertyChanged
+{
+    private static readonly Geometry ChevronDownGeom = Geometry.Parse("M6 9L12 15L18 9");
+    private static readonly Geometry ChevronUpGeom = Geometry.Parse("M6 15L12 9L18 15");
+
+    private bool _isExpanded;
+    private bool _isEn;
+
+    public BoostFixDefinition Def { get; }
+    public string Id => Def.Id;
+    public BoostFixCategory Category => Def.Category;
+    public Geometry IconGeometry => TweakItemViewModel.ResolveIcon(Def.IconKey);
+    public string Title => _isEn ? Def.TitleEn : Def.TitleRu;
+    public string Description => _isEn ? Def.DescriptionEn : Def.DescriptionRu;
+    public bool ShowRebootBadge => Def.RebootRecommended;
+    public string RebootBadgeText => _isEn ? "Reboot" : "Перезагрузка";
+    public string FixButtonLabel => _isEn ? "Fix" : "Исправить";
+    public string CategoryLabel => Def.Category switch
+    {
+        BoostFixCategory.System => _isEn ? "System" : "Система",
+        BoostFixCategory.Network => _isEn ? "Network" : "Сеть",
+        BoostFixCategory.UpdatesStore => _isEn ? "Updates & Store" : "Обновления и Store",
+        BoostFixCategory.GamingDisplay => _isEn ? "Gaming & Display" : "Игры и дисплей",
+        BoostFixCategory.AudioDevices => _isEn ? "Audio & Devices" : "Звук и устройства",
+        _ => _isEn ? "Security & Services" : "Безопасность и службы"
+    };
+
+    public bool IsExpanded
+    {
+        get => _isExpanded;
+        set
+        {
+            if (_isExpanded != value)
+            {
+                _isExpanded = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(ChevronGeometry));
+            }
+        }
+    }
+    public Geometry ChevronGeometry => _isExpanded ? ChevronUpGeom : ChevronDownGeom;
+
+    public FixItemViewModel(BoostFixDefinition def, bool isEn)
+    {
+        Def = def;
+        _isEn = isEn;
+    }
+
+    public void SetLanguage(bool isEn)
+    {
+        _isEn = isEn;
+        OnPropertyChanged(string.Empty);
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+    private void OnPropertyChanged([CallerMemberName] string? name = null)
+        => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+}
+
+public sealed class GlobalSearchShortcutItem
+{
+    public required string Title { get; init; }
+    public required string Subtitle { get; init; }
+    public required string SectionKey { get; init; }
+    public required string SectionBadge { get; init; }
+    public required string ActionLabel { get; init; }
+}
+
 public sealed class SnapshotItemViewModel
 {
     public RollbackSnapshot Snapshot { get; }
@@ -494,14 +585,20 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     private readonly BoostEngine _engine;
     private readonly StartupAndCleanupService _maintService = new();
     private readonly List<TweakItemViewModel> _allTweaks = new();
+    private readonly List<FixItemViewModel> _allFixes = new();
     private readonly List<StartupItemViewModel> _allStartupItems = new();
     private readonly List<AppxItemViewModel> _allAppxItems = new();
+    private DispatcherTimer? _liveRamTimer;
+    private LiveMemorySnapshot _liveRam;
 
     private SystemEnvironmentInfo _env = new();
     private bool _isInnerSidebarExpanded = true;
     private string _activeSection = "overview";
+    private string _globalSearchQuery = string.Empty;
     private string _searchQuery = string.Empty;
     private string _riskFilter = "all";
+    private string _activeFixCategory = "all";
+    private string _fixSearchQuery = string.Empty;
     private bool _isBusy;
     private string _statusBanner = string.Empty;
     private bool _isStatusError;
@@ -534,6 +631,12 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
 
     public ObservableCollection<TweakItemViewModel> VisibleTweaks { get; } = new();
     public ObservableCollection<TweakItemViewModel> DefenderTweaks { get; } = new();
+    public ObservableCollection<TweakItemViewModel> UnavailableTweaks { get; } = new();
+    public ObservableCollection<FixItemViewModel> VisibleFixes { get; } = new();
+    public ObservableCollection<TweakItemViewModel> GlobalSearchTweaks { get; } = new();
+    public ObservableCollection<FixItemViewModel> GlobalSearchFixes { get; } = new();
+    public ObservableCollection<TweakItemViewModel> GlobalSearchUnavailable { get; } = new();
+    public ObservableCollection<GlobalSearchShortcutItem> GlobalSearchShortcuts { get; } = new();
     public ObservableCollection<TweakItemViewModel> PendingSummaryItems { get; } = new();
     public ObservableCollection<string> ApplyLogLines { get; } = new();
     public ObservableCollection<StartupItemViewModel> VisibleStartupItems { get; } = new();
@@ -555,11 +658,73 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
                 _isInnerSidebarExpanded = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(InnerSidebarWidth));
+                OnPropertyChanged(nameof(ShowUnavailableBadgeExpanded));
+                OnPropertyChanged(nameof(HasMatchGaming));
+                OnPropertyChanged(nameof(HasMatchSystem));
+                OnPropertyChanged(nameof(HasMatchTelemetry));
+                OnPropertyChanged(nameof(HasMatchServices));
+                OnPropertyChanged(nameof(HasMatchDefender));
+                OnPropertyChanged(nameof(HasMatchStartup));
+                OnPropertyChanged(nameof(HasMatchCleanup));
+                OnPropertyChanged(nameof(HasMatchFixes));
+                OnPropertyChanged(nameof(HasMatchExpert));
+                OnPropertyChanged(nameof(HasMatchUnavailable));
             }
         }
     }
-    public double InnerSidebarWidth => _isInnerSidebarExpanded ? 218 : 62;
+    public double InnerSidebarWidth => _isInnerSidebarExpanded ? 228 : 62;
 
+    // Global Cross-Tab Search (sits right under "Boost" title above the nav tabs!)
+    public string GlobalSearchQuery
+    {
+        get => _globalSearchQuery;
+        set
+        {
+            if (_globalSearchQuery != value)
+            {
+                _globalSearchQuery = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsGlobalSearchActive));
+                RebuildGlobalSearch();
+                NotifySectionVisibilities();
+            }
+        }
+    }
+    public bool IsGlobalSearchActive => !string.IsNullOrWhiteSpace(_globalSearchQuery);
+    public string GlobalSearchWatermark => IsEn ? "Search all Boost..." : "Поиск по всему Boost...";
+    public int GlobalSearchTotalCount => GlobalSearchTweaks.Count + GlobalSearchFixes.Count + GlobalSearchUnavailable.Count + GlobalSearchShortcuts.Count;
+    public bool HasGlobalSearchTweaks => GlobalSearchTweaks.Count > 0;
+    public bool HasGlobalSearchFixes => GlobalSearchFixes.Count > 0;
+    public bool HasGlobalSearchUnavailable => GlobalSearchUnavailable.Count > 0;
+    public bool HasGlobalSearchShortcuts => GlobalSearchShortcuts.Count > 0;
+    public bool HasNoGlobalSearchResults => IsGlobalSearchActive && GlobalSearchTotalCount == 0;
+    public string GlobalSearchSummaryText => IsEn
+        ? $"Found {GlobalSearchTotalCount} result(s) across all sections for «{_globalSearchQuery.Trim()}»"
+        : $"Найдено результатов во всех разделах: {GlobalSearchTotalCount} по запросу «{_globalSearchQuery.Trim()}»";
+
+    // Live Sidebar Match Badges during Global Search
+    public int MatchGaming { get; private set; }
+    public int MatchSystem { get; private set; }
+    public int MatchTelemetry { get; private set; }
+    public int MatchServices { get; private set; }
+    public int MatchDefender { get; private set; }
+    public int MatchStartup { get; private set; }
+    public int MatchCleanup { get; private set; }
+    public int MatchFixes { get; private set; }
+    public int MatchExpert { get; private set; }
+    public int MatchUnavailable { get; private set; }
+    public bool HasMatchGaming => _isInnerSidebarExpanded && IsGlobalSearchActive && MatchGaming > 0;
+    public bool HasMatchSystem => _isInnerSidebarExpanded && IsGlobalSearchActive && MatchSystem > 0;
+    public bool HasMatchTelemetry => _isInnerSidebarExpanded && IsGlobalSearchActive && MatchTelemetry > 0;
+    public bool HasMatchServices => _isInnerSidebarExpanded && IsGlobalSearchActive && MatchServices > 0;
+    public bool HasMatchDefender => _isInnerSidebarExpanded && IsGlobalSearchActive && MatchDefender > 0;
+    public bool HasMatchStartup => _isInnerSidebarExpanded && IsGlobalSearchActive && MatchStartup > 0;
+    public bool HasMatchCleanup => _isInnerSidebarExpanded && IsGlobalSearchActive && MatchCleanup > 0;
+    public bool HasMatchFixes => _isInnerSidebarExpanded && IsGlobalSearchActive && MatchFixes > 0;
+    public bool HasMatchExpert => _isInnerSidebarExpanded && IsGlobalSearchActive && MatchExpert > 0;
+    public bool HasMatchUnavailable => _isInnerSidebarExpanded && IsGlobalSearchActive && MatchUnavailable > 0;
+
+    // Active nav highlight (always reflects selected tab)
     public bool IsOverviewActive => _activeSection == "overview";
     public bool IsGamingActive => _activeSection == "gaming";
     public bool IsSystemActive => _activeSection == "system";
@@ -570,8 +735,77 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public bool IsCleanupActive => _activeSection == "cleanup";
     public bool IsFixesActive => _activeSection == "fixes";
     public bool IsExpertActive => _activeSection == "expert";
+    public bool IsUnavailableActive => _activeSection == "unavailable";
     public bool IsRollbackActive => _activeSection == "rollback";
     public bool IsTweakListSection => _activeSection is "gaming" or "system" or "telemetry" or "services" or "expert";
+
+    // Effective stage panel visibility (hidden cleanly while Global Search results are displayed!)
+    public bool ShowOverviewPanel => !IsGlobalSearchActive && IsOverviewActive;
+    public bool ShowTweakListPanel => !IsGlobalSearchActive && IsTweakListSection;
+    public bool ShowDefenderPanel => !IsGlobalSearchActive && IsDefenderActive;
+    public bool ShowStartupPanel => !IsGlobalSearchActive && IsStartupActive;
+    public bool ShowCleanupPanel => !IsGlobalSearchActive && IsCleanupActive;
+    public bool ShowFixesPanel => !IsGlobalSearchActive && IsFixesActive;
+    public bool ShowUnavailablePanel => !IsGlobalSearchActive && IsUnavailableActive;
+    public bool ShowRollbackPanel => !IsGlobalSearchActive && IsRollbackActive;
+
+    // Unavailable Tab Metrics
+    public int UnavailableCount => UnavailableTweaks.Count;
+    public bool HasUnavailableTweaks => UnavailableTweaks.Count > 0;
+    public bool ShowUnavailableBadgeExpanded => _isInnerSidebarExpanded && UnavailableTweaks.Count > 0;
+    public string NavUnavailableLabel => IsEn ? "Unavailable" : "Недоступные";
+    public string UnavailableSubtitle => IsEn
+        ? "Parameters automatically excluded because your current OS edition, driver, or hardware does not support them."
+        : "Параметры, которые автоматически скрыты из основных вкладок из-за особенностей вашего железа, драйвера или редакции Windows.";
+    public string EmptyUnavailableText => IsEn
+        ? "Every Boost parameter is supported on this PC!"
+        : "Все параметры Boost поддерживаются на этом ПК!";
+
+    // Defender Quiet Mode availability indicator inside Defender tab
+    public bool HasSupportedDefenderTweaks => DefenderTweaks.Count > 0;
+    public string DefenderUnavailableReason => _allTweaks.FirstOrDefault(t => t.Group == BoostSectionGroup.Defender && !t.IsSupportedOnThisPc)?.UnsupportedReason ?? string.Empty;
+    public bool HasDefenderUnavailableNotice => !string.IsNullOrWhiteSpace(DefenderUnavailableReason);
+
+    // Fixes Category Filter (BoosterX-style!)
+    public string ActiveFixCategory
+    {
+        get => _activeFixCategory;
+        set
+        {
+            if (_activeFixCategory != value)
+            {
+                _activeFixCategory = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsFixCatAll));
+                OnPropertyChanged(nameof(IsFixCatSystem));
+                OnPropertyChanged(nameof(IsFixCatNetwork));
+                OnPropertyChanged(nameof(IsFixCatUpdates));
+                OnPropertyChanged(nameof(IsFixCatGaming));
+                OnPropertyChanged(nameof(IsFixCatAudio));
+                OnPropertyChanged(nameof(IsFixCatSecurity));
+                RebuildVisibleFixes();
+            }
+        }
+    }
+    public string FixSearchQuery
+    {
+        get => _fixSearchQuery;
+        set { if (_fixSearchQuery != value) { _fixSearchQuery = value; OnPropertyChanged(); RebuildVisibleFixes(); } }
+    }
+    public bool IsFixCatAll => _activeFixCategory == "all";
+    public bool IsFixCatSystem => _activeFixCategory == "system";
+    public bool IsFixCatNetwork => _activeFixCategory == "network";
+    public bool IsFixCatUpdates => _activeFixCategory == "updates";
+    public bool IsFixCatGaming => _activeFixCategory == "gaming";
+    public bool IsFixCatAudio => _activeFixCategory == "audio";
+    public bool IsFixCatSecurity => _activeFixCategory == "security";
+    public string FixCatAllLabel => IsEn ? "All fixes" : "Все исправления";
+    public string FixCatSystemLabel => IsEn ? "System" : "Система";
+    public string FixCatNetworkLabel => IsEn ? "Network" : "Сеть";
+    public string FixCatUpdatesLabel => IsEn ? "Updates & Store" : "Обновления и Store";
+    public string FixCatGamingLabel => IsEn ? "Gaming & Display" : "Игры и дисплей";
+    public string FixCatAudioLabel => IsEn ? "Audio & Devices" : "Звук и устройства";
+    public string FixCatSecurityLabel => IsEn ? "Security" : "Безопасность";
 
     // Warning Gates
     public bool ShowModuleWarningOverlay => !_configStore.Config.HasAcceptedModuleWarning;
@@ -603,18 +837,83 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         ? (IsEn ? "Laptop (Battery)" : "Ноутбук (батарея)")
         : (IsEn ? "Desktop PC (AC)" : "Стационарный ПК");
 
-    // Overview Quick Clean (RAM + Safe Disk Junk ONLY — zero Recycle Bin, zero Shader Cache!)
-    public int RamUsagePercent => _env.RamUsagePercent;
+    // Overview Real-Time RAM Telemetry (BoosterX-grade 3-segment live memory bar!)
+    public int RamUsagePercent => _liveRam.TotalMb > 0
+        ? (int)Math.Clamp(Math.Round(100.0 * _liveRam.UsedMb / _liveRam.TotalMb), 0, 100)
+        : _env.RamUsagePercent;
+    public string RamTotalMbText => $"{(_liveRam.TotalMb > 0 ? _liveRam.TotalMb : _env.TotalRamMb):N0} MB";
+    public string RamUsedMbText => $"{(_liveRam.TotalMb > 0 ? _liveRam.UsedMb : _env.UsedRamMb):N0} MB";
+    public string RamCachedMbText => $"{(_liveRam.TotalMb > 0 ? _liveRam.CachedMb : _env.CachedRamMb):N0} MB";
+    public string RamAvailableMbText => $"{(_liveRam.TotalMb > 0 ? _liveRam.AvailableMb : _env.AvailableRamMb):N0} MB";
+    public string RamFreeMbText => $"{(_liveRam.TotalMb > 0 ? _liveRam.FreeMb : _env.FreeRamMb):N0} MB";
+
+    public double RamUsedPercent
+    {
+        get
+        {
+            var tot = Math.Max(1.0, _liveRam.TotalMb > 0 ? _liveRam.TotalMb : _env.TotalRamMb);
+            var used = _liveRam.TotalMb > 0 ? _liveRam.UsedMb : _env.UsedRamMb;
+            return Math.Clamp(100.0 * used / tot, 1.0, 100.0);
+        }
+    }
+
+    public double RamUsedPlusCachedPercent
+    {
+        get
+        {
+            var tot = Math.Max(1.0, _liveRam.TotalMb > 0 ? _liveRam.TotalMb : _env.TotalRamMb);
+            var used = _liveRam.TotalMb > 0 ? _liveRam.UsedMb : _env.UsedRamMb;
+            var cached = _liveRam.TotalMb > 0 ? _liveRam.CachedMb : _env.CachedRamMb;
+            return Math.Clamp(100.0 * (used + cached) / tot, RamUsedPercent, 100.0);
+        }
+    }
+
+    public GridLength RamUsedStar
+    {
+        get
+        {
+            var tot = Math.Max(1.0, _liveRam.TotalMb > 0 ? _liveRam.TotalMb : _env.TotalRamMb);
+            var used = _liveRam.TotalMb > 0 ? _liveRam.UsedMb : _env.UsedRamMb;
+            return new GridLength(Math.Max(0.02, used / tot), GridUnitType.Star);
+        }
+    }
+    public GridLength RamCachedStar
+    {
+        get
+        {
+            var tot = Math.Max(1.0, _liveRam.TotalMb > 0 ? _liveRam.TotalMb : _env.TotalRamMb);
+            var cached = _liveRam.TotalMb > 0 ? _liveRam.CachedMb : _env.CachedRamMb;
+            return new GridLength(Math.Max(0.02, cached / tot), GridUnitType.Star);
+        }
+    }
+    public GridLength RamFreeStar
+    {
+        get
+        {
+            var tot = Math.Max(1.0, _liveRam.TotalMb > 0 ? _liveRam.TotalMb : _env.TotalRamMb);
+            var free = _liveRam.TotalMb > 0 ? _liveRam.FreeMb : _env.FreeRamMb;
+            return new GridLength(Math.Max(0.02, free / tot), GridUnitType.Star);
+        }
+    }
+
     public string RamLiveSummary => IsEn
-        ? $"Used {_env.UsedRamGb:0.0} / {_env.TotalRamGb:0.0} GB · Free {_env.AvailableRamGb:0.0} GB ({_env.RamUsagePercent}%)"
-        : $"Занято {_env.UsedRamGb:0.0} / {_env.TotalRamGb:0.0} ГБ · Свободно {_env.AvailableRamGb:0.0} ГБ ({_env.RamUsagePercent}%)";
+        ? $"Used {_env.UsedRamGb:0.0} / {_env.TotalRamGb:0.0} GB · Free {_env.AvailableRamGb:0.0} GB ({RamUsagePercent}%)"
+        : $"Занято {_env.UsedRamGb:0.0} / {_env.TotalRamGb:0.0} ГБ · Свободно {_env.AvailableRamGb:0.0} ГБ ({RamUsagePercent}%)";
+
+    public string QuickTempUserDisplay => StartupAndCleanupService.FormatBytes(
+        CleanupCategories.FirstOrDefault(c => c.Id == "user_temp")?.Info.SizeBytes ?? 0, IsEn);
+    public string QuickTempWinDisplay => StartupAndCleanupService.FormatBytes(
+        CleanupCategories.FirstOrDefault(c => c.Id == "win_temp")?.Info.SizeBytes ?? 0, IsEn);
+    public string QuickTempWerDisplay => StartupAndCleanupService.FormatBytes(
+        CleanupCategories.FirstOrDefault(c => c.Id == "minidumps")?.Info.SizeBytes ?? 0, IsEn);
     public long QuickSafeDiskJunkBytes => CleanupCategories.Where(c => c.Info.IsSafeQuickClean).Sum(c => c.Info.SizeBytes);
     public string QuickSafeDiskJunkDisplay => StartupAndCleanupService.FormatBytes(QuickSafeDiskJunkBytes, IsEn);
-    public string QuickCleanSectionTitle => IsEn ? "Quick Safe Cleanup (No Recycle Bin / No Shaders)" : "Быстрая безопасная очистка";
+    public string QuickCleanSectionTitle => IsEn ? "Live Memory & Safe Disk Cleanup" : "Память и быстрая очистка";
     public string QuickCleanDiskNote => IsEn
         ? "Only temporary files & crash dumps (%TEMP%, Windows\\Temp, WER). Recycle Bin, shader cache & personal files are never touched."
         : "Только временные файлы и дампы (%TEMP%, Windows\\Temp, WER). Корзина, кэш шейдеров и личные файлы не затрагиваются.";
-    public string QuickCleanRamBtnLabel => IsEn ? "Free Standby RAM" : "Очистить ОЗУ";
+    public string QuickCleanRamBtnLabel => IsEn ? "Clear cache" : "Очистить кэш";
+    public string QuickCleanRamFullBtnLabel => IsEn ? "Full clean" : "Полная очистка";
     public string QuickCleanDiskBtnLabel => IsEn ? "Clean temp files" : "Очистить мусор";
 
     // Human-readable Overview Status Indicators (Point 7!)
@@ -855,8 +1154,8 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
             ? "Keeps Print Spooler service active so physical printers and Microsoft Print to PDF work normally."
             : "Оставит службу печати (Spooler) включённой — принтеры и системная «Печать в PDF» продолжат работать.",
         5 => IsEn
-            ? "Applies official AUOptions=2 + Update Pause + blocks driver overwrites. Zero service breakage — resume anytime for 26H2+."
-            : "Включит ручной режим уведомлений (AUOptions=2) + официальную паузу обновлений + запрет подмены драйверов. Службы не ломаются — всегда можно обновиться до 26H2.",
+            ? "Applies official AUOptions=2 + Update Pause + blocks driver overwrites. Zero service breakage — resume anytime to install future Windows updates."
+            : "Включит ручной режим уведомлений (AUOptions=2) + официальную паузу обновлений + запрет подмены драйверов. Службы не ломаются — при необходимости всегда можно обновиться до новой версии Windows.",
         _ => IsEn
             ? "Never touches VBS/HVCI or Defender protection. Enables only Safe Quiet Defender (15% CPU cap) + Game Mode + MMCSS + FTH fix."
             : "Не трогает VBS/HVCI и защиту Defender. Применит только тихий режим Defender (лимит 15% ЦП), Игровой режим, MMCSS и фикс статтеров FTH."
@@ -1093,8 +1392,8 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public string DefenderSoftSectionTitle => IsEn ? "Safe Built-In Tuning (Zero AV False Positives)" : "Мягкая настройка (0 ложных срабатываний)";
     public string DefenderManualTitle => IsEn ? "Full Manual Disable Guide (Windows Security)" : "Полное ручное отключение Windows Defender";
     public string DefenderManualIntro => IsEn
-        ? "Boost intentionally never patches Defender services or Tamper Protection programmatically — doing so flags apps as trojans and breaks Windows 25H2/26H2 updates. If you specifically want Defender off, follow these 4 official steps:"
-        : "Boost намеренно не ломает службы Defender и Tamper Protection программно — иначе приложение начинает определяться как вирус, а крупные апдейты Windows (25H2 → 26H2) могут сломаться. Если вам нужно полностью выключить Defender, сделайте это вручную за 4 шага:";
+        ? "Boost intentionally never patches Defender services or Tamper Protection programmatically — doing so flags apps as trojans and can break future Windows feature updates. If you specifically want Defender off, follow these 4 official steps:"
+        : "Boost намеренно не изменяет службы Defender и Tamper Protection программно — иначе приложение начинает определяться как угроза, а будущие крупные обновления Windows могут работать нестабильно. Если вам нужно полностью выключить Defender, сделайте это вручную за 4 шага:";
     public string DefenderStep1 => IsEn ? "1. Click «Open Windows Security» below → open «Virus & threat protection»." : "1. Нажмите «Открыть Безопасность Windows» ниже → перейдите в «Защита от вирусов и угроз».";
     public string DefenderStep2 => IsEn ? "2. Under «Virus & threat protection settings» click «Manage settings»." : "2. В блоке «Параметры защиты от вирусов и других угроз» нажмите «Управление настройками».";
     public string DefenderStep3 => IsEn ? "3. Toggle off: Real-time protection, Cloud-delivered protection, Automatic sample submission, and Tamper Protection." : "3. Выключите по очереди: «Защита в режиме реального времени», «Облачная защита», «Автоматическая отправка образцов» и «Защита от подделки».";
@@ -1160,6 +1459,11 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     // Commands
     public ICommand ToggleInnerSidebarCommand { get; }
     public ICommand SetSectionCommand { get; }
+    public ICommand ClearGlobalSearchCommand { get; }
+    public ICommand JumpToSectionFromSearchCommand { get; }
+    public ICommand SetFixCategoryCommand { get; }
+    public ICommand RunFixItemCommand { get; }
+    public ICommand PurgeFullMemoryCommand { get; }
     public ICommand AcceptModuleWarningCommand { get; }
     public ICommand UnlockExpertCommand { get; }
     public ICommand SetRiskFilterCommand { get; }
@@ -1201,6 +1505,17 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
 
         ToggleInnerSidebarCommand = new SimpleCommand(_ => IsInnerSidebarExpanded = !IsInnerSidebarExpanded);
         SetSectionCommand = new SimpleCommand(p => SetSection(p?.ToString() ?? "overview"));
+        ClearGlobalSearchCommand = new SimpleCommand(_ => GlobalSearchQuery = string.Empty);
+        JumpToSectionFromSearchCommand = new SimpleCommand(p =>
+        {
+            var sec = p?.ToString();
+            GlobalSearchQuery = string.Empty;
+            if (!string.IsNullOrWhiteSpace(sec))
+                SetSection(sec);
+        });
+        SetFixCategoryCommand = new SimpleCommand(p => ActiveFixCategory = p?.ToString() ?? "all");
+        RunFixItemCommand = new SimpleCommand(p => { if (p is FixItemViewModel fixVm) _ = RunFixItemAsync(fixVm); });
+        PurgeFullMemoryCommand = new SimpleCommand(_ => _ = PurgeMemoryAsync(full: true));
         AcceptModuleWarningCommand = new SimpleCommand(_ =>
         {
             _configStore.Config.HasAcceptedModuleWarning = true;
@@ -1254,10 +1569,51 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
 
         _host.LanguageChanged += (_, _) => Dispatcher.UIThread.Post(RefreshLocalization);
 
+        foreach (var f in TweakCatalog.AllFixes)
+            _allFixes.Add(new FixItemViewModel(f, IsEn));
+        RebuildVisibleFixes();
+
+        UpdateLiveMemory();
         if (probeOnInit)
+        {
+            _liveRamTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+            _liveRamTimer.Tick += (_, _) =>
+            {
+                if (ShowOverviewPanel)
+                    UpdateLiveMemory();
+            };
+            _liveRamTimer.Start();
             _ = RefreshAllAsync();
+        }
         else
+        {
             BuildTweaksFromCurrentEnv();
+        }
+    }
+
+    private void UpdateLiveMemory()
+    {
+        var snap = SystemInspector.ReadLiveMemoryInfo();
+        if (snap.TotalMb <= 0) return;
+        _liveRam = snap;
+        _env.TotalRamMb = snap.TotalMb;
+        _env.AvailableRamMb = snap.AvailableMb;
+        _env.CachedRamMb = snap.CachedMb;
+        _env.TotalRamGb = Math.Round(snap.TotalMb / 1024.0, 1);
+        _env.AvailableRamGb = Math.Round(snap.AvailableMb / 1024.0, 1);
+
+        OnPropertyChanged(nameof(RamUsagePercent));
+        OnPropertyChanged(nameof(RamTotalMbText));
+        OnPropertyChanged(nameof(RamUsedMbText));
+        OnPropertyChanged(nameof(RamCachedMbText));
+        OnPropertyChanged(nameof(RamAvailableMbText));
+        OnPropertyChanged(nameof(RamFreeMbText));
+        OnPropertyChanged(nameof(RamUsedPercent));
+        OnPropertyChanged(nameof(RamUsedPlusCachedPercent));
+        OnPropertyChanged(nameof(RamUsedStar));
+        OnPropertyChanged(nameof(RamCachedStar));
+        OnPropertyChanged(nameof(RamFreeStar));
+        OnPropertyChanged(nameof(RamLiveSummary));
     }
 
     private void OpenWizardInitializedFromLiveState()
@@ -1340,6 +1696,9 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
                     CleanupCategories.Add(new CleanupCategoryViewModel(c, IsEn));
                 OnPropertyChanged(nameof(TotalDetectedJunkDisplay));
                 OnPropertyChanged(nameof(QuickSafeDiskJunkDisplay));
+                OnPropertyChanged(nameof(QuickTempUserDisplay));
+                OnPropertyChanged(nameof(QuickTempWinDisplay));
+                OnPropertyChanged(nameof(QuickTempWerDisplay));
 
                 _allAppxItems.Clear();
                 foreach (var a in appx)
@@ -1367,6 +1726,9 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
 
                 ReloadSnapshots();
                 NotifyEnvProperties();
+                UpdateLiveMemory();
+                if (IsGlobalSearchActive)
+                    RebuildGlobalSearch();
             });
         }
         finally
@@ -1389,15 +1751,26 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         }
 
         RebuildVisibleTweaks();
+
         DefenderTweaks.Clear();
-        foreach (var dt in _allTweaks.Where(t => t.Group == BoostSectionGroup.Defender))
+        foreach (var dt in _allTweaks.Where(t => t.Group == BoostSectionGroup.Defender && t.IsSupportedOnThisPc))
             DefenderTweaks.Add(dt);
+        OnPropertyChanged(nameof(HasSupportedDefenderTweaks));
+        OnPropertyChanged(nameof(DefenderUnavailableReason));
+        OnPropertyChanged(nameof(HasDefenderUnavailableNotice));
+
+        UnavailableTweaks.Clear();
+        foreach (var ut in _allTweaks.Where(t => !t.IsSupportedOnThisPc))
+            UnavailableTweaks.Add(ut);
+        OnPropertyChanged(nameof(UnavailableCount));
+        OnPropertyChanged(nameof(HasUnavailableTweaks));
+        OnPropertyChanged(nameof(ShowUnavailableBadgeExpanded));
+
         NotifyPendingCounts();
     }
 
-    private void SetSection(string section)
+    private void NotifySectionVisibilities()
     {
-        _activeSection = section;
         OnPropertyChanged(nameof(IsOverviewActive));
         OnPropertyChanged(nameof(IsGamingActive));
         OnPropertyChanged(nameof(IsSystemActive));
@@ -1408,13 +1781,34 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         OnPropertyChanged(nameof(IsCleanupActive));
         OnPropertyChanged(nameof(IsFixesActive));
         OnPropertyChanged(nameof(IsExpertActive));
+        OnPropertyChanged(nameof(IsUnavailableActive));
         OnPropertyChanged(nameof(IsRollbackActive));
         OnPropertyChanged(nameof(IsTweakListSection));
+        OnPropertyChanged(nameof(ShowOverviewPanel));
+        OnPropertyChanged(nameof(ShowTweakListPanel));
+        OnPropertyChanged(nameof(ShowDefenderPanel));
+        OnPropertyChanged(nameof(ShowStartupPanel));
+        OnPropertyChanged(nameof(ShowCleanupPanel));
+        OnPropertyChanged(nameof(ShowFixesPanel));
+        OnPropertyChanged(nameof(ShowUnavailablePanel));
+        OnPropertyChanged(nameof(ShowRollbackPanel));
         OnPropertyChanged(nameof(ShowExpertGate));
         OnPropertyChanged(nameof(ShowExpertContent));
         OnPropertyChanged(nameof(ActiveSectionTitle));
         OnPropertyChanged(nameof(ActiveSectionSubtitle));
+    }
+
+    private void SetSection(string section)
+    {
+        if (IsGlobalSearchActive)
+            _globalSearchQuery = string.Empty;
+        _activeSection = section;
+        OnPropertyChanged(nameof(GlobalSearchQuery));
+        OnPropertyChanged(nameof(IsGlobalSearchActive));
+        NotifySectionVisibilities();
         RebuildVisibleTweaks();
+        if (section == "overview")
+            UpdateLiveMemory();
     }
 
     private void RebuildVisibleTweaks()
@@ -1433,7 +1827,8 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         };
 
         var q = _searchQuery.Trim();
-        foreach (var item in _allTweaks.Where(t => t.Group == targetGroup))
+        // Unsupported tweaks live cleanly in the dedicated "Недоступные" section!
+        foreach (var item in _allTweaks.Where(t => t.Group == targetGroup && t.IsSupportedOnThisPc))
         {
             if (_activeSection != "expert")
             {
@@ -1453,6 +1848,168 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         }
 
         NotifySectionProgress();
+    }
+
+    private void RebuildVisibleFixes()
+    {
+        VisibleFixes.Clear();
+        var q = _fixSearchQuery.Trim();
+        foreach (var fix in _allFixes)
+        {
+            var catOk = _activeFixCategory switch
+            {
+                "system" => fix.Category == BoostFixCategory.System,
+                "network" => fix.Category == BoostFixCategory.Network,
+                "updates" => fix.Category == BoostFixCategory.UpdatesStore,
+                "gaming" => fix.Category == BoostFixCategory.GamingDisplay,
+                "audio" => fix.Category == BoostFixCategory.AudioDevices,
+                "security" => fix.Category == BoostFixCategory.SecurityServices,
+                _ => true
+            };
+            if (!catOk) continue;
+
+            if (!string.IsNullOrWhiteSpace(q) &&
+                !fix.Title.Contains(q, StringComparison.OrdinalIgnoreCase) &&
+                !fix.Description.Contains(q, StringComparison.OrdinalIgnoreCase) &&
+                !fix.CategoryLabel.Contains(q, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            VisibleFixes.Add(fix);
+        }
+    }
+
+    private void RebuildGlobalSearch()
+    {
+        GlobalSearchTweaks.Clear();
+        GlobalSearchFixes.Clear();
+        GlobalSearchUnavailable.Clear();
+        GlobalSearchShortcuts.Clear();
+
+        MatchGaming = MatchSystem = MatchTelemetry = MatchServices = MatchDefender =
+            MatchStartup = MatchCleanup = MatchFixes = MatchExpert = MatchUnavailable = 0;
+
+        var q = _globalSearchQuery.Trim();
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            bool Matches(params string?[] fields)
+                => fields.Any(f => !string.IsNullOrWhiteSpace(f) && f.Contains(q, StringComparison.OrdinalIgnoreCase));
+
+            foreach (var t in _allTweaks)
+            {
+                if (!Matches(t.Title, t.Description, t.WhatBreaks, t.SubGroup, t.SectionBadgeText, t.UnsupportedReason))
+                    continue;
+
+                if (!t.IsSupportedOnThisPc)
+                {
+                    GlobalSearchUnavailable.Add(t);
+                    MatchUnavailable++;
+                    continue;
+                }
+
+                if (t.Group == BoostSectionGroup.Expert && !IsExpertUnlocked)
+                {
+                    MatchExpert++;
+                    GlobalSearchShortcuts.Add(new GlobalSearchShortcutItem
+                    {
+                        Title = t.Title,
+                        Subtitle = IsEn ? "Unlock Expert tab to configure" : "Откройте раздел «Эксперт» для настройки",
+                        SectionKey = "expert",
+                        SectionBadge = NavExpertLabel,
+                        ActionLabel = IsEn ? "Open tab" : "Перейти"
+                    });
+                    continue;
+                }
+
+                GlobalSearchTweaks.Add(t);
+                switch (t.Group)
+                {
+                    case BoostSectionGroup.GamingInput: MatchGaming++; break;
+                    case BoostSectionGroup.SystemPower: MatchSystem++; break;
+                    case BoostSectionGroup.Telemetry: MatchTelemetry++; break;
+                    case BoostSectionGroup.ServicesNetwork: MatchServices++; break;
+                    case BoostSectionGroup.Defender: MatchDefender++; break;
+                    case BoostSectionGroup.Expert: MatchExpert++; break;
+                }
+            }
+
+            foreach (var fix in _allFixes)
+            {
+                if (!Matches(fix.Title, fix.Description, fix.CategoryLabel))
+                    continue;
+                GlobalSearchFixes.Add(fix);
+                MatchFixes++;
+            }
+
+            foreach (var s in _allStartupItems)
+            {
+                if (!Matches(s.Name, s.Command, s.SourceLabel)) continue;
+                MatchStartup++;
+                GlobalSearchShortcuts.Add(new GlobalSearchShortcutItem
+                {
+                    Title = s.Name,
+                    Subtitle = s.Command,
+                    SectionKey = "startup",
+                    SectionBadge = NavStartupLabel,
+                    ActionLabel = IsEn ? "Open tab" : "Перейти"
+                });
+            }
+
+            foreach (var c in CleanupCategories)
+            {
+                if (!Matches(c.Title, c.Description, c.WarningText)) continue;
+                MatchCleanup++;
+                GlobalSearchShortcuts.Add(new GlobalSearchShortcutItem
+                {
+                    Title = c.Title,
+                    Subtitle = $"{c.SizeDisplay} · {c.Description}",
+                    SectionKey = "cleanup",
+                    SectionBadge = NavCleanupLabel,
+                    ActionLabel = IsEn ? "Open tab" : "Перейти"
+                });
+            }
+
+            foreach (var a in _allAppxItems.Where(x => x.IsInstalled))
+            {
+                if (!Matches(a.DisplayName, a.Description, a.Pattern)) continue;
+                MatchCleanup++;
+                GlobalSearchShortcuts.Add(new GlobalSearchShortcutItem
+                {
+                    Title = a.DisplayName,
+                    Subtitle = a.Description,
+                    SectionKey = "cleanup",
+                    SectionBadge = NavCleanupLabel,
+                    ActionLabel = IsEn ? "Open tab" : "Перейти"
+                });
+            }
+        }
+
+        OnPropertyChanged(nameof(GlobalSearchTotalCount));
+        OnPropertyChanged(nameof(HasGlobalSearchTweaks));
+        OnPropertyChanged(nameof(HasGlobalSearchFixes));
+        OnPropertyChanged(nameof(HasGlobalSearchUnavailable));
+        OnPropertyChanged(nameof(HasGlobalSearchShortcuts));
+        OnPropertyChanged(nameof(HasNoGlobalSearchResults));
+        OnPropertyChanged(nameof(GlobalSearchSummaryText));
+        OnPropertyChanged(nameof(MatchGaming));
+        OnPropertyChanged(nameof(MatchSystem));
+        OnPropertyChanged(nameof(MatchTelemetry));
+        OnPropertyChanged(nameof(MatchServices));
+        OnPropertyChanged(nameof(MatchDefender));
+        OnPropertyChanged(nameof(MatchStartup));
+        OnPropertyChanged(nameof(MatchCleanup));
+        OnPropertyChanged(nameof(MatchFixes));
+        OnPropertyChanged(nameof(MatchExpert));
+        OnPropertyChanged(nameof(MatchUnavailable));
+        OnPropertyChanged(nameof(HasMatchGaming));
+        OnPropertyChanged(nameof(HasMatchSystem));
+        OnPropertyChanged(nameof(HasMatchTelemetry));
+        OnPropertyChanged(nameof(HasMatchServices));
+        OnPropertyChanged(nameof(HasMatchDefender));
+        OnPropertyChanged(nameof(HasMatchStartup));
+        OnPropertyChanged(nameof(HasMatchCleanup));
+        OnPropertyChanged(nameof(HasMatchFixes));
+        OnPropertyChanged(nameof(HasMatchExpert));
+        OnPropertyChanged(nameof(HasMatchUnavailable));
     }
 
     private void ToggleSelectAllVisible()
@@ -1908,6 +2465,9 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
                 foreach (var c in rescanned) CleanupCategories.Add(new CleanupCategoryViewModel(c, IsEn));
                 OnPropertyChanged(nameof(TotalDetectedJunkDisplay));
                 OnPropertyChanged(nameof(QuickSafeDiskJunkDisplay));
+                OnPropertyChanged(nameof(QuickTempUserDisplay));
+                OnPropertyChanged(nameof(QuickTempWinDisplay));
+                OnPropertyChanged(nameof(QuickTempWerDisplay));
                 var freedTxt = StartupAndCleanupService.FormatBytes(freedUser, IsEn);
                 SetStatus(IsEn
                     ? $"Safe quick clean done (freed {freedTxt} in temp + system temp). Recycle Bin untouched."
@@ -1937,6 +2497,9 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
                 foreach (var c in rescanned) CleanupCategories.Add(new CleanupCategoryViewModel(c, IsEn));
                 OnPropertyChanged(nameof(TotalDetectedJunkDisplay));
                 OnPropertyChanged(nameof(QuickSafeDiskJunkDisplay));
+                OnPropertyChanged(nameof(QuickTempUserDisplay));
+                OnPropertyChanged(nameof(QuickTempWinDisplay));
+                OnPropertyChanged(nameof(QuickTempWerDisplay));
                 var freedTxt = StartupAndCleanupService.FormatBytes(freedUser, IsEn);
                 SetStatus(IsEn ? $"Cleanup finished (freed {freedTxt} + system caches)." : $"Очистка завершена (освобождено {freedTxt} + системные кэши).", isError: false);
             });
@@ -1944,25 +2507,38 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         finally { Dispatcher.UIThread.Post(() => IsBusy = false); }
     }
 
-    private async Task PurgeStandbyRamAsync()
+    private Task PurgeStandbyRamAsync() => PurgeMemoryAsync(full: false);
+
+    private async Task PurgeMemoryAsync(bool full)
     {
         if (IsBusy) return;
         IsBusy = true;
+        var beforeAvail = SystemInspector.ReadLiveMemoryInfo().AvailableMb;
         try
         {
-            var res = await _engine.ExecuteSingleActionAsync(new BoostPlanStep { Action = "purge_standby" }).ConfigureAwait(false);
-            var env = await Task.Run(() => _inspector.Inspect()).ConfigureAwait(false);
-            Dispatcher.UIThread.Post(() =>
+            var action = full ? "purge_memory_full" : "purge_standby";
+            var label = full
+                ? (IsEn ? "Full memory cleanup (Working Sets + Modified + Standby)..." : "Полная очистка памяти (Working Sets + Modified + Кэш)...")
+                : (IsEn ? "Clearing Standby RAM cache..." : "Очистка кэша ОЗУ (Standby List)...");
+            var res = await _engine.ExecuteSingleActionAsync(
+                new BoostPlanStep { Action = action, DisplayLabel = label },
+                isEn: IsEn).ConfigureAwait(false);
+
+            await Dispatcher.UIThread.InvokeAsync(() =>
             {
-                _env = env;
-                NotifyEnvProperties();
+                UpdateLiveMemory();
+                var afterAvail = _liveRam.AvailableMb;
+                var delta = Math.Max(0, afterAvail - beforeAvail);
+                var deltaTxt = delta > 0 ? $" (+{delta:N0} MB)" : string.Empty;
                 SetStatus(res.Success
-                    ? (IsEn ? $"Standby RAM purged cleanly. Free RAM: {env.AvailableRamGb:F1} GB." : $"Standby-кэш ОЗУ очищен. Свободно ОЗУ: {env.AvailableRamGb:F1} ГБ.")
+                    ? (IsEn
+                        ? $"{(full ? "Full RAM cleanup" : "RAM cache cleared")} finished{deltaTxt}. Available: {afterAvail:N0} MB."
+                        : $"{(full ? "Полная очистка памяти" : "Кэш ОЗУ очищен")} выполнена{deltaTxt}. Доступно: {afterAvail:N0} МБ.")
                     : (res.WasCancelledByUser ? (IsEn ? "Cancelled." : "Отменено.") : res.Message),
                     isError: !res.Success && !res.WasCancelledByUser);
             });
         }
-        finally { Dispatcher.UIThread.Post(() => IsBusy = false); }
+        finally { await Dispatcher.UIThread.InvokeAsync(() => IsBusy = false); }
     }
 
     private async Task RemoveSelectedAppxAsync()
@@ -2010,16 +2586,94 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
 
     private async Task RunFixAsync(string fixAction)
     {
+        var found = _allFixes.FirstOrDefault(f => f.Id.Equals(fixAction, StringComparison.OrdinalIgnoreCase));
+        if (found != null)
+        {
+            await RunFixItemAsync(found);
+            return;
+        }
         if (IsBusy) return;
         IsBusy = true;
         try
         {
-            var res = await _engine.ExecuteSingleActionAsync(new BoostPlanStep { Action = fixAction }).ConfigureAwait(false);
-            Dispatcher.UIThread.Post(() => SetStatus(
+            var res = await _engine.ExecuteSingleActionAsync(new BoostPlanStep { Action = fixAction }, isEn: IsEn).ConfigureAwait(false);
+            await Dispatcher.UIThread.InvokeAsync(() => SetStatus(
                 res.Success ? (IsEn ? "Fix executed successfully." : "Исправление успешно выполнено.") : (res.WasCancelledByUser ? (IsEn ? "Cancelled." : "Отменено.") : res.Message),
                 isError: !res.Success && !res.WasCancelledByUser));
         }
-        finally { Dispatcher.UIThread.Post(() => IsBusy = false); }
+        finally { await Dispatcher.UIThread.InvokeAsync(() => IsBusy = false); }
+    }
+
+    private async Task RunFixItemAsync(FixItemViewModel fix)
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+
+        _lastAppliedSnapshot = null;
+        _lastApplyReverted = false;
+        ApplyLogLines.Clear();
+        ApplyHasErrors = false;
+        IsApplyFinished = false;
+        IsApplyInProgress = true;
+        ApplyOverlayProgress = 10;
+        ApplyOverlayTitle = IsEn ? "Running repair..." : "Выполнение исправления...";
+        ApplyOverlaySubtitle = fix.Title;
+        IsApplyOverlayOpen = true;
+        AppendApplyLog(12, $"{(IsEn ? "Running" : "Запуск")}: {fix.Title}");
+
+        try
+        {
+            var res = await _engine.ExecuteSingleActionAsync(
+                new BoostPlanStep { Action = fix.Id, DisplayLabel = fix.Title },
+                isEn: IsEn,
+                onProgress: AppendApplyLog).ConfigureAwait(false);
+
+            if (res.WasCancelledByUser)
+            {
+                await Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    IsApplyInProgress = false;
+                    IsApplyOverlayOpen = false;
+                    SetStatus(IsEn ? "Cancelled (UAC declined)." : "Отменено (UAC отклонён).", isError: false);
+                });
+                return;
+            }
+
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                ApplyOverlayProgress = 100;
+                IsApplyInProgress = false;
+                if (res.Success)
+                {
+                    ApplyHasErrors = false;
+                    var note = fix.Def.RebootRecommended
+                        ? (IsEn ? "Repair completed · Reboot recommended" : "Исправление выполнено · Рекомендуется перезагрузка")
+                        : (IsEn ? "Repair completed cleanly" : "Исправление успешно выполнено");
+                    ApplyLogLines.Add($"[{DateTime.Now:HH:mm:ss}]  ✓ {note}");
+                    ApplyOverlayTitle = IsEn ? "Fixed" : "Исправлено";
+                    ApplyOverlaySubtitle = note;
+                    SetStatus($"{fix.Title}: {note}", isError: false);
+                }
+                else
+                {
+                    ApplyHasErrors = true;
+                    ApplyLogLines.Add($"[{DateTime.Now:HH:mm:ss}]  ! {res.Message}");
+                    ApplyOverlayTitle = IsEn ? "Repair warning" : "Ошибка выполнения";
+                    ApplyOverlaySubtitle = res.Message;
+                    SetStatus(res.Message, isError: true);
+                }
+                IsApplyFinished = true;
+                OnPropertyChanged(nameof(CanRevertLastApply));
+            });
+        }
+        finally
+        {
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                IsApplyInProgress = false;
+                IsBusy = false;
+            });
+        }
     }
 
     private async Task CreateRestorePointNowAsync()
@@ -2163,6 +2817,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     private void RefreshLocalization()
     {
         foreach (var t in _allTweaks) t.SetLanguage(IsEn);
+        foreach (var f in _allFixes) f.SetLanguage(IsEn);
         foreach (var c in CleanupCategories) c.SetLanguage(IsEn);
         foreach (var a in _allAppxItems) a.SetLanguage(IsEn);
         ReloadSnapshots();
@@ -2170,7 +2825,14 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         OnPropertyChanged(string.Empty);
     }
 
-    public void Dispose() { }
+    public void Dispose()
+    {
+        if (_liveRamTimer != null)
+        {
+            _liveRamTimer.Stop();
+            _liveRamTimer = null;
+        }
+    }
 
     public event PropertyChangedEventHandler? PropertyChanged;
     private void OnPropertyChanged([CallerMemberName] string? name = null)

@@ -114,6 +114,36 @@ public sealed class TweakDefinition
     public Func<SystemEnvironmentInfo, (bool Supported, string ReasonRu, string ReasonEn)>? CapabilityCheck { get; init; }
 }
 
+public readonly record struct LiveMemorySnapshot(
+    long TotalMb,
+    long UsedMb,
+    long CachedMb,
+    long AvailableMb,
+    long FreeMb);
+
+public enum BoostFixCategory
+{
+    System = 0,
+    Network = 1,
+    UpdatesStore = 2,
+    GamingDisplay = 3,
+    AudioDevices = 4,
+    SecurityServices = 5
+}
+
+public sealed class BoostFixDefinition
+{
+    public required string Id { get; init; }
+    public required BoostFixCategory Category { get; init; }
+    public required string IconKey { get; init; }
+    public required string TitleRu { get; init; }
+    public required string TitleEn { get; init; }
+    public required string DescriptionRu { get; init; }
+    public required string DescriptionEn { get; init; }
+    public bool RequiresAdmin { get; init; } = true;
+    public bool RebootRecommended { get; init; }
+}
+
 public sealed class SystemEnvironmentInfo
 {
     public string OsDisplayName { get; set; } = "Windows";
@@ -134,6 +164,11 @@ public sealed class SystemEnvironmentInfo
     public bool IsHagsSupported { get; set; }
     public double TotalRamGb { get; set; }
     public double AvailableRamGb { get; set; }
+    public long TotalRamMb { get; set; }
+    public long AvailableRamMb { get; set; }
+    public long CachedRamMb { get; set; }
+    public long UsedRamMb => Math.Max(0, TotalRamMb - AvailableRamMb);
+    public long FreeRamMb => Math.Max(0, AvailableRamMb - CachedRamMb);
     public double UsedRamGb => Math.Max(0, Math.Round(TotalRamGb - AvailableRamGb, 1));
     public int RamUsagePercent => TotalRamGb > 0 ? (int)Math.Clamp(Math.Round(100.0 * (TotalRamGb - AvailableRamGb) / TotalRamGb), 0, 100) : 0;
     public bool IsRunningAsAdmin { get; set; }

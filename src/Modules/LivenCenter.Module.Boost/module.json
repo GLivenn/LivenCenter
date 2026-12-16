@@ -2,21 +2,23 @@
   "id": "Boost",
   "name": "Boost",
   "version": "1.0.0",
-  "descriptionRu": "Оптимизация Windows 10/11 с оценкой рисков и полным откатом",
-  "descriptionEn": "Safe Windows 10/11 optimization with risk grading & full rollback",
+  "descriptionRu": "Настройка Windows 10/11 с защитой, очисткой и откатом",
+  "descriptionEn": "Windows 10/11 tuning, cleanup, fixes & instant rollback",
+  "longDescriptionRu": "Инструмент для прозрачной оптимизации и обслуживания Windows 10/11: игровые и системные параметры, отключение телеметрии, мониторинг ОЗУ в реальном времени, менеджер автозагрузки, очистка мусора и быстрые исправления. Перед каждым применением сохраняется снимок исходных значений для отката в один клик.",
+  "longDescriptionEn": "Transparent Windows 10/11 optimization and maintenance suite: gaming & system tuning, telemetry controls, live RAM monitoring, startup manager, safe cleanup, and one-click fixes. Automatically snapshots original values before every change for instant rollback.",
   "entryAssembly": "LivenCenter.Module.Boost.dll",
   "entryType": "LivenCenter.Module.Boost.BoostModule",
   "artworkKey": "boost",
   "iconPathData": "M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z",
   "permissionsRu": [
     "Чтение параметров и реестра Windows",
-    "Применение твиков через единый UAC",
-    "Точка восстановления и бэкапы отката"
+    "Применение настроек через единый UAC",
+    "Точка восстановления и снимки отката"
   ],
   "permissionsEn": [
     "Read Windows system & registry state",
-    "Apply tweaks via single UAC prompt",
-    "System restore point & rollback backups"
+    "Apply settings via single UAC prompt",
+    "System restore point & rollback snapshots"
   ],
   "githubBranch": "module/boost",
   "minHostVersion": "1.1.0"
