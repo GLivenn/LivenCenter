@@ -78,15 +78,28 @@ public sealed partial class AppInstallerEngine
         if (!app.SupportsCustomPath || string.IsNullOrWhiteSpace(chosenPath))
             return null;
 
+        var trimmed = chosenPath.Trim();
+        // Block CLI/quote/shell injection or remote SMB/UNC shares from untrusted imported preset files
+        if (trimmed.StartsWith(@"\\", StringComparison.Ordinal) ||
+            trimmed.StartsWith("//", StringComparison.Ordinal) ||
+            trimmed.IndexOfAny(['"', '\'', '\r', '\n', '\0', ';', '|', '&', '<', '>']) >= 0)
+        {
+            return null;
+        }
+
         string full;
         try
         {
-            full = Path.GetFullPath(chosenPath.Trim()).TrimEnd('\\', '/');
+            full = Path.GetFullPath(trimmed).TrimEnd('\\', '/');
         }
         catch
         {
             return null;
         }
+
+        // Require a local Windows drive letter path (e.g. C:\... or D:\...)
+        if (full.Length < 2 || !char.IsAsciiLetter(full[0]) || full[1] != ':')
+            return null;
 
         var appFolder = string.IsNullOrWhiteSpace(app.PreferredFolderName) ? app.Name : app.PreferredFolderName!;
 
@@ -375,7 +388,12 @@ public sealed partial class AppInstallerEngine
 
         if (app.SupportsCustomPath && !string.IsNullOrWhiteSpace(safeInstallDir))
         {
-            var cleanDir = safeInstallDir.TrimEnd('\\', '/');
+            var cleanDir = safeInstallDir.Trim().TrimEnd('\\', '/');
+            if (cleanDir.IndexOfAny(['"', '\'', '\r', '\n', '\0', ';', '|', '&', '<', '>']) >= 0 ||
+                cleanDir.StartsWith(@"\\", StringComparison.Ordinal))
+            {
+                throw new SecurityException("Blocked unsafe custom install path.");
+            }
             if (!string.IsNullOrWhiteSpace(app.CustomPathArgTemplate))
             {
                 argsParts.Add(app.CustomPathArgTemplate.Replace("{PATH}", cleanDir, StringComparison.Ordinal));

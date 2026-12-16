@@ -700,6 +700,16 @@ public sealed class SecurityAndModuleTests
         }
     }
 
+    [Fact]
+    public void AppHub_RejectsUnsafeOrInjectedCustomInstallPaths()
+    {
+        var zen = ApprovedCatalog.All.First(a => a.Id == "zen-browser");
+        Assert.Null(AppInstallerEngine.ResolveSafeInstallDirectory(zen, @"C:\Apps"" /LOADINF=""\\evil\pwn.inf"));
+        Assert.Null(AppInstallerEngine.ResolveSafeInstallDirectory(zen, @"\\attacker\share\Zen"));
+        Assert.Null(AppInstallerEngine.ResolveSafeInstallDirectory(zen, "C:\\Apps;whoami"));
+        Assert.NotNull(AppInstallerEngine.ResolveSafeInstallDirectory(zen, @"D:\Apps"));
+    }
+
     private sealed class FakeHostContext : IHostContext
     {
         public FakeHostContext(string moduleDir) => ModuleDirectory = moduleDir;

@@ -73,6 +73,8 @@ public sealed class AppHubConfigStore
         try
         {
             var fullPresets = Path.GetFullPath(_presetsDir);
+            if (!fullPresets.EndsWith(Path.DirectorySeparatorChar))
+                fullPresets += Path.DirectorySeparatorChar;
             var fullTarget = Path.GetFullPath(filePath);
             if (fullTarget.StartsWith(fullPresets, StringComparison.OrdinalIgnoreCase) && File.Exists(fullTarget))
                 File.Delete(fullTarget);

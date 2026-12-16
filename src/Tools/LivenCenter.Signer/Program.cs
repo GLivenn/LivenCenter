@@ -47,7 +47,7 @@ internal static class Program
                 var priv = (await File.ReadAllTextAsync(args[2])).Trim();
                 var sig = IntegrityVerifier.SignEd25519(data, priv);
                 var sigPath = args[1] + ".sig";
-                await File.WriteAllTextAsync(sigPath, sig + Environment.NewLine);
+                await File.WriteAllTextAsync(sigPath, sig + "\n");
                 Console.WriteLine($"Signed {args[1]} -> {sigPath}");
                 return 0;
             }

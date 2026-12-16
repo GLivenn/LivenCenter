@@ -247,9 +247,15 @@ public sealed class ModuleManager : IDisposable
             using var client = new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(3) };
             client.DefaultRequestHeaders.UserAgent.ParseAdd("LivenCenter/1.0");
 
-            await using (var respStream = await client.GetStreamAsync(source.DownloadUrl, ct).ConfigureAwait(false))
-            await using (var fileStream = File.Create(tmpZip))
+            using (var resp = await client.GetAsync(source.DownloadUrl, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false))
             {
+                resp.EnsureSuccessStatusCode();
+                var finalUrl = resp.RequestMessage?.RequestUri?.ToString();
+                if (!UrlSafety.IsTrustedGitHubDownloadUrl(finalUrl))
+                    throw new SecurityException($"Blocked untrusted redirect host during module download: {finalUrl}");
+
+                await using var respStream = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+                await using var fileStream = File.Create(tmpZip);
                 await respStream.CopyToAsync(fileStream, ct).ConfigureAwait(false);
             }
 
@@ -293,10 +299,21 @@ public sealed class ModuleManager : IDisposable
 
     private void LoadModuleInstance(ManagedModuleEntry entry)
     {
-        if (string.IsNullOrEmpty(entry.LocalDirectory))
+        if (string.IsNullOrEmpty(entry.LocalDirectory) || string.IsNullOrWhiteSpace(entry.Manifest.EntryAssembly))
             return;
 
-        var dllPath = Path.Combine(entry.LocalDirectory, entry.Manifest.EntryAssembly);
+        // Enforce strict path confinement so a tampered local module.json cannot load DLLs outside Modules/<Id>/
+        var fullModuleRoot = Path.GetFullPath(entry.LocalDirectory);
+        if (!fullModuleRoot.EndsWith(Path.DirectorySeparatorChar))
+            fullModuleRoot += Path.DirectorySeparatorChar;
+
+        var dllPath = Path.GetFullPath(Path.Combine(fullModuleRoot, entry.Manifest.EntryAssembly));
+        if (!dllPath.StartsWith(fullModuleRoot, StringComparison.OrdinalIgnoreCase) ||
+            !dllPath.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+        {
+            _logger.Error("Modules", $"Blocked unsafe EntryAssembly path for {entry.Manifest.Id}: {entry.Manifest.EntryAssembly}");
+            return;
+        }
         if (!File.Exists(dllPath))
         {
             _logger.Error("Modules", $"Entry assembly missing for {entry.Manifest.Id}: {dllPath}");

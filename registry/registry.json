@@ -24,7 +24,7 @@
                                           ],
                         "githubBranch":  "module/sm-downloader",
                         "downloadUrl":  "https://github.com/GLivenn/LivenCenter/releases/download/mod-SMDownloader-v1.0.0/SMDownloader-1.0.0.zip",
-                        "sha256":  "b65685e4befcb4c75c9a1d2211cad8ed70cc3ef269392817017efcc40f036b5e",
+                        "sha256":  "d5c6ec195ac7448172b9509cbab5302fdc0c7bc8b56250b622efccf31d03568e",
                         "minHostVersion":  "1.0.0"
                     },
                     {
@@ -49,7 +49,7 @@
                                           ],
                         "githubBranch":  "module/app-hub",
                         "downloadUrl":  "https://github.com/GLivenn/LivenCenter/releases/download/mod-AppHub-v1.0.0/AppHub-1.0.0.zip",
-                        "sha256":  "1c926fe815e861ff3b3509ac6ed45b236cb89f328b5ed97bb9d768ec082b0efb",
+                        "sha256":  "bbb59cfa4c399c444bb4c3203683cfd7070c615564e449566080f096ab97889a",
                         "minHostVersion":  "1.0.0"
                     },
                     {
@@ -74,7 +74,7 @@
                                           ],
                         "githubBranch":  "module/media-converter",
                         "downloadUrl":  "https://github.com/GLivenn/LivenCenter/releases/download/mod-MediaConverter-v1.0.0/MediaConverter-1.0.0.zip",
-                        "sha256":  "59b1a40e8aa9ef5e778e42e9d644646397642cdc034a203b489a88e6dd5d59f1",
+                        "sha256":  "c477ac0c1a14d0326bf416fcc443d3b93ce9b960d1bf4970d635a0481a9ce257",
                         "minHostVersion":  "1.0.0"
                     }
                 ]

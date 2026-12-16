@@ -60,8 +60,17 @@ public sealed class ModuleRegistryClient
             client.DefaultRequestHeaders.UserAgent.ParseAdd("LivenCenter/1.0");
 
             var sigUrl = registryUrl + ".sig";
-            var jsonBytes = await client.GetByteArrayAsync(registryUrl, ct).ConfigureAwait(false);
-            var sigText = (await client.GetStringAsync(sigUrl, ct).ConfigureAwait(false)).Trim();
+            using var jsonResp = await client.GetAsync(registryUrl, ct).ConfigureAwait(false);
+            jsonResp.EnsureSuccessStatusCode();
+            if (!UrlSafety.IsTrustedGitHubDownloadUrl(jsonResp.RequestMessage?.RequestUri?.ToString()))
+                return new RegistryFetchResult(CreateBuiltInCatalog(), false, "Untrusted registry redirect");
+            var jsonBytes = await jsonResp.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
+
+            using var sigResp = await client.GetAsync(sigUrl, ct).ConfigureAwait(false);
+            sigResp.EnsureSuccessStatusCode();
+            if (!UrlSafety.IsTrustedGitHubDownloadUrl(sigResp.RequestMessage?.RequestUri?.ToString()))
+                return new RegistryFetchResult(CreateBuiltInCatalog(), false, "Untrusted signature redirect");
+            var sigText = (await sigResp.Content.ReadAsStringAsync(ct).ConfigureAwait(false)).Trim();
 
             // Strict Ed25519 signature check against embedded public key
             if (!IntegrityVerifier.VerifyEd25519(jsonBytes, sigText, _publicKeyBase64))

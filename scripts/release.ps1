@@ -184,7 +184,7 @@ try {
         }
     }
 
-    $formattedReg = $regJson | ConvertTo-Json -Depth 10
+    $formattedReg = ($regJson | ConvertTo-Json -Depth 10).Replace("`r`n", "`n")
     [System.IO.File]::WriteAllText($regPath, $formattedReg + "`n", $utf8NoBom)
 
     if (Test-Path $privateKeyPath) {

@@ -118,9 +118,9 @@ public sealed partial class AppUninstallerEngine
         if (string.IsNullOrWhiteSpace(fileName))
             throw new InvalidOperationException($"No uninstaller executable found for {app.DisplayName}.");
 
-        // Block suspicious shell wrappers if someone tampered with registry
+        // Block suspicious shell/LOLBin wrappers if someone tampered with registry
         var lowerExe = Path.GetFileName(fileName).ToLowerInvariant();
-        if (lowerExe is "powershell.exe" or "pwsh.exe" or "wscript.exe" or "cscript.exe")
+        if (lowerExe is "powershell.exe" or "pwsh.exe" or "wscript.exe" or "cscript.exe" or "cmd.exe" or "mshta.exe" or "regsvr32.exe")
             throw new SecurityException($"Refused to run script host uninstaller: {fileName}");
 
         var psi = new ProcessStartInfo
