@@ -1,0 +1,23 @@
+{
+  "id": "MediaConverter",
+  "name": "MediaConverter",
+  "version": "1.0.0",
+  "descriptionRu": "Конвертация фото, видео и аудио — локально без лимитов",
+  "descriptionEn": "Convert photos, videos, and audio locally with zero limits",
+  "entryAssembly": "LivenCenter.Module.MediaConverter.dll",
+  "entryType": "LivenCenter.Module.MediaConverter.MediaConverterModule",
+  "artworkKey": "converter",
+  "iconPathData": "M17 4L21 8L17 12M21 8H3M7 20L3 16L7 12M3 16H21",
+  "permissionsRu": [
+    "Чтение и сохранение локальных файлов",
+    "Движок FFmpeg (SHA-256)",
+    "Офлайн-конвертация"
+  ],
+  "permissionsEn": [
+    "Read & save local media files",
+    "FFmpeg engine (SHA-256)",
+    "Offline local conversion"
+  ],
+  "githubBranch": "module/media-converter",
+  "minHostVersion": "1.0.0"
+}

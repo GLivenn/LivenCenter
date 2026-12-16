@@ -1,0 +1,89 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LivenCenter.Module.AppHub.ViewModels"
+             x:Class="LivenCenter.Module.AppHub.Views.AppHubSettingsView"
+             x:DataType="vm:AppHubViewModel">
+  <StackPanel Spacing="12">
+
+    <!-- Installation Security / UAC Mode (OFF by default with explicit risk notice) -->
+    <Border Classes="settings-card">
+      <StackPanel Spacing="10">
+        <TextBlock Text="{Binding SecuritySectionLabel}" FontSize="14.5" FontWeight="ExtraBold" />
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <TextBlock Grid.Column="0"
+                     Text="{Binding SingleElevationLabel}"
+                     FontSize="13.5"
+                     FontWeight="Bold"
+                     Foreground="{DynamicResource InkPrimaryBrush}"
+                     VerticalAlignment="Center"
+                     Margin="0,0,12,0" />
+          <ToggleButton Grid.Column="1"
+                        Classes="monolith-toggle"
+                        IsChecked="{Binding SingleElevationMode, Mode=TwoWay}" />
+        </Grid>
+        <Border Background="{DynamicResource Surface2Brush}"
+                CornerRadius="10"
+                Padding="12,9">
+          <TextBlock Text="{Binding SingleElevationWarning}"
+                     FontSize="12"
+                     FontWeight="Medium"
+                     Foreground="{DynamicResource InkSecondaryBrush}"
+                     TextWrapping="Wrap"
+                     LineHeight="17.5" />
+        </Border>
+      </StackPanel>
+    </Border>
+
+    <!-- Default Install Folder Root -->
+    <Border Classes="settings-card">
+      <StackPanel Spacing="10">
+        <TextBlock Text="{Binding PathsSectionLabel}" FontSize="14.5" FontWeight="ExtraBold" />
+        <TextBlock Text="{Binding DefaultRootHint}"
+                   FontSize="12.5"
+                   FontWeight="Medium"
+                   Foreground="{DynamicResource InkMutedBrush}" />
+        <Grid ColumnDefinitions="*,Auto,Auto" VerticalAlignment="Center">
+          <TextBlock Grid.Column="0"
+                     Text="{Binding DefaultRootDisplay}"
+                     FontSize="13"
+                     FontWeight="SemiBold"
+                     Foreground="{DynamicResource InkSecondaryBrush}"
+                     TextTrimming="CharacterEllipsis"
+                     VerticalAlignment="Center"
+                     Margin="0,0,10,0" />
+          <Button Grid.Column="1"
+                  Classes="secondary"
+                  Height="34"
+                  Margin="0,0,6,0"
+                  Click="OnPickDefaultRootClick"
+                  Content="{Binding PickRootLabel}" />
+          <Button Grid.Column="2"
+                  Classes="ghost"
+                  Height="34"
+                  Command="{Binding ResetDefaultRootCommand}"
+                  Content="{Binding ResetRootLabel}" />
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- Network / Proxy for GitHub Releases -->
+    <Border Classes="settings-card">
+      <StackPanel Spacing="10">
+        <TextBlock Text="{Binding NetworkSectionLabel}" FontSize="14.5" FontWeight="ExtraBold" />
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <TextBlock Grid.Column="0"
+                     Text="{Binding UseGlobalProxyLabel}"
+                     FontSize="13.5"
+                     FontWeight="SemiBold"
+                     Foreground="{DynamicResource InkSecondaryBrush}"
+                     VerticalAlignment="Center"
+                     Margin="0,0,12,0" />
+          <ToggleButton Grid.Column="1"
+                        Classes="monolith-toggle"
+                        IsChecked="{Binding UseGlobalProxy, Mode=TwoWay}" />
+        </Grid>
+      </StackPanel>
+    </Border>
+
+  </StackPanel>
+</UserControl>

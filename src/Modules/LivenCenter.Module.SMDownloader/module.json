@@ -1,0 +1,23 @@
+{
+  "id": "SMDownloader",
+  "name": "SMDownloader",
+  "version": "1.0.0",
+  "descriptionRu": "YouTube, Twitch, TikTok — видео, аудио и пакетная очередь",
+  "descriptionEn": "YouTube, Twitch, TikTok — video, audio & batch queue",
+  "entryAssembly": "LivenCenter.Module.SMDownloader.dll",
+  "entryType": "LivenCenter.Module.SMDownloader.SMDownloaderModule",
+  "artworkKey": "smd",
+  "iconPathData": "M12 3.5V16M7.5 11.5L12 16L16.5 11.5M4.5 19.5H19.5",
+  "permissionsRu": [
+    "Сеть и прокси",
+    "Папка загрузок",
+    "Движок yt-dlp + ffmpeg"
+  ],
+  "permissionsEn": [
+    "Network & proxy",
+    "Downloads folder",
+    "yt-dlp + ffmpeg engine"
+  ],
+  "githubBranch": "module/sm-downloader",
+  "minHostVersion": "1.0.0"
+}

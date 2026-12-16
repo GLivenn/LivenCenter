@@ -1,0 +1,16 @@
+bin/
+obj/
+dist/
+.vs/
+.idea/
+*.user
+*.suo
+*.log
+/Data/
+/Modules/
+*.privkey
+*.pem
+*.key
+liven-signing.key
+*.psd
+*.ai

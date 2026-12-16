@@ -1,0 +1,101 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LivenCenter.Module.MediaConverter.ViewModels"
+             x:Class="LivenCenter.Module.MediaConverter.Views.MediaConverterSettingsView"
+             x:DataType="vm:MediaConverterViewModel">
+  <StackPanel Spacing="14">
+
+    <!-- Output Location Section -->
+    <Border Classes="settings-card">
+      <StackPanel Spacing="12">
+        <TextBlock Text="{Binding OutputSectionLabel}" FontSize="14.5" FontWeight="ExtraBold" />
+
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <TextBlock Grid.Column="0"
+                     Text="{Binding SaveNextToSourceLabel}"
+                     FontSize="13.5"
+                     FontWeight="SemiBold"
+                     VerticalAlignment="Center" />
+          <ToggleButton Grid.Column="1"
+                        Classes="monolith-toggle"
+                        IsChecked="{Binding SaveNextToSource, Mode=TwoWay}" />
+        </Grid>
+
+        <Grid IsVisible="{Binding ShowCustomFolderPicker}" ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <Border Grid.Column="0"
+                  Background="{DynamicResource Surface2Brush}"
+                  CornerRadius="11"
+                  Padding="12,9"
+                  Margin="0,0,8,0">
+            <TextBlock Text="{Binding CustomFolderDisplay}"
+                       FontSize="13"
+                       FontWeight="Medium"
+                       Foreground="{DynamicResource InkSecondaryBrush}"
+                       TextTrimming="CharacterEllipsis" />
+          </Border>
+          <Button Grid.Column="1"
+                  Classes="secondary"
+                  Height="36"
+                  Click="OnPickOutputFolderClick"
+                  Content="{Binding ChooseFolderLabel}" />
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- File Overwrite Safety Section -->
+    <Border Classes="settings-card">
+      <StackPanel Spacing="10">
+        <TextBlock Text="{Binding BehaviorSectionLabel}" FontSize="14.5" FontWeight="ExtraBold" />
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,12,0">
+            <TextBlock Text="{Binding OverwriteExistingLabel}" FontSize="13.5" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding OverwriteHint}"
+                       FontSize="12"
+                       FontWeight="Medium"
+                       Foreground="{DynamicResource InkMutedBrush}"
+                       TextWrapping="Wrap" />
+          </StackPanel>
+          <ToggleButton Grid.Column="1"
+                        Classes="monolith-toggle"
+                        IsChecked="{Binding OverwriteExisting, Mode=TwoWay}" />
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- FFmpeg Engine & Proxy Section -->
+    <Border Classes="settings-card">
+      <StackPanel Spacing="12">
+        <TextBlock Text="{Binding EngineSectionLabel}" FontSize="14.5" FontWeight="ExtraBold" />
+
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <TextBlock Grid.Column="0"
+                     Text="{Binding FfmpegStatusDisplay}"
+                     FontSize="13.5"
+                     FontWeight="SemiBold"
+                     Foreground="{DynamicResource InkSecondaryBrush}"
+                     VerticalAlignment="Center" />
+          <Button Grid.Column="1"
+                  Classes="secondary"
+                  Height="34"
+                  IsEnabled="{Binding CanDownloadFfmpeg}"
+                  Command="{Binding DownloadFfmpegCommand}"
+                  Content="{Binding InstallFfmpegLabel}" />
+        </Grid>
+
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <TextBlock Grid.Column="0"
+                     Text="{Binding UseGlobalProxyLabel}"
+                     FontSize="13.5"
+                     FontWeight="SemiBold"
+                     TextWrapping="Wrap"
+                     Margin="0,0,12,0"
+                     VerticalAlignment="Center" />
+          <ToggleButton Grid.Column="1"
+                        Classes="monolith-toggle"
+                        IsChecked="{Binding UseGlobalProxy, Mode=TwoWay}" />
+        </Grid>
+      </StackPanel>
+    </Border>
+
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,145 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LivenCenter.Module.SMDownloader.ViewModels"
+             x:Class="LivenCenter.Module.SMDownloader.Views.SMDownloaderSettingsView"
+             x:DataType="vm:SMDownloaderViewModel">
+  <StackPanel Spacing="12">
+
+    <!-- Interface Density: Normal vs Compact -->
+    <Border Classes="settings-card">
+      <StackPanel Spacing="12">
+        <TextBlock Text="{Binding UiSectionLabel}" FontSize="14.5" FontWeight="ExtraBold" />
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <TextBlock Grid.Column="0"
+                     Text="{Binding UiDensityLabel}"
+                     FontSize="13.5"
+                     FontWeight="SemiBold"
+                     Foreground="{DynamicResource InkSecondaryBrush}"
+                     VerticalAlignment="Center" />
+          <Border Grid.Column="1"
+                  Background="{DynamicResource Surface2Brush}"
+                  CornerRadius="19"
+                  Padding="4">
+            <StackPanel Orientation="Horizontal" Spacing="3">
+              <Button Classes="pill-tab"
+                      Classes.active="{Binding IsNormalMode}"
+                      Command="{Binding SetUiDensityCommand}"
+                      CommandParameter="normal"
+                      Content="{Binding UiNormalLabel}" />
+              <Button Classes="pill-tab"
+                      Classes.active="{Binding CompactMode}"
+                      Command="{Binding SetUiDensityCommand}"
+                      CommandParameter="compact"
+                      Content="{Binding UiCompactLabel}" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- Per-Platform Download Methods -->
+    <Border Classes="settings-card">
+      <StackPanel Spacing="12">
+        <TextBlock Text="{Binding MethodsSectionLabel}" FontSize="14.5" FontWeight="ExtraBold" />
+
+        <!-- TikTok: Order is Auto | TikWM HD (default) | yt-dlp -->
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <TextBlock Grid.Column="0" Text="{Binding TikTokMethodLabel}" FontSize="13.5" FontWeight="Bold" Foreground="#14B8A6" VerticalAlignment="Center" />
+          <Border Grid.Column="1" Background="{DynamicResource Surface2Brush}" CornerRadius="19" Padding="4">
+            <StackPanel Orientation="Horizontal" Spacing="3">
+              <Button Classes="pill-tab" Classes.active="{Binding IsTikTokAuto}" Command="{Binding SetTikTokMethodCommand}" CommandParameter="Auto" Content="Auto" />
+              <Button Classes="pill-tab" Classes.active="{Binding IsTikTokTikWm}" Command="{Binding SetTikTokMethodCommand}" CommandParameter="TikWmHd" Content="TikWM HD" />
+              <Button Classes="pill-tab" Classes.active="{Binding IsTikTokYtDlp}" Command="{Binding SetTikTokMethodCommand}" CommandParameter="YtDlp" Content="yt-dlp" />
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <!-- YouTube -->
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <TextBlock Grid.Column="0" Text="{Binding YouTubeMethodLabel}" FontSize="13.5" FontWeight="Bold" Foreground="#EF4444" VerticalAlignment="Center" />
+          <Border Grid.Column="1" Background="{DynamicResource Surface2Brush}" CornerRadius="19" Padding="4">
+            <StackPanel Orientation="Horizontal" Spacing="3">
+              <Button Classes="pill-tab" Classes.active="{Binding IsYouTubeDefault}" Command="{Binding SetYouTubeMethodCommand}" CommandParameter="YtDlpDefault" Content="yt-dlp" />
+              <Button Classes="pill-tab" Classes.active="{Binding IsYouTubeAndroid}" Command="{Binding SetYouTubeMethodCommand}" CommandParameter="YtDlpAndroid" Content="yt-dlp Android" />
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <!-- Twitch -->
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <TextBlock Grid.Column="0" Text="{Binding TwitchMethodLabel}" FontSize="13.5" FontWeight="Bold" Foreground="#A855F7" VerticalAlignment="Center" />
+          <Border Grid.Column="1" Background="{DynamicResource Surface2Brush}" CornerRadius="19" Padding="4">
+            <StackPanel Orientation="Horizontal" Spacing="3">
+              <Button Classes="pill-tab" Classes.active="{Binding IsTwitchDefault}" Command="{Binding SetTwitchMethodCommand}" CommandParameter="YtDlpDefault" Content="yt-dlp" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- Per-Module Proxy Settings -->
+    <Border Classes="settings-card">
+      <StackPanel Spacing="12">
+        <TextBlock Text="{Binding ProxySectionLabel}" FontSize="14.5" FontWeight="ExtraBold" />
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <TextBlock Grid.Column="0" Text="{Binding ProxySourceLabel}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource InkSecondaryBrush}" VerticalAlignment="Center" />
+          <Border Grid.Column="1" Background="{DynamicResource Surface2Brush}" CornerRadius="19" Padding="4">
+            <StackPanel Orientation="Horizontal" Spacing="3">
+              <Button Classes="pill-tab" Classes.active="{Binding IsModuleProxyGlobal}" Command="{Binding SetModuleProxyModeCommand}" CommandParameter="Global" Content="{Binding ProxyGlobalLabel}" />
+              <Button Classes="pill-tab" Classes.active="{Binding IsModuleProxyDirect}" Command="{Binding SetModuleProxyModeCommand}" CommandParameter="Direct" Content="{Binding ProxyDirectLabel}" />
+              <Button Classes="pill-tab" Classes.active="{Binding IsModuleProxyCustom}" Command="{Binding SetModuleProxyModeCommand}" CommandParameter="Custom" Content="{Binding ProxyCustomLabel}" />
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <StackPanel IsVisible="{Binding IsModuleProxyCustom}" Spacing="10" Margin="0,4,0,0">
+          <Border Background="{DynamicResource Surface2Brush}" CornerRadius="19" Padding="4" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal" Spacing="3">
+              <Button Classes="pill-tab" Classes.active="{Binding IsCustomProtoHttp}" Command="{Binding SetCustomProxyProtocolCommand}" CommandParameter="Http" Content="HTTP" />
+              <Button Classes="pill-tab" Classes.active="{Binding IsCustomProtoHttps}" Command="{Binding SetCustomProxyProtocolCommand}" CommandParameter="Https" Content="HTTPS" />
+              <Button Classes="pill-tab" Classes.active="{Binding IsCustomProtoSocks5}" Command="{Binding SetCustomProxyProtocolCommand}" CommandParameter="Socks5" Content="SOCKS5" />
+            </StackPanel>
+          </Border>
+          <Grid ColumnDefinitions="*,110">
+            <TextBox Grid.Column="0" Classes="monolith-input" Margin="0,0,10,0" Text="{Binding CustomProxyHost, Mode=TwoWay}" Watermark="{Binding ProxyHostWatermark}" />
+            <TextBox Grid.Column="1" Classes="monolith-input" Text="{Binding CustomProxyPort, Mode=TwoWay}" Watermark="{Binding ProxyPortWatermark}" />
+          </Grid>
+          <Grid ColumnDefinitions="*,*">
+            <TextBox Grid.Column="0" Classes="monolith-input" Margin="0,0,10,0" Text="{Binding CustomProxyUsername, Mode=TwoWay}" Watermark="{Binding ProxyUserWatermark}" />
+            <TextBox Grid.Column="1" Classes="monolith-input" PasswordChar="•" Text="{Binding CustomProxyPassword, Mode=TwoWay}" Watermark="{Binding ProxyPassWatermark}" />
+          </Grid>
+          <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <Button Classes="primary" Height="34" Padding="16,0" Command="{Binding SaveModuleProxyCommand}" Content="{Binding SaveLabel}" />
+            <TextBlock Text="{Binding ModuleProxySavedMsg}" IsVisible="{Binding HasModuleProxySavedMsg}" Foreground="{DynamicResource SuccessInkBrush}" FontSize="13" FontWeight="Bold" VerticalAlignment="Center" />
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- History Auto-Clear -->
+    <Border Classes="settings-card">
+      <StackPanel Spacing="10">
+        <TextBlock Text="{Binding HistorySectionLabel}" FontSize="14.5" FontWeight="ExtraBold" />
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <TextBlock Grid.Column="0" Text="{Binding AutoClearHistoryLabel}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource InkSecondaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
+          <ToggleButton Grid.Column="1" Classes="monolith-toggle" IsChecked="{Binding AutoClearHistory, Mode=TwoWay}" />
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- Download Engine Update -->
+    <Border Classes="settings-card">
+      <StackPanel Spacing="10">
+        <TextBlock Text="{Binding EngineSectionLabel}" FontSize="14.5" FontWeight="ExtraBold" />
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <StackPanel Grid.Column="0" Spacing="2">
+            <TextBlock Text="{Binding EngineVersionLabel}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource InkSecondaryBrush}" />
+            <TextBlock Text="{Binding EngineVersionDisplay}" FontFamily="{StaticResource MonoFont}" FontSize="12" Foreground="{DynamicResource InkMutedBrush}" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="secondary" Height="34" Command="{Binding UpdateEngineCommand}" Content="{Binding UpdateEngineLabel}" />
+        </Grid>
+      </StackPanel>
+    </Border>
+
+  </StackPanel>
+</UserControl>

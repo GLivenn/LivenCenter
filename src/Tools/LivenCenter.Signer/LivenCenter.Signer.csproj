@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>LivenCenter.Signer</RootNamespace>
+    <AssemblyName>LivenCenter.Signer</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\LivenCenter.Core\LivenCenter.Core.csproj" />
+  </ItemGroup>
+</Project>

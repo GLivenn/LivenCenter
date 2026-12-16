@@ -1,0 +1,23 @@
+{
+  "id": "AppHub",
+  "name": "AppHub",
+  "version": "1.0.0",
+  "descriptionRu": "Установка приложений пресетами и глубокое удаление программ",
+  "descriptionEn": "Preset app installer and deep program uninstaller for Windows",
+  "entryAssembly": "LivenCenter.Module.AppHub.dll",
+  "entryType": "LivenCenter.Module.AppHub.AppHubModule",
+  "artworkKey": "apphub",
+  "iconPathData": "M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z",
+  "permissionsRu": [
+    "Сеть и GitHub Releases",
+    "Запуск winget / установщиков",
+    "Пресеты установки"
+  ],
+  "permissionsEn": [
+    "Network & GitHub Releases",
+    "Run winget / installers",
+    "Install presets"
+  ],
+  "githubBranch": "module/app-hub",
+  "minHostVersion": "1.0.0"
+}

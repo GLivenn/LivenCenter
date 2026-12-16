@@ -1,0 +1,431 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LivenCenter.Module.MediaConverter.ViewModels"
+             xmlns:models="using:LivenCenter.Module.MediaConverter.Models"
+             x:Class="LivenCenter.Module.MediaConverter.Views.MediaConverterView"
+             x:Name="ConverterRoot"
+             x:DataType="vm:MediaConverterViewModel"
+             DragDrop.AllowDrop="True">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel MaxWidth="980" Margin="30,22,30,36" Spacing="16">
+
+      <!-- Clean Header: Title | Quality Dropdown | Convert Primary Button | Settings Gear -->
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto" VerticalAlignment="Center">
+        <TextBlock Grid.Column="0"
+                   Text="{Binding TitleText}"
+                   FontSize="22"
+                   FontWeight="ExtraBold"
+                   VerticalAlignment="Center" />
+
+        <ComboBox Grid.Column="1"
+                  Classes="monolith-combo"
+                  Height="40"
+                  MinWidth="168"
+                  CornerRadius="20"
+                  Margin="0,0,10,0"
+                  ItemsSource="{Binding QualityOptions}"
+                  SelectedItem="{Binding SelectedQuality, Mode=TwoWay}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:QualityOption">
+              <TextBlock Text="{Binding Label}" FontSize="13" FontWeight="Bold" VerticalAlignment="Center" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <Panel Grid.Column="2" Margin="0,0,8,0">
+          <Button Classes="primary"
+                  Height="40"
+                  CornerRadius="20"
+                  Padding="20,0"
+                  IsVisible="{Binding !IsConverting}"
+                  IsEnabled="{Binding CanConvertAll}"
+                  Command="{Binding ConvertAllCommand}"
+                  Content="{Binding ConvertAllButtonLabel}" />
+          <Button Classes="secondary"
+                  Height="40"
+                  CornerRadius="20"
+                  Padding="20,0"
+                  IsVisible="{Binding IsConverting}"
+                  Command="{Binding StopCommand}"
+                  Content="{Binding StopLabel}" />
+        </Panel>
+
+        <Button Grid.Column="3"
+                Classes="icon-btn glass-icon"
+                Width="40" Height="40"
+                CornerRadius="20"
+                Command="{Binding OpenSettingsModalCommand}"
+                ToolTip.Tip="{Binding SettingsTooltip}">
+          <Path Data="M12 15.2A3.2 3.2 0 1 0 12 8.8A3.2 3.2 0 1 0 12 15.2ZM19.4 15A1.65 1.65 0 0 0 19.73 16.82L19.79 16.88A2 2 0 1 1 16.96 19.71L16.9 19.65A1.65 1.65 0 0 0 15.08 19.32A1.65 1.65 0 0 0 14.08 20.83V21A2 2 0 1 1 10.08 21V20.91A1.65 1.65 0 0 0 9 19.4A1.65 1.65 0 0 0 7.18 19.73L7.12 19.79A2 2 0 1 1 4.29 16.96L4.35 16.9A1.65 1.65 0 0 0 4.68 15.08A1.65 1.65 0 0 0 3.17 14.08H3A2 2 0 1 1 3 10.08H3.09A1.65 1.65 0 0 0 4.6 9A1.65 1.65 0 0 0 4.27 7.18L4.21 7.12A2 2 0 1 1 7.04 4.29L7.1 4.35A1.65 1.65 0 0 0 8.92 4.68H9A1.65 1.65 0 0 0 10 3.17V3A2 2 0 1 1 14 3V3.09A1.65 1.65 0 0 0 15 4.6A1.65 1.65 0 0 0 16.82 4.27L16.88 4.21A2 2 0 1 1 19.71 7.04L19.65 7.1A1.65 1.65 0 0 0 19.32 8.92V9A1.65 1.65 0 0 0 20.83 10H21A2 2 0 1 1 21 14H20.91A1.65 1.65 0 0 0 19.4 15Z"
+                Stroke="{DynamicResource InkSecondaryBrush}"
+                StrokeThickness="2"
+                StrokeLineCap="Round"
+                StrokeJoin="Round"
+                Width="18" Height="18"
+                Stretch="Uniform" />
+        </Button>
+      </Grid>
+
+      <!-- FFmpeg First-Run Setup Banner (only shown if FFmpeg is not found locally or in SMDownloader) -->
+      <Border IsVisible="{Binding NeedsFfmpegBanner}"
+              Classes="monolith-card"
+              Padding="16,13">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+            <TextBlock Grid.Column="0"
+                       Text="{Binding FfmpegBannerText}"
+                       FontSize="13.5"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource InkSecondaryBrush}"
+                       TextWrapping="Wrap"
+                       VerticalAlignment="Center"
+                       Margin="0,0,12,0" />
+            <Button Grid.Column="1"
+                    Classes="secondary"
+                    Height="36"
+                    IsEnabled="{Binding CanDownloadFfmpeg}"
+                    Command="{Binding DownloadFfmpegCommand}"
+                    Content="{Binding InstallFfmpegLabel}" />
+          </Grid>
+
+          <StackPanel IsVisible="{Binding IsDownloadingFfmpeg}" Spacing="5">
+            <ProgressBar Minimum="0"
+                         Maximum="100"
+                         Value="{Binding FfmpegDownloadPercent}"
+                         IsIndeterminate="{Binding FfmpegDownloadIndeterminate}"
+                         Height="5"
+                         CornerRadius="3"
+                         Foreground="{DynamicResource PrimaryButtonBgBrush}"
+                         Background="{DynamicResource Surface2Brush}" />
+            <TextBlock Text="{Binding FfmpegDownloadStatus}"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource InkMutedBrush}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Transient Error / Notice Banner -->
+      <Border IsVisible="{Binding HasStatusBanner}"
+              Background="{DynamicResource SurfaceBrush}"
+              BorderBrush="{DynamicResource BorderStrongBrush}"
+              BorderThickness="1"
+              CornerRadius="12"
+              Padding="14,10">
+        <TextBlock Text="{Binding StatusBanner}"
+                   FontSize="13"
+                   FontWeight="Medium"
+                   TextWrapping="Wrap" />
+      </Border>
+
+      <!-- EXPANDED DRAG & DROP HERO (shown when queue is empty) -->
+      <Border x:Name="EmptyDropZone"
+              IsVisible="{Binding IsQueueEmpty}"
+              Background="{DynamicResource SurfaceBrush}"
+              BorderBrush="{DynamicResource BorderStrongBrush}"
+              BorderThickness="1.5"
+              CornerRadius="20"
+              Padding="32,38"
+              Cursor="Hand"
+              PointerPressed="OnDropZonePressed">
+        <StackPanel Spacing="14" HorizontalAlignment="Center">
+          <Border Width="56" Height="56"
+                  CornerRadius="16"
+                  Background="{DynamicResource Surface2Brush}"
+                  HorizontalAlignment="Center">
+            <Path Data="M17 4L21 8L17 12M21 8H3M7 20L3 16L7 12M3 16H21"
+                  Stroke="{DynamicResource InkPrimaryBrush}"
+                  StrokeThickness="2.1"
+                  StrokeLineCap="Round"
+                  StrokeJoin="Round"
+                  Width="24" Height="24"
+                  Stretch="Uniform"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center" />
+          </Border>
+
+          <StackPanel Spacing="5" HorizontalAlignment="Center">
+            <TextBlock Text="{Binding DropHintTitle}"
+                       FontSize="17"
+                       FontWeight="ExtraBold"
+                       HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding DropHintSubtitle}"
+                       FontSize="13"
+                       FontWeight="Medium"
+                       Foreground="{DynamicResource InkMutedBrush}"
+                       TextWrapping="Wrap"
+                       TextAlignment="Center"
+                       MaxWidth="560" />
+          </StackPanel>
+
+          <!-- Format Category Chips -->
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+            <Border Background="#1E3B82F6" CornerRadius="10" Padding="10,4">
+              <TextBlock Text="MP4 · MKV · WEBM · MOV · AVI · GIF" FontSize="11.5" FontWeight="Bold" Foreground="#3B82F6" />
+            </Border>
+            <Border Background="#1EA855F7" CornerRadius="10" Padding="10,4">
+              <TextBlock Text="MP3 · WAV · FLAC · OGG · M4A · OPUS" FontSize="11.5" FontWeight="Bold" Foreground="#A855F7" />
+            </Border>
+            <Border Background="#1E10B981" CornerRadius="10" Padding="10,4">
+              <TextBlock Text="PNG · JPG · WEBP · BMP · TIFF · ICO · AVIF" FontSize="11.5" FontWeight="Bold" Foreground="#10B981" />
+            </Border>
+          </StackPanel>
+
+          <Button Classes="primary"
+                  Height="40"
+                  Padding="24,0"
+                  Margin="0,4,0,0"
+                  HorizontalAlignment="Center"
+                  Click="OnPickFilesClick"
+                  Content="{Binding AddFilesLabel}" />
+        </StackPanel>
+      </Border>
+
+      <!-- COMPACT DROP STRIP & QUEUE ACTIONS (shown when queue has items) -->
+      <Border x:Name="CompactDropZone"
+              IsVisible="{Binding HasItems}"
+              Classes="monolith-card"
+              Padding="14,10">
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <Button Classes="secondary"
+                    Height="34"
+                    Padding="15,0"
+                    Click="OnPickFilesClick"
+                    Content="{Binding AddFilesLabel}" />
+            <TextBlock Text="{Binding QueueCountText}"
+                       FontSize="13"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource InkSecondaryBrush}"
+                       VerticalAlignment="Center" />
+            <TextBlock Text="{Binding DropCompactHint}"
+                       FontSize="12.5"
+                       FontWeight="Medium"
+                       Foreground="{DynamicResource InkMutedBrush}"
+                       VerticalAlignment="Center" />
+          </StackPanel>
+
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Button IsVisible="{Binding HasCompletedItems}"
+                    Classes="ghost"
+                    Height="32"
+                    Command="{Binding ClearDoneCommand}"
+                    Content="{Binding ClearDoneLabel}" />
+            <Button Classes="ghost"
+                    Height="32"
+                    Command="{Binding ClearAllCommand}"
+                    Content="{Binding ClearAllLabel}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- CONVERSION QUEUE LIST -->
+      <ItemsControl IsVisible="{Binding HasItems}" ItemsSource="{Binding Items}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ConversionItemViewModel">
+            <Border Classes="monolith-card" Padding="15,12" Margin="0,0,0,9">
+              <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+                <!-- Left: Photo Thumbnail OR Clean Color-Tinted Category Icon -->
+                <Border Grid.Column="0"
+                        Width="46" Height="46"
+                        CornerRadius="12"
+                        Background="{Binding KindTintBrush}"
+                        BorderBrush="{DynamicResource BorderSubtleBrush}"
+                        BorderThickness="1"
+                        Margin="0,0,15,0"
+                        ClipToBounds="True"
+                        VerticalAlignment="Center">
+                  <Panel>
+                    <Image IsVisible="{Binding HasThumbnail}"
+                           Source="{Binding Thumbnail}"
+                           Stretch="UniformToFill" />
+
+                    <!-- Video Film Icon -->
+                    <Path IsVisible="{Binding IsVideoIcon}"
+                          Data="M4 6A2 2 0 0 1 6 4H18A2 2 0 0 1 20 6V18A2 2 0 0 1 18 20H6A2 2 0 0 1 4 18V6ZM10 9L15 12L10 15V9Z"
+                          Stroke="{Binding KindAccentBrush}"
+                          StrokeThickness="1.9"
+                          StrokeLineCap="Round"
+                          StrokeJoin="Round"
+                          Width="20" Height="20"
+                          Stretch="Uniform"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center" />
+
+                    <!-- Audio Note Icon -->
+                    <Path IsVisible="{Binding IsAudioIcon}"
+                          Data="M9 18V5L21 3V16M9 18A3 3 0 1 1 6 15A3 3 0 0 1 9 18ZM21 16A3 3 0 1 1 18 13A3 3 0 0 1 21 16Z"
+                          Stroke="{Binding KindAccentBrush}"
+                          StrokeThickness="1.9"
+                          StrokeLineCap="Round"
+                          StrokeJoin="Round"
+                          Width="20" Height="20"
+                          Stretch="Uniform"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center" />
+
+                    <!-- Image Fallback Icon -->
+                    <Path IsVisible="{Binding IsImageIcon}"
+                          Data="M4 6A2 2 0 0 1 6 4H18A2 2 0 0 1 20 6V18A2 2 0 0 1 18 20H6A2 2 0 0 1 4 18V6ZM8.5 10A1.5 1.5 0 1 0 8.5 7A1.5 1.5 0 1 0 8.5 10ZM20 15L15 10L6 19"
+                          Stroke="{Binding KindAccentBrush}"
+                          StrokeThickness="1.9"
+                          StrokeLineCap="Round"
+                          StrokeJoin="Round"
+                          Width="20" Height="20"
+                          Stretch="Uniform"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center" />
+                  </Panel>
+                </Border>
+
+                <!-- Center: Filename + SRC -> Target Format Selector + Size + Progress/Error -->
+                <StackPanel Grid.Column="1" Spacing="4" Margin="0,0,14,0" VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding FileName}"
+                               FontSize="14.5"
+                               FontWeight="Bold"
+                               TextTrimming="CharacterEllipsis"
+                               MaxWidth="360"
+                               VerticalAlignment="Center" />
+
+                    <Border Background="{Binding KindTintBrush}"
+                            CornerRadius="7"
+                            Padding="7,2.5"
+                            VerticalAlignment="Center">
+                      <TextBlock Text="{Binding SourceExtBadge}"
+                                 FontSize="11"
+                                 FontWeight="ExtraBold"
+                                 Foreground="{Binding KindAccentBrush}" />
+                    </Border>
+
+                    <TextBlock Text="→"
+                               FontSize="14"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource InkMutedBrush}"
+                               VerticalAlignment="Center" />
+
+                    <ComboBox Classes="monolith-combo"
+                              Height="32"
+                              MinWidth="96"
+                              CornerRadius="10"
+                              Padding="10,0,8,0"
+                              FontSize="12.5"
+                              IsEnabled="{Binding CanEditFormat}"
+                              ItemsSource="{Binding AvailableTargets}"
+                              SelectedItem="{Binding SelectedTarget, Mode=TwoWay}">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="models:TargetFormatOption">
+                          <TextBlock Text="{Binding Label}" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Center" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <Border IsVisible="{Binding IsCompleted}"
+                            Background="{DynamicResource StatusActiveBgBrush}"
+                            CornerRadius="8"
+                            Padding="8,3"
+                            VerticalAlignment="Center">
+                      <TextBlock Text="{Binding DoneBadgeText}"
+                                 FontSize="11"
+                                 FontWeight="Bold"
+                                 Foreground="{DynamicResource StatusActiveFgBrush}" />
+                    </Border>
+                  </StackPanel>
+
+                  <TextBlock Text="{Binding SizeMetaText}"
+                             FontSize="12"
+                             FontWeight="Medium"
+                             Foreground="{DynamicResource InkMutedBrush}"
+                             TextTrimming="CharacterEllipsis" />
+
+                  <!-- Live FFmpeg Conversion Progress Bar -->
+                  <StackPanel IsVisible="{Binding ShowProgressSection}" Spacing="4" Margin="0,3,0,0">
+                    <ProgressBar Minimum="0"
+                                 Maximum="100"
+                                 Value="{Binding ProgressPercent}"
+                                 IsIndeterminate="{Binding IsIndeterminate}"
+                                 Height="5"
+                                 CornerRadius="3"
+                                 Foreground="{DynamicResource PrimaryButtonBgBrush}"
+                                 Background="{DynamicResource Surface2Brush}" />
+                    <TextBlock Text="{Binding StageDetailText}"
+                               FontSize="11.5"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource InkSecondaryBrush}" />
+                  </StackPanel>
+
+                  <!-- Error Message -->
+                  <TextBlock IsVisible="{Binding HasError}"
+                             Text="{Binding ErrorMessage}"
+                             FontSize="12"
+                             FontWeight="SemiBold"
+                             Foreground="#EF4444"
+                             TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!-- Right: Open Folder / Convert One / Retry / Remove -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <Button IsVisible="{Binding HasOutputFile}"
+                          Classes="ghost"
+                          Height="34"
+                          Padding="12,0"
+                          ToolTip.Tip="{Binding OpenFolderTooltip}"
+                          Command="{Binding #ConverterRoot.DataContext.OpenOutputFolderCommand}"
+                          CommandParameter="{Binding}">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                      <Path Data="M3 7A2 2 0 0 1 5 5H9L11 7H19A2 2 0 0 1 21 9V17A2 2 0 0 1 19 19H5A2 2 0 0 1 3 17V7Z"
+                            Stroke="{DynamicResource InkSecondaryBrush}"
+                            StrokeThickness="1.9"
+                            StrokeLineCap="Round"
+                            StrokeJoin="Round"
+                            Width="15" Height="15"
+                            Stretch="Uniform" />
+                      <TextBlock Text="{Binding OpenFolderTooltip}" FontSize="12.5" FontWeight="Bold" />
+                    </StackPanel>
+                  </Button>
+
+                  <Button IsVisible="{Binding IsFailed}"
+                          Classes="secondary"
+                          Height="32"
+                          Padding="13,0"
+                          FontSize="12.5"
+                          Command="{Binding #ConverterRoot.DataContext.ConvertSingleCommand}"
+                          CommandParameter="{Binding}"
+                          Content="{Binding RetryLabel}" />
+
+                  <Button IsVisible="{Binding CanConvertSingle}"
+                          Classes="icon-btn"
+                          Width="34" Height="34"
+                          CornerRadius="17"
+                          ToolTip.Tip="{Binding ConvertOneTooltip}"
+                          Command="{Binding #ConverterRoot.DataContext.ConvertSingleCommand}"
+                          CommandParameter="{Binding}">
+                    <Path Data="M8 5.5L18 12L8 18.5V5.5Z"
+                          Fill="{DynamicResource InkPrimaryBrush}"
+                          Width="13" Height="13"
+                          Stretch="Uniform" />
+                  </Button>
+
+                  <Button IsVisible="{Binding !IsBusy}"
+                          Classes="icon-btn"
+                          Width="32" Height="32"
+                          CornerRadius="16"
+                          Command="{Binding #ConverterRoot.DataContext.RemoveItemCommand}"
+                          CommandParameter="{Binding}">
+                    <Path Data="M6 6L18 18M18 6L6 18"
+                          Stroke="{DynamicResource InkMutedBrush}"
+                          StrokeThickness="2"
+                          StrokeLineCap="Round"
+                          Width="11" Height="11"
+                          Stretch="Uniform" />
+                  </Button>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

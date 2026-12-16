@@ -1,0 +1,314 @@
+using System.Diagnostics;
+using System.Reflection;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml;
+using Avalonia.Platform;
+using Avalonia.Threading;
+using LivenCenter.App.Services;
+using LivenCenter.App.ViewModels;
+using LivenCenter.App.Views;
+using LivenCenter.Core.Localization;
+using LivenCenter.Core.Logging;
+using LivenCenter.Core.Modules;
+using LivenCenter.Core.Paths;
+using LivenCenter.Core.Settings;
+
+namespace LivenCenter.App;
+
+public partial class App : Application
+{
+    private ModuleManager? _moduleManager;
+    private TrayIcon? _trayIcon;
+    private MainWindow? _mainWindow;
+    private ThemeManager? _themeManager;
+    private LocalizationService? _localization;
+    private bool _disposed;
+
+    public static EventWaitHandle? SingleInstanceWakeEvent { get; set; }
+    public static Mutex? SingleInstanceMutex { get; set; }
+
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+    }
+
+    public override void OnFrameworkInitializationCompleted()
+    {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+
+            var appVersion = Assembly.GetExecutingAssembly()
+                .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+                ?? Assembly.GetExecutingAssembly().GetName().Version?.ToString(3)
+                ?? "1.0.0";
+            var plusIdx = appVersion.IndexOf('+');
+            if (plusIdx > 0)
+                appVersion = appVersion[..plusIdx];
+
+            var paths = new AppPaths();
+            var logger = new AppLogger(paths);
+            var settingsStore = new SettingsStore(paths);
+            _localization = new LocalizationService(settingsStore.Current.Language);
+            _themeManager = new ThemeManager();
+            _moduleManager = new ModuleManager(paths, settingsStore, _localization, logger, appVersion);
+
+            // Apply initial theme & react dynamically to Windows system theme changes
+            _themeManager.Apply(settingsStore.Current);
+            ActualThemeVariantChanged += (_, _) => _themeManager.OnActualThemeVariantChanged();
+
+            // Discover & load installed dynamic module DLLs from Modules/
+            _moduleManager.DiscoverLocalModules();
+
+            var settingsVm = new SettingsViewModel(settingsStore, _themeManager, _localization, _moduleManager, appVersion);
+            var mainVm = new MainWindowViewModel(_moduleManager, _localization, settingsVm, () => RestartApplication(desktop));
+
+            _mainWindow = new MainWindow
+            {
+                DataContext = mainVm,
+                ShouldMinimizeToTrayOnClose = () => settingsStore.Current.MinimizeToTrayOnClose,
+                OnRequestExplicitExit = () => ShutdownCleanly(desktop)
+            };
+            _themeManager.BackdropChanged += (_, state) => Dispatcher.UIThread.Post(() => _mainWindow?.ApplyBackdrop(state));
+            _mainWindow.ApplyBackdrop(_themeManager.GetCurrentBackdropState());
+
+            desktop.MainWindow = _mainWindow;
+            SetupTrayIcon(desktop);
+            StartSingleInstanceListener();
+
+            // Background non-blocking refresh of signed GitHub module registry
+            _ = Task.Run(async () =>
+            {
+                try { await _moduleManager.RefreshRegistryAsync(); }
+                catch (Exception ex) { logger.Error("Startup", "Background registry refresh failed", ex); }
+            });
+
+            // Optional CLI screenshot/test mode for automated verification
+            var args = desktop.Args ?? Array.Empty<string>();
+            if (args.Contains("--smoke-test", StringComparer.OrdinalIgnoreCase))
+            {
+                _ = RunSmokeVerifyAsync(args, mainVm, settingsVm, desktop, logger);
+            }
+        }
+
+        base.OnFrameworkInitializationCompleted();
+    }
+
+    private void SetupTrayIcon(IClassicDesktopStyleApplicationLifetime desktop)
+    {
+        try
+        {
+            using var iconStream = AssetLoader.Open(new Uri("avares://LivenCenter/Assets/livn.ico"));
+            var openItem = new NativeMenuItem(_localization!["TrayOpen"]);
+            openItem.Click += (_, _) => _mainWindow?.RestoreFromTray();
+
+            var exitItem = new NativeMenuItem(_localization!["TrayExit"]);
+            exitItem.Click += (_, _) => ShutdownCleanly(desktop);
+
+            _localization.LanguageChanged += (_, _) => Dispatcher.UIThread.Post(() =>
+            {
+                openItem.Header = _localization["TrayOpen"];
+                exitItem.Header = _localization["TrayExit"];
+            });
+
+            var menu = new NativeMenu();
+            menu.Items.Add(openItem);
+            menu.Items.Add(new NativeMenuItemSeparator());
+            menu.Items.Add(exitItem);
+
+            _trayIcon = new TrayIcon
+            {
+                Icon = new WindowIcon(iconStream),
+                ToolTipText = "LivenCenter",
+                Menu = menu,
+                IsVisible = true
+            };
+            _trayIcon.Clicked += (_, _) => _mainWindow?.RestoreFromTray();
+
+            var icons = new TrayIcons { _trayIcon };
+            TrayIcon.SetIcons(this, icons);
+        }
+        catch
+        {
+            // Continue gracefully if tray icon cannot initialize in headless environments
+        }
+    }
+
+    private void StartSingleInstanceListener()
+    {
+        if (SingleInstanceWakeEvent == null)
+            return;
+
+        var wake = SingleInstanceWakeEvent;
+        var thread = new Thread(() =>
+        {
+            while (!_disposed)
+            {
+                try
+                {
+                    if (wake.WaitOne(500))
+                        Dispatcher.UIThread.Post(() => _mainWindow?.RestoreFromTray());
+                }
+                catch { break; }
+            }
+        })
+        {
+            IsBackground = true,
+            Name = "LivenCenter.SingleInstanceWake"
+        };
+        thread.Start();
+    }
+
+    private void RestartApplication(IClassicDesktopStyleApplicationLifetime desktop)
+    {
+        var exePath = Environment.ProcessPath;
+        ShutdownCleanly(desktop);
+
+        try
+        {
+            SingleInstanceMutex?.ReleaseMutex();
+            SingleInstanceMutex?.Dispose();
+            SingleInstanceMutex = null;
+        }
+        catch { }
+
+        try
+        {
+            if (!string.IsNullOrEmpty(exePath) && File.Exists(exePath))
+            {
+                Process.Start(new ProcessStartInfo(exePath) { UseShellExecute = true });
+            }
+        }
+        catch { }
+    }
+
+    private void ShutdownCleanly(IClassicDesktopStyleApplicationLifetime desktop)
+    {
+        if (_disposed)
+            return;
+        _disposed = true;
+
+        try { _moduleManager?.Dispose(); } catch { }
+        try
+        {
+            if (_trayIcon != null)
+                _trayIcon.IsVisible = false;
+            _trayIcon?.Dispose();
+        }
+        catch { }
+
+        _mainWindow?.ForceCloseWindow();
+        desktop.Shutdown(0);
+    }
+
+    private async Task RunSmokeVerifyAsync(
+        string[] args,
+        MainWindowViewModel mainVm,
+        SettingsViewModel settingsVm,
+        IClassicDesktopStyleApplicationLifetime desktop,
+        AppLogger logger)
+    {
+        try
+        {
+            string? outDir = null;
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i].Equals("--capture-dir", StringComparison.OrdinalIgnoreCase))
+                    outDir = args[i + 1];
+            }
+
+            logger.Info("Smoke", $"Starting smoke verify. capture-dir={outDir}");
+            await Task.Delay(1000);
+            if (!string.IsNullOrWhiteSpace(outDir) && _mainWindow != null)
+            {
+                Directory.CreateDirectory(outDir);
+
+                // 1. Dark theme with default Gradient ("prism")
+                await CaptureAsync(Path.Combine(outDir, "01_home_dark_gradient.png"), () =>
+                {
+                    settingsVm.SetThemeCommand.Execute("Dark");
+                    settingsVm.SelectAccentCommand.Execute("prism");
+                    mainVm.IsSidebarExpanded = true;
+                    mainVm.NavigateHomeCommand.Execute(null);
+                }, logger);
+
+                // 2. Light theme with Emerald color accent (verifies Light accents!)
+                await CaptureAsync(Path.Combine(outDir, "02_home_light_emerald.png"), () =>
+                {
+                    settingsVm.SetThemeCommand.Execute("Light");
+                    settingsVm.SelectAccentCommand.Execute("emerald");
+                }, logger);
+
+                // 3. Settings page in Dark Liquid Glass (55% default density)
+                await CaptureAsync(Path.Combine(outDir, "03_settings_liquid_glass_dark_55.png"), () =>
+                {
+                    settingsVm.SetThemeCommand.Execute("LiquidGlass");
+                    settingsVm.SetGlassToneCommand.Execute("Dark");
+                    settingsVm.SelectAccentCommand.Execute("prism");
+                    settingsVm.GlassDensityPercent = 55;
+                    mainVm.NavigateSettingsCommand.Execute(null);
+                }, logger);
+
+                // 4. Home in Dark Liquid Glass (55% default density)
+                await CaptureAsync(Path.Combine(outDir, "04_home_liquid_glass_dark_55.png"), () =>
+                {
+                    mainVm.NavigateHomeCommand.Execute(null);
+                }, logger);
+
+                // 5. Home in Dark Liquid Glass PEAK (100% density — deep dark obsidian glass!)
+                await CaptureAsync(Path.Combine(outDir, "05_home_liquid_glass_dark_100.png"), () =>
+                {
+                    settingsVm.GlassDensityPercent = 100;
+                }, logger);
+
+                // 6. Settings in Dark Liquid Glass PEAK (100% density)
+                await CaptureAsync(Path.Combine(outDir, "06_settings_liquid_glass_dark_100.png"), () =>
+                {
+                    mainVm.NavigateSettingsCommand.Execute(null);
+                }, logger);
+
+                // 7. Home in Ultra-Clear Dark Liquid Glass (15% density — tests text visibility at low density!)
+                await CaptureAsync(Path.Combine(outDir, "07_home_liquid_glass_dark_15.png"), () =>
+                {
+                    settingsVm.GlassDensityPercent = 15;
+                    mainVm.NavigateHomeCommand.Execute(null);
+                }, logger);
+
+                // 8. Home in Light Liquid Glass PEAK (100% density + Cobalt)
+                await CaptureAsync(Path.Combine(outDir, "08_home_liquid_glass_light_100.png"), () =>
+                {
+                    settingsVm.SetGlassToneCommand.Execute("Light");
+                    settingsVm.SelectAccentCommand.Execute("blue");
+                    settingsVm.GlassDensityPercent = 100;
+                }, logger);
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.Error("Smoke", "Smoke verification failed", ex);
+        }
+        finally
+        {
+            await Dispatcher.UIThread.InvokeAsync(() => ShutdownCleanly(desktop));
+        }
+    }
+
+    private async Task CaptureAsync(string filePath, Action setup, AppLogger logger)
+    {
+        await Dispatcher.UIThread.InvokeAsync(setup);
+        await Task.Delay(500);
+        await Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            if (_mainWindow == null) return;
+            var w = Math.Max(840, (int)Math.Ceiling(_mainWindow.Bounds.Width));
+            var h = Math.Max(560, (int)Math.Ceiling(_mainWindow.Bounds.Height));
+            var pxSize = new PixelSize(w, h);
+            using var rtb = new Avalonia.Media.Imaging.RenderTargetBitmap(pxSize, new Vector(96, 96));
+            rtb.Render(_mainWindow);
+            rtb.Save(filePath);
+            logger.Info("Smoke", $"Captured {Path.GetFileName(filePath)} ({w}x{h})");
+        });
+    }
+}

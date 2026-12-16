@@ -1,0 +1,416 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LivenCenter.App.ViewModels"
+             xmlns:ctrl="using:LivenCenter.App.Controls"
+             xmlns:srv="using:LivenCenter.App.Services"
+             x:Class="LivenCenter.App.Views.HomeView"
+             x:Name="HomeRoot"
+             x:DataType="vm:HomeViewModel">
+  <Grid>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel MaxWidth="1040" Margin="26,22,12,28" Spacing="20">
+
+        <!-- Top Toolbar: Pill Search + Pill Filters + Refresh -->
+        <Grid ColumnDefinitions="*,Auto,Auto" VerticalAlignment="Center" Margin="0,0,14,0">
+          <!-- Pill Search -->
+          <Border Grid.Column="0"
+                  Classes="search-pill"
+                  MaxWidth="390"
+                  HorizontalAlignment="Left"
+                  MinWidth="240"
+                  Height="42"
+                  Padding="15,0">
+            <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Center">
+              <Path Grid.Column="0"
+                    Data="{x:Static srv:VectorIcons.SearchPath}"
+                    Stroke="{DynamicResource InkMutedBrush}"
+                    StrokeThickness="2.1"
+                    StrokeLineCap="Round"
+                    Width="16" Height="16"
+                    Stretch="Uniform"
+                    Margin="0,0,10,0"
+                    VerticalAlignment="Center" />
+              <TextBox Grid.Column="1"
+                       Classes="bare-input"
+                       Text="{Binding SearchQuery, Mode=TwoWay}"
+                       Watermark="{Binding Loc[SearchModules]}" />
+            </Grid>
+          </Border>
+
+          <!-- Pill Filters -->
+          <Border Grid.Column="1"
+                  Classes="pill-track stage-pill"
+                  Margin="12,0,8,0">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Button Classes="pill-tab"
+                      Classes.active="{Binding IsFilterAll}"
+                      Command="{Binding SetFilterCommand}"
+                      CommandParameter="all"
+                      Content="{Binding Loc[FilterAll]}" />
+              <Button Classes="pill-tab"
+                      Classes.active="{Binding IsFilterInstalled}"
+                      Command="{Binding SetFilterCommand}"
+                      CommandParameter="installed"
+                      Content="{Binding Loc[FilterInstalled]}" />
+              <Button Classes="pill-tab"
+                      Classes.active="{Binding IsFilterUpdates}"
+                      Command="{Binding SetFilterCommand}"
+                      CommandParameter="updates">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Loc[FilterUpdates]}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding UpdatesCount}"
+                             IsVisible="{Binding HasUpdatesCount}"
+                             FontFamily="{StaticResource MonoFont}"
+                             FontSize="11.5"
+                             Opacity="0.8"
+                             VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Border>
+
+          <!-- Quiet Refresh -->
+          <Button Grid.Column="2"
+                  Classes="icon-btn glass-icon"
+                  Command="{Binding RefreshCommand}"
+                  ToolTip.Tip="{Binding Loc[CheckUpdates]}">
+            <Path Data="{x:Static srv:VectorIcons.RefreshPath}"
+                  Stroke="{DynamicResource InkSecondaryBrush}"
+                  StrokeThickness="2.1"
+                  StrokeLineCap="Round"
+                  StrokeJoin="Round"
+                  Width="16" Height="16"
+                  Stretch="Uniform" />
+          </Button>
+        </Grid>
+
+        <!-- Transient Error/Notice Banner (only shown on error) -->
+        <Border IsVisible="{Binding HasStatusBanner}"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderStrongBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="14,10">
+          <TextBlock Text="{Binding StatusBanner}"
+                     Foreground="{DynamicResource InkPrimaryBrush}"
+                     FontSize="13"
+                     FontWeight="SemiBold"
+                     TextWrapping="Wrap" />
+        </Border>
+
+        <!-- Marketplace-style Monolith Module Grid -->
+        <ItemsControl ItemsSource="{Binding FilteredModules}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ModuleCardViewModel">
+              <Border Classes="monolith-card"
+                      Width="276"
+                      Margin="0,0,14,14"
+                      ClipToBounds="True"
+                      Cursor="Hand"
+                      PointerPressed="OnModuleCardPointerPressed">
+                <Grid RowDefinitions="Auto,*">
+                  <!-- Inset Rich Theme-Reactive Visual Artwork Cover (concentric radius in Liquid Glass!) -->
+                  <Border Grid.Row="0"
+                          Classes="card-artwork-frame"
+                          Height="152"
+                          Margin="7,7,7,0"
+                          CornerRadius="12"
+                          Background="{DynamicResource CardCoverPrimaryBrush}"
+                          ClipToBounds="True">
+                    <Grid>
+                      <ctrl:ModuleArtwork ArtworkKey="{Binding ArtworkKey}"
+                                          InkBrush="{DynamicResource InkPrimaryBrush}"
+                                          AccentBrush="{DynamicResource AccentBrush}"
+                                          SurfaceBrush="{DynamicResource SurfaceBrush}" />
+
+                      <!-- Compact Status Pill (top-left) -->
+                      <Border IsVisible="{Binding IsStatusActive}"
+                              Classes="status-badge"
+                              HorizontalAlignment="Left"
+                              VerticalAlignment="Top"
+                              Margin="10,10,0,0"
+                              CornerRadius="12"
+                              Padding="10,5"
+                              Background="{DynamicResource StatusActiveBgBrush}"
+                              BorderBrush="{DynamicResource PrimaryButtonBorderBrush}"
+                              BorderThickness="1">
+                        <TextBlock Text="{Binding StatusText}"
+                                   Foreground="{DynamicResource StatusActiveFgBrush}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold" />
+                      </Border>
+
+                      <Border IsVisible="{Binding IsStatusMuted}"
+                              Classes="glass-capsule"
+                              HorizontalAlignment="Left"
+                              VerticalAlignment="Top"
+                              Margin="10,10,0,0"
+                              CornerRadius="12"
+                              Padding="10,5">
+                        <TextBlock Text="{Binding StatusText}"
+                                   Foreground="{DynamicResource InkSecondaryBrush}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold" />
+                      </Border>
+
+                      <Border IsVisible="{Binding HasUpdate}"
+                              Classes="status-badge"
+                              HorizontalAlignment="Left"
+                              VerticalAlignment="Top"
+                              Margin="10,10,0,0"
+                              CornerRadius="12"
+                              Padding="10,5"
+                              Background="{DynamicResource StatusUpdateBgBrush}"
+                              BorderBrush="{DynamicResource PrimaryButtonBorderBrush}"
+                              BorderThickness="1">
+                        <TextBlock Text="{Binding StatusText}"
+                                   Foreground="{DynamicResource StatusUpdateFgBrush}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold" />
+                      </Border>
+
+                      <!-- Top-Right Card Actions: Unified Split Oval Pill (Settings | Info) -->
+                      <Border Classes="glass-capsule"
+                              HorizontalAlignment="Right"
+                              VerticalAlignment="Top"
+                              Margin="0,10,10,0"
+                              Height="30"
+                              CornerRadius="15"
+                              ClipToBounds="True">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                          <Button IsVisible="{Binding ShowSettingsButton}"
+                                  Width="34" Height="28"
+                                  CornerRadius="14,0,0,14"
+                                  Padding="0"
+                                  BorderThickness="0"
+                                  Background="Transparent"
+                                  HorizontalContentAlignment="Center"
+                                  VerticalContentAlignment="Center"
+                                  Cursor="Hand"
+                                  ToolTip.Tip="{Binding #HomeRoot.DataContext.Loc[ModuleSettings]}"
+                                  Command="{Binding OpenSettingsCommand}">
+                            <Button.Styles>
+                              <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                <Setter Property="Background" Value="{DynamicResource GlassControlHoverBgBrush}" />
+                              </Style>
+                            </Button.Styles>
+                            <Path Data="{x:Static srv:VectorIcons.SettingsPath}"
+                                  Stroke="{DynamicResource InkSecondaryBrush}"
+                                  StrokeThickness="2"
+                                  StrokeLineCap="Round"
+                                  StrokeJoin="Round"
+                                  Width="14" Height="14"
+                                  Stretch="Uniform" />
+                          </Button>
+                          <Border IsVisible="{Binding ShowSettingsButton}"
+                                  Classes="glass-divider-v"
+                                  Height="16"
+                                  VerticalAlignment="Center" />
+                          <Button Width="34" Height="28"
+                                  CornerRadius="0,14,14,0"
+                                  Padding="0"
+                                  BorderThickness="0"
+                                  Background="Transparent"
+                                  HorizontalContentAlignment="Center"
+                                  VerticalContentAlignment="Center"
+                                  Cursor="Hand"
+                                  ToolTip.Tip="{Binding #HomeRoot.DataContext.Loc[ModuleInfo]}"
+                                  Command="{Binding ShowInfoCommand}">
+                            <Button.Styles>
+                              <Style Selector="Button:pointerover /template/ ContentPresenter">
+                                <Setter Property="Background" Value="{DynamicResource GlassControlHoverBgBrush}" />
+                              </Style>
+                            </Button.Styles>
+                            <Path Data="{x:Static srv:VectorIcons.InfoPath}"
+                                  Stroke="{DynamicResource InkSecondaryBrush}"
+                                  StrokeThickness="2"
+                                  StrokeLineCap="Round"
+                                  Width="14" Height="14"
+                                  Stretch="Uniform" />
+                          </Button>
+                        </StackPanel>
+                      </Border>
+                    </Grid>
+                  </Border>
+
+                  <!-- Balanced Readable Card Body (clean Medium weight & generous line height for real-distance legibility) -->
+                  <Grid Grid.Row="1"
+                        RowDefinitions="Auto,*,Auto"
+                        Margin="15,12,15,15">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,5">
+                      <TextBlock Grid.Column="0"
+                                 Text="{Binding Name}"
+                                 FontSize="17"
+                                 FontWeight="Bold"
+                                 Foreground="{DynamicResource InkPrimaryBrush}"
+                                 TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="1"
+                                 Text="{Binding VersionText}"
+                                 FontFamily="{StaticResource MonoFont}"
+                                 FontSize="12"
+                                 FontWeight="Medium"
+                                 Foreground="{DynamicResource InkMutedBrush}"
+                                 VerticalAlignment="Center"
+                                 Margin="8,0,0,0" />
+                    </Grid>
+
+                    <TextBlock Grid.Row="1"
+                               Text="{Binding Description}"
+                               FontSize="14"
+                               FontWeight="Medium"
+                               LineHeight="20"
+                               MaxLines="2"
+                               TextWrapping="Wrap"
+                               TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource InkSecondaryBrush}"
+                               MinHeight="40" />
+
+                    <!-- Bottom Actions -->
+                    <Grid Grid.Row="2" ColumnDefinitions="Auto,*" Margin="0,10,0,0">
+                      <ToggleButton Grid.Column="0"
+                                    Classes="card-toggle"
+                                    IsVisible="{Binding IsInstalled}"
+                                    IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                                    Margin="0,0,10,0"
+                                    VerticalAlignment="Center" />
+
+                      <Panel Grid.Column="1">
+                        <Button Classes="primary"
+                                HorizontalAlignment="Stretch"
+                                IsVisible="{Binding ShowOpenButton}"
+                                Command="{Binding OpenCommand}"
+                                Content="{Binding OpenLabel}" />
+                        <Button Classes="primary"
+                                HorizontalAlignment="Stretch"
+                                IsVisible="{Binding ShowUpdateButton}"
+                                Command="{Binding InstallOrUpdateCommand}"
+                                Content="{Binding UpdateLabel}" />
+                        <Button Classes="primary"
+                                HorizontalAlignment="Stretch"
+                                IsVisible="{Binding ShowInstallButton}"
+                                Command="{Binding InstallOrUpdateCommand}"
+                                Content="{Binding InstallLabel}" />
+                        <Button Classes="secondary"
+                                HorizontalAlignment="Stretch"
+                                IsVisible="{Binding IsBusy}"
+                                IsEnabled="False"
+                                Content="{Binding InstallingLabel}" />
+                      </Panel>
+                    </Grid>
+                  </Grid>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock IsVisible="{Binding HasNoModules}"
+                   Text="{Binding Loc[NoModulesFound]}"
+                   Foreground="{DynamicResource InkMutedBrush}"
+                   FontSize="15"
+                   FontWeight="Bold"
+                   HorizontalAlignment="Center"
+                   Margin="0,48,0,0" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Module Info Modal Overlay (clean permissions & source transparency) -->
+    <Border IsVisible="{Binding IsInfoModalOpen}"
+            Background="{DynamicResource ModalBackdropBrush}"
+            PointerPressed="OnBackdropPressed">
+      <Border Width="440"
+              VerticalAlignment="Center"
+              HorizontalAlignment="Center"
+              Background="{DynamicResource ModalSurfaceBrush}"
+              BorderBrush="{DynamicResource BorderStrongBrush}"
+              BorderThickness="1"
+              CornerRadius="20"
+              Padding="22"
+              PointerPressed="OnModalCardPressed">
+        <StackPanel Spacing="14" DataContext="{Binding InspectedModule}">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Column="0" Spacing="3">
+              <TextBlock Text="{Binding Name}" FontSize="18" FontWeight="ExtraBold" />
+              <TextBlock Text="{Binding VersionText}"
+                         FontFamily="{StaticResource MonoFont}"
+                         FontSize="12"
+                         Foreground="{DynamicResource InkMutedBrush}" />
+            </StackPanel>
+            <Button Grid.Column="1"
+                    Classes="icon-btn glass-icon"
+                    Width="32" Height="32"
+                    CornerRadius="16"
+                    Command="{Binding #HomeRoot.DataContext.CloseInfoModalCommand}">
+              <Path Data="{x:Static srv:VectorIcons.ClosePath}"
+                    Stroke="{DynamicResource InkPrimaryBrush}"
+                    StrokeThickness="2.2"
+                    StrokeLineCap="Round"
+                    Width="13" Height="13"
+                    Stretch="Uniform" />
+            </Button>
+          </Grid>
+
+          <TextBlock Text="{Binding Description}"
+                     FontSize="14"
+                     FontWeight="SemiBold"
+                     Foreground="{DynamicResource InkSecondaryBrush}"
+                     TextWrapping="Wrap" />
+
+          <StackPanel Spacing="8">
+            <TextBlock Text="{Binding #HomeRoot.DataContext.Loc[Permissions]}"
+                       FontSize="12.5"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource InkMutedBrush}" />
+            <ItemsControl ItemsSource="{Binding Permissions}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Background="{DynamicResource Surface2Brush}"
+                          CornerRadius="14"
+                          Padding="10,6"
+                          Margin="0,0,7,7">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                      <Path Data="{x:Static srv:VectorIcons.ShieldPath}"
+                            Stroke="{DynamicResource InkPrimaryBrush}"
+                            StrokeThickness="2"
+                            StrokeLineCap="Round"
+                            StrokeJoin="Round"
+                            Width="13" Height="13"
+                            Stretch="Uniform" />
+                      <TextBlock Text="{Binding}" FontSize="12.5" FontWeight="Bold" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <StackPanel Spacing="6">
+            <TextBlock Text="{Binding #HomeRoot.DataContext.Loc[Source]}"
+                       FontSize="12.5"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource InkMutedBrush}" />
+            <Border Background="{DynamicResource Surface2Brush}"
+                    CornerRadius="11"
+                    Padding="12,9">
+              <TextBlock Text="{Binding SourceSummary}"
+                         FontFamily="{StaticResource MonoFont}"
+                         FontSize="12"
+                         Foreground="{DynamicResource InkSecondaryBrush}"
+                         TextWrapping="Wrap" />
+            </Border>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Grid>
+</UserControl>

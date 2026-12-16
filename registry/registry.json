@@ -1,0 +1,81 @@
+{
+    "schemaVersion":  1,
+    "repository":  "https://github.com/GLivenn/LivenCenter",
+    "modules":  [
+                    {
+                        "id":  "SMDownloader",
+                        "name":  "SMDownloader",
+                        "version":  "1.0.0",
+                        "descriptionRu":  "YouTube, Twitch, TikTok — видео, аудио и пакетная очередь",
+                        "descriptionEn":  "YouTube, Twitch, TikTok — video, audio \u0026 batch queue",
+                        "entryAssembly":  "LivenCenter.Module.SMDownloader.dll",
+                        "entryType":  "LivenCenter.Module.SMDownloader.SMDownloaderModule",
+                        "artworkKey":  "smd",
+                        "iconPathData":  "M12 3.5V16M7.5 11.5L12 16L16.5 11.5M4.5 19.5H19.5",
+                        "permissionsRu":  [
+                                              "Сеть и прокси",
+                                              "Папка загрузок",
+                                              "Движок yt-dlp + ffmpeg"
+                                          ],
+                        "permissionsEn":  [
+                                              "Network \u0026 proxy",
+                                              "Downloads folder",
+                                              "yt-dlp + ffmpeg engine"
+                                          ],
+                        "githubBranch":  "module/sm-downloader",
+                        "downloadUrl":  "https://github.com/GLivenn/LivenCenter/releases/download/mod-SMDownloader-v1.0.0/SMDownloader-1.0.0.zip",
+                        "sha256":  "b65685e4befcb4c75c9a1d2211cad8ed70cc3ef269392817017efcc40f036b5e",
+                        "minHostVersion":  "1.0.0"
+                    },
+                    {
+                        "id":  "AppHub",
+                        "name":  "AppHub",
+                        "version":  "1.0.0",
+                        "descriptionRu":  "Установка приложений пресетами и глубокое удаление программ",
+                        "descriptionEn":  "Preset app installer and deep program uninstaller for Windows",
+                        "entryAssembly":  "LivenCenter.Module.AppHub.dll",
+                        "entryType":  "LivenCenter.Module.AppHub.AppHubModule",
+                        "artworkKey":  "apphub",
+                        "iconPathData":  "M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z",
+                        "permissionsRu":  [
+                                              "Сеть и GitHub Releases",
+                                              "Запуск winget / установщиков",
+                                              "Пресеты установки"
+                                          ],
+                        "permissionsEn":  [
+                                              "Network \u0026 GitHub Releases",
+                                              "Run winget / installers",
+                                              "Install presets"
+                                          ],
+                        "githubBranch":  "module/app-hub",
+                        "downloadUrl":  "https://github.com/GLivenn/LivenCenter/releases/download/mod-AppHub-v1.0.0/AppHub-1.0.0.zip",
+                        "sha256":  "1c926fe815e861ff3b3509ac6ed45b236cb89f328b5ed97bb9d768ec082b0efb",
+                        "minHostVersion":  "1.0.0"
+                    },
+                    {
+                        "id":  "MediaConverter",
+                        "name":  "MediaConverter",
+                        "version":  "1.0.0",
+                        "descriptionRu":  "Конвертация фото, видео и аудио — локально без лимитов",
+                        "descriptionEn":  "Convert photos, videos, and audio locally with zero limits",
+                        "entryAssembly":  "LivenCenter.Module.MediaConverter.dll",
+                        "entryType":  "LivenCenter.Module.MediaConverter.MediaConverterModule",
+                        "artworkKey":  "converter",
+                        "iconPathData":  "M17 4L21 8L17 12M21 8H3M7 20L3 16L7 12M3 16H21",
+                        "permissionsRu":  [
+                                              "Чтение и сохранение локальных файлов",
+                                              "Движок FFmpeg (SHA-256)",
+                                              "Офлайн-конвертация"
+                                          ],
+                        "permissionsEn":  [
+                                              "Read \u0026 save local media files",
+                                              "FFmpeg engine (SHA-256)",
+                                              "Offline local conversion"
+                                          ],
+                        "githubBranch":  "module/media-converter",
+                        "downloadUrl":  "https://github.com/GLivenn/LivenCenter/releases/download/mod-MediaConverter-v1.0.0/MediaConverter-1.0.0.zip",
+                        "sha256":  "59b1a40e8aa9ef5e778e42e9d644646397642cdc034a203b489a88e6dd5d59f1",
+                        "minHostVersion":  "1.0.0"
+                    }
+                ]
+}
