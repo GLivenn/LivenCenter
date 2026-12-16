@@ -788,6 +788,37 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         set { var c = Math.Clamp(value, 7, 365); if (_configStore.Config.WindowsUpdatePauseDays != c) { _configStore.Config.WindowsUpdatePauseDays = c; _configStore.SaveConfig(); OnPropertyChanged(); } }
     }
 
+    // Sidebar Section Group Eyebrows (Hick's Law grouping: 9 items -> 3 clear mental buckets)
+    public string SidebarGroupCore => IsEn ? "OPTIMIZATION" : "ОПТИМИЗАЦИЯ";
+    public string SidebarGroupMaint => IsEn ? "MAINTENANCE" : "ОБСЛУЖИВАНИЕ";
+    public string SidebarGroupAdvanced => IsEn ? "ADVANCED" : "СИСТЕМА";
+
+    public string ActiveSectionTitle => _activeSection switch
+    {
+        "gaming" => NavGamingLabel,
+        "system" => NavSystemLabel,
+        "services" => NavServicesLabel,
+        "expert" => NavExpertLabel,
+        _ => NavOverviewLabel
+    };
+
+    public string ActiveSectionSubtitle => _activeSection switch
+    {
+        "gaming" => IsEn
+            ? "Frame pacing, input latency, Game Mode, GPU scheduler and overlay settings."
+            : "Плавность кадров, задержка ввода, Игровой режим, планировщик GPU и оверлеи.",
+        "system" => IsEn
+            ? "Power plans, Windows Update pause, telemetry reduction, UI responsiveness and Defender exclusions."
+            : "Питание, пауза обновлений Windows, снижение телеметрии, отклик интерфейса и исключения Defender.",
+        "services" => IsEn
+            ? "Background Windows services and network adapter latency optimizations."
+            : "Фоновые службы Windows и сетевые параметры для стабильного отклика.",
+        "expert" => IsEn
+            ? "Kernel isolation (VBS/HVCI), GPU MSI interrupts, DWM MPO and CPU scheduler quantums."
+            : "Изоляция ядра (VBS/HVCI), прерывания GPU MSI, DWM MPO и кванты планировщика ЦП.",
+        _ => string.Empty
+    };
+
     // Labels
     public string NavOverviewLabel => IsEn ? "Overview" : "Обзор";
     public string NavGamingLabel => IsEn ? "Gaming & Input" : "Игры и ввод";
@@ -1088,6 +1119,8 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         OnPropertyChanged(nameof(IsTweakListSection));
         OnPropertyChanged(nameof(ShowExpertGate));
         OnPropertyChanged(nameof(ShowExpertContent));
+        OnPropertyChanged(nameof(ActiveSectionTitle));
+        OnPropertyChanged(nameof(ActiveSectionSubtitle));
         RebuildVisibleTweaks();
     }
 

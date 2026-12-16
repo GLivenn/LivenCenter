@@ -16,6 +16,7 @@
         ExtendClientAreaToDecorationsHint="True"
         ExtendClientAreaChromeHints="NoChrome"
         ExtendClientAreaTitleBarHeightHint="44"
+        UseLayoutRounding="True"
         Background="{DynamicResource WindowBackdropBrush}">
 
   <Panel>
@@ -218,7 +219,7 @@
                 Padding="20,10,10,10">
           <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
             <TextBlock Text="{Binding Loc[RestartRequired]}"
-                       FontSize="13.5"
+                       FontSize="14"
                        FontWeight="SemiBold"
                        Foreground="{DynamicResource InkPrimaryBrush}"
                        VerticalAlignment="Center" />
@@ -243,7 +244,7 @@
                 Padding="20,9,10,9">
           <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
             <TextBlock Text="{Binding UpdateBannerMessage}"
-                       FontSize="13.5"
+                       FontSize="14"
                        FontWeight="SemiBold"
                        Foreground="{DynamicResource InkPrimaryBrush}"
                        VerticalAlignment="Center" />
@@ -293,8 +294,7 @@
           <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
             <TextBlock Grid.Column="0"
                        Text="{Binding ActiveModuleSettingsTitle}"
-                       FontSize="16.5"
-                       FontWeight="ExtraBold"
+                       Classes="h2"
                        VerticalAlignment="Center" />
             <Button Grid.Column="1"
                     Classes="icon-btn glass-icon"
@@ -320,13 +320,10 @@
                             IsVisible="{Binding HasModuleSettingsContent}" />
             <Border IsVisible="{Binding !HasModuleSettingsContent}"
                     Classes="settings-card"
-                    Padding="18,16">
+                    Padding="20,18">
               <TextBlock Text="{Binding Loc[ModuleDisabledHint]}"
-                         FontSize="13.5"
-                         FontWeight="Medium"
-                         Foreground="{DynamicResource InkSecondaryBrush}"
-                         TextWrapping="Wrap"
-                         LineHeight="20" />
+                         Classes="body"
+                         TextWrapping="Wrap" />
             </Border>
           </Panel>
         </ScrollViewer>
@@ -345,9 +342,7 @@
               <TextBlock Grid.Column="0"
                          IsVisible="{Binding HasModuleSettingsStatus}"
                          Text="{Binding ModuleSettingsStatusText}"
-                         FontSize="12.5"
-                         FontWeight="SemiBold"
-                         Foreground="{DynamicResource InkSecondaryBrush}"
+                         Classes="body-sm"
                          TextTrimming="CharacterEllipsis"
                          VerticalAlignment="Center"
                          Margin="0,0,12,0" />

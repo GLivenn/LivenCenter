@@ -3,81 +3,81 @@
              xmlns:vm="using:LivenCenter.Module.AppHub.ViewModels"
              x:Class="LivenCenter.Module.AppHub.Views.AppHubSettingsView"
              x:DataType="vm:AppHubViewModel">
-  <StackPanel Spacing="12">
+  <StackPanel Spacing="16">
 
-    <!-- Installation Security / UAC Mode (OFF by default with explicit risk notice) -->
+    <!-- Installation Security / UAC Mode -->
     <Border Classes="settings-card">
-      <StackPanel Spacing="10">
-        <TextBlock Text="{Binding SecuritySectionLabel}" FontSize="14.5" FontWeight="ExtraBold" />
+      <StackPanel Spacing="12">
+        <TextBlock Text="{Binding SecuritySectionLabel}" Classes="h2" />
         <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
           <TextBlock Grid.Column="0"
                      Text="{Binding SingleElevationLabel}"
-                     FontSize="13.5"
-                     FontWeight="Bold"
+                     Classes="body"
                      Foreground="{DynamicResource InkPrimaryBrush}"
                      VerticalAlignment="Center"
-                     Margin="0,0,12,0" />
+                     Margin="0,0,16,0" />
           <ToggleButton Grid.Column="1"
                         Classes="monolith-toggle"
                         IsChecked="{Binding SingleElevationMode, Mode=TwoWay}" />
         </Grid>
-        <Border Background="{DynamicResource Surface2Brush}"
+        <Border Background="#20F59E0B"
+                BorderBrush="#55F59E0B"
+                BorderThickness="1"
                 CornerRadius="10"
-                Padding="12,9">
+                Padding="14,10">
           <TextBlock Text="{Binding SingleElevationWarning}"
                      FontSize="12"
-                     FontWeight="Medium"
-                     Foreground="{DynamicResource InkSecondaryBrush}"
+                     FontWeight="SemiBold"
+                     Foreground="#F59E0B"
                      TextWrapping="Wrap"
-                     LineHeight="17.5" />
+                     LineHeight="18" />
         </Border>
       </StackPanel>
     </Border>
 
     <!-- Default Install Folder Root -->
     <Border Classes="settings-card">
-      <StackPanel Spacing="10">
-        <TextBlock Text="{Binding PathsSectionLabel}" FontSize="14.5" FontWeight="ExtraBold" />
-        <TextBlock Text="{Binding DefaultRootHint}"
-                   FontSize="12.5"
-                   FontWeight="Medium"
-                   Foreground="{DynamicResource InkMutedBrush}" />
+      <StackPanel Spacing="12">
+        <TextBlock Text="{Binding PathsSectionLabel}" Classes="h2" />
+        <TextBlock Text="{Binding DefaultRootHint}" Classes="body-sm" Foreground="{DynamicResource InkMutedBrush}" TextWrapping="Wrap" />
         <Grid ColumnDefinitions="*,Auto,Auto" VerticalAlignment="Center">
-          <TextBlock Grid.Column="0"
-                     Text="{Binding DefaultRootDisplay}"
-                     FontSize="13"
-                     FontWeight="SemiBold"
-                     Foreground="{DynamicResource InkSecondaryBrush}"
-                     TextTrimming="CharacterEllipsis"
-                     VerticalAlignment="Center"
-                     Margin="0,0,10,0" />
+          <Border Grid.Column="0"
+                  Background="{DynamicResource Surface2Brush}"
+                  BorderBrush="{DynamicResource BorderSubtleBrush}"
+                  BorderThickness="1"
+                  CornerRadius="10"
+                  Padding="12,9"
+                  Margin="0,0,10,0">
+            <TextBlock Text="{Binding DefaultRootDisplay}"
+                       Classes="mono"
+                       FontSize="12"
+                       Foreground="{DynamicResource InkSecondaryBrush}"
+                       TextTrimming="CharacterEllipsis" />
+          </Border>
           <Button Grid.Column="1"
                   Classes="secondary"
-                  Height="34"
-                  Margin="0,0,6,0"
+                  Margin="0,0,8,0"
                   Click="OnPickDefaultRootClick"
                   Content="{Binding PickRootLabel}" />
           <Button Grid.Column="2"
                   Classes="ghost"
-                  Height="34"
                   Command="{Binding ResetDefaultRootCommand}"
                   Content="{Binding ResetRootLabel}" />
         </Grid>
       </StackPanel>
     </Border>
 
-    <!-- Network / Proxy for GitHub Releases -->
+    <!-- Network / Proxy -->
     <Border Classes="settings-card">
-      <StackPanel Spacing="10">
-        <TextBlock Text="{Binding NetworkSectionLabel}" FontSize="14.5" FontWeight="ExtraBold" />
+      <StackPanel Spacing="14">
+        <TextBlock Text="{Binding NetworkSectionLabel}" Classes="h2" />
         <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
           <TextBlock Grid.Column="0"
                      Text="{Binding UseGlobalProxyLabel}"
-                     FontSize="13.5"
-                     FontWeight="SemiBold"
-                     Foreground="{DynamicResource InkSecondaryBrush}"
+                     Classes="body"
+                     Foreground="{DynamicResource InkPrimaryBrush}"
                      VerticalAlignment="Center"
-                     Margin="0,0,12,0" />
+                     Margin="0,0,16,0" />
           <ToggleButton Grid.Column="1"
                         Classes="monolith-toggle"
                         IsChecked="{Binding UseGlobalProxy, Mode=TwoWay}" />

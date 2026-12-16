@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        RenderOptions.SetBitmapInterpolationMode(this, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
         Closing += OnWindowClosing;
     }
 
@@ -28,10 +29,11 @@ public partial class MainWindow : Window
         Classes.Set("liquid-glass-dark", state.IsLiquidGlass && state.IsDarkGlass);
         Classes.Set("liquid-glass-light", state.IsLiquidGlass && !state.IsDarkGlass);
 
-        // Disable RGB ClearType subpixel AA on transparent AcrylicBlur glass so text renders razor-sharp without dark/light halos
+        // Standard opaque themes: native Windows ClearType subpixel AA for razor-sharp text.
+        // Liquid Glass AcrylicBlur: grayscale AA avoids colored RGB fringes over live DWM translucency.
         RenderOptions.SetTextRenderingMode(
             this,
-            state.IsLiquidGlass ? TextRenderingMode.Antialias : TextRenderingMode.Unspecified);
+            state.IsLiquidGlass ? TextRenderingMode.Antialias : TextRenderingMode.SubpixelAntialias);
 
         if (state.IsLiquidGlass)
         {

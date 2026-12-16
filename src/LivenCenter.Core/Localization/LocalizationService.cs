@@ -7,6 +7,8 @@ public sealed class LocalizationService : INotifyPropertyChanged
     private static readonly Dictionary<string, string> Ru = new()
     {
         ["Home"] = "Главная",
+        ["ModulesTitle"] = "Модули",
+        ["ModulesSubtitle"] = "Управляйте инструментами и обновлениями из одного места",
         ["Settings"] = "Настройки",
         ["Menu"] = "Меню",
         ["SearchModules"] = "Поиск модулей...",
@@ -96,6 +98,8 @@ public sealed class LocalizationService : INotifyPropertyChanged
     private static readonly Dictionary<string, string> En = new()
     {
         ["Home"] = "Home",
+        ["ModulesTitle"] = "Modules",
+        ["ModulesSubtitle"] = "Manage your utilities and updates from one workspace",
         ["Settings"] = "Settings",
         ["Menu"] = "Menu",
         ["SearchModules"] = "Search modules...",

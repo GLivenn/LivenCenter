@@ -6,29 +6,23 @@
              x:Name="SettingsRoot"
              x:DataType="vm:SettingsViewModel">
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-    <StackPanel MaxWidth="780" Margin="30,22,30,30" Spacing="14">
+    <StackPanel MaxWidth="820" Margin="32,26,32,40" Spacing="20">
 
-      <TextBlock Text="{Binding Loc[Settings]}"
-                 FontSize="24"
-                 FontWeight="Bold"
-                 Margin="0,0,0,4" />
+      <TextBlock Text="{Binding Loc[Settings]}" Classes="h1" />
 
-      <!-- Appearance (System | Light | Dark | Liquid Glass + Unified Accents + Unified Glass Slider) -->
+      <!-- Appearance -->
       <Border Classes="settings-card">
         <StackPanel Spacing="18">
-          <TextBlock Text="{Binding Loc[Appearance]}" FontSize="16" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding Loc[Appearance]}" Classes="h2" />
 
           <!-- Theme Selector -->
           <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
             <TextBlock Grid.Column="0"
                        Text="{Binding Loc[ThemeLabel]}"
-                       FontSize="14.5"
-                       FontWeight="Medium"
-                       Foreground="{DynamicResource InkSecondaryBrush}"
+                       Classes="body"
+                       Foreground="{DynamicResource InkPrimaryBrush}"
                        VerticalAlignment="Center" />
-            <Border Grid.Column="1"
-                    Classes="pill-track"
-                    CornerRadius="20">
+            <Border Grid.Column="1" Classes="pill-track">
               <StackPanel Orientation="Horizontal" Spacing="3">
                 <Button Classes="pill-tab"
                         Classes.active="{Binding IsThemeSystem}"
@@ -54,13 +48,14 @@
             </Border>
           </Grid>
 
-          <!-- Unified Color Accent Swatches (Gradient default + 6 solid accents — works in Light, Dark & Liquid Glass!) -->
+          <Border Classes="glass-divider-h" Opacity="0.65" />
+
+          <!-- Accent Swatches -->
           <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
             <TextBlock Grid.Column="0"
                        Text="{Binding Loc[AccentLabel]}"
-                       FontSize="14.5"
-                       FontWeight="Medium"
-                       Foreground="{DynamicResource InkSecondaryBrush}"
+                       Classes="body"
+                       Foreground="{DynamicResource InkPrimaryBrush}"
                        VerticalAlignment="Center" />
             <ItemsControl Grid.Column="1" ItemsSource="{Binding AccentSwatches}">
               <ItemsControl.ItemsPanel>
@@ -95,40 +90,29 @@
             </ItemsControl>
           </Grid>
 
-          <!-- Expanded Liquid Glass Settings (smooth recessed glass inset — zero harsh divider lines!) -->
+          <!-- Expanded Liquid Glass Settings -->
           <Border IsVisible="{Binding IsThemeLiquidGlass}"
                   Background="{DynamicResource GlassSubcardBgBrush}"
                   BorderBrush="{DynamicResource BorderSubtleBrush}"
                   BorderThickness="1"
-                  CornerRadius="18"
+                  CornerRadius="14"
                   Padding="18,16">
             <StackPanel Spacing="16">
-              <TextBlock Text="{Binding Loc[GlassSectionLabel]}"
-                         FontSize="14.5"
-                         FontWeight="SemiBold"
-                         Foreground="{DynamicResource InkPrimaryBrush}" />
+              <TextBlock Text="{Binding Loc[GlassSectionLabel]}" Classes="h3" />
 
-              <!-- Glass Tone: Light vs Dark Glass -->
               <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
                 <TextBlock Grid.Column="0"
                            Text="{Binding Loc[GlassToneLabel]}"
-                           FontSize="14.5"
-                           FontWeight="Medium"
-                           Foreground="{DynamicResource InkSecondaryBrush}"
+                           Classes="body"
                            VerticalAlignment="Center" />
-                <Border Grid.Column="1"
-                        Classes="pill-track"
-                        CornerRadius="19"
-                        Padding="3">
+                <Border Grid.Column="1" Classes="pill-track">
                   <StackPanel Orientation="Horizontal" Spacing="3">
                     <Button Classes="pill-tab"
-                            Height="32"
                             Classes.active="{Binding IsGlassToneLight}"
                             Command="{Binding SetGlassToneCommand}"
                             CommandParameter="Light"
                             Content="{Binding Loc[GlassToneLight]}" />
                     <Button Classes="pill-tab"
-                            Height="32"
                             Classes.active="{Binding IsGlassToneDark}"
                             Command="{Binding SetGlassToneCommand}"
                             CommandParameter="Dark"
@@ -137,37 +121,18 @@
                 </Border>
               </Grid>
 
-              <!-- Unified Apple-style Liquid Glass Slider (Clear <-> Frosted) -->
-              <StackPanel Spacing="5">
+              <StackPanel Spacing="6">
                 <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Grid.Column="0"
-                             Text="{Binding Loc[GlassDensityLabel]}"
-                             FontSize="14.5"
-                             FontWeight="Medium"
-                             Foreground="{DynamicResource InkSecondaryBrush}" />
-                  <TextBlock Grid.Column="1"
-                             Text="{Binding GlassDensityDisplay}"
-                             FontFamily="{StaticResource MonoFont}"
-                             FontSize="13.5"
-                             FontWeight="SemiBold"
-                             Foreground="{DynamicResource InkPrimaryBrush}" />
+                  <TextBlock Grid.Column="0" Text="{Binding Loc[GlassDensityLabel]}" Classes="body" />
+                  <TextBlock Grid.Column="1" Text="{Binding GlassDensityDisplay}" Classes="mono" FontWeight="SemiBold" Foreground="{DynamicResource InkPrimaryBrush}" />
                 </Grid>
                 <Slider Classes="monolith-slider"
                         Minimum="0"
                         Maximum="100"
                         Value="{Binding GlassDensityPercent, Mode=TwoWay}" />
                 <Grid ColumnDefinitions="*,*">
-                  <TextBlock Grid.Column="0"
-                             Text="{Binding Loc[GlassDensityClear]}"
-                             FontSize="12.5"
-                             FontWeight="Medium"
-                             Foreground="{DynamicResource InkMutedBrush}" />
-                  <TextBlock Grid.Column="1"
-                             Text="{Binding Loc[GlassDensityFrosted]}"
-                             FontSize="12.5"
-                             FontWeight="Medium"
-                             Foreground="{DynamicResource InkMutedBrush}"
-                             HorizontalAlignment="Right" />
+                  <TextBlock Grid.Column="0" Text="{Binding Loc[GlassDensityClear]}" Classes="caption" />
+                  <TextBlock Grid.Column="1" Text="{Binding Loc[GlassDensityFrosted]}" Classes="caption" HorizontalAlignment="Right" />
                 </Grid>
               </StackPanel>
             </StackPanel>
@@ -177,18 +142,15 @@
 
       <!-- Language -->
       <Border Classes="settings-card">
-        <StackPanel Spacing="14">
-          <TextBlock Text="{Binding Loc[LanguageSection]}" FontSize="16" FontWeight="SemiBold" />
+        <StackPanel Spacing="16">
+          <TextBlock Text="{Binding Loc[LanguageSection]}" Classes="h2" />
           <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
             <TextBlock Grid.Column="0"
                        Text="{Binding Loc[LanguageLabel]}"
-                       FontSize="14.5"
-                       FontWeight="Medium"
-                       Foreground="{DynamicResource InkSecondaryBrush}"
+                       Classes="body"
+                       Foreground="{DynamicResource InkPrimaryBrush}"
                        VerticalAlignment="Center" />
-            <Border Grid.Column="1"
-                    Classes="pill-track"
-                    CornerRadius="20">
+            <Border Grid.Column="1" Classes="pill-track">
               <StackPanel Orientation="Horizontal" Spacing="3">
                 <Button Classes="pill-tab"
                         Classes.active="{Binding IsLangRu}"
@@ -206,21 +168,18 @@
         </StackPanel>
       </Border>
 
-      <!-- Global Proxy (HTTP / HTTPS / SOCKS5 + DPAPI) -->
+      <!-- Global Proxy -->
       <Border Classes="settings-card">
-        <StackPanel Spacing="14">
-          <TextBlock Text="{Binding Loc[NetworkSection]}" FontSize="16" FontWeight="SemiBold" />
+        <StackPanel Spacing="16">
+          <TextBlock Text="{Binding Loc[NetworkSection]}" Classes="h2" />
 
           <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
             <TextBlock Grid.Column="0"
                        Text="{Binding Loc[ProxyProtocol]}"
-                       FontSize="14.5"
-                       FontWeight="Medium"
-                       Foreground="{DynamicResource InkSecondaryBrush}"
+                       Classes="body"
+                       Foreground="{DynamicResource InkPrimaryBrush}"
                        VerticalAlignment="Center" />
-            <Border Grid.Column="1"
-                    Classes="pill-track"
-                    CornerRadius="20">
+            <Border Grid.Column="1" Classes="pill-track">
               <StackPanel Orientation="Horizontal" Spacing="3">
                 <Button Classes="pill-tab"
                         Classes.active="{Binding IsProxyOff}"
@@ -246,9 +205,8 @@
             </Border>
           </Grid>
 
-          <StackPanel Spacing="10" IsEnabled="{Binding IsProxyFieldsEnabled}"
-                      Opacity="{Binding ProxyFieldsOpacity}">
-            <Grid ColumnDefinitions="*,120">
+          <StackPanel Spacing="10" IsEnabled="{Binding IsProxyFieldsEnabled}" Opacity="{Binding ProxyFieldsOpacity}">
+            <Grid ColumnDefinitions="*,130">
               <TextBox Grid.Column="0"
                        Classes="monolith-input"
                        Margin="0,0,10,0"
@@ -275,14 +233,10 @@
 
           <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
             <Button Classes="primary"
-                    Height="34"
-                    Padding="16,0"
                     IsEnabled="{Binding IsProxyFieldsEnabled}"
                     Command="{Binding SaveProxyCommand}"
                     Content="{Binding Loc[SaveProxy]}" />
             <Button Classes="secondary"
-                    Height="34"
-                    Padding="16,0"
                     IsEnabled="{Binding IsProxyFieldsEnabled}"
                     Command="{Binding TestProxyCommand}"
                     Content="{Binding Loc[TestProxy]}" />
@@ -290,27 +244,23 @@
                        IsVisible="{Binding HasProxyStatus}"
                        Foreground="{DynamicResource SuccessInkBrush}"
                        FontSize="13"
-                       FontWeight="Bold"
+                       FontWeight="SemiBold"
                        VerticalAlignment="Center"
-                       Margin="4,0,0,0" />
+                       Margin="6,0,0,0" />
           </StackPanel>
         </StackPanel>
       </Border>
 
-      <!-- Behavior (Tray) -->
+      <!-- Behavior -->
       <Border Classes="settings-card">
-        <StackPanel Spacing="14">
-          <TextBlock Text="{Binding Loc[BehaviorSection]}" FontSize="16" FontWeight="SemiBold" />
+        <StackPanel Spacing="16">
+          <TextBlock Text="{Binding Loc[BehaviorSection]}" Classes="h2" />
           <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-            <StackPanel Grid.Column="0" Spacing="3">
+            <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,16,0">
               <TextBlock Text="{Binding Loc[TrayLabel]}"
-                         FontSize="14.5"
-                         FontWeight="Medium"
-                         Foreground="{DynamicResource InkSecondaryBrush}" />
-              <TextBlock Text="{Binding Loc[TrayHint]}"
-                         FontSize="13"
-                         FontWeight="Medium"
-                         Foreground="{DynamicResource InkMutedBrush}" />
+                         Classes="body"
+                         Foreground="{DynamicResource InkPrimaryBrush}" />
+              <TextBlock Text="{Binding Loc[TrayHint]}" Classes="body-sm" Foreground="{DynamicResource InkMutedBrush}" />
             </StackPanel>
             <ToggleButton Grid.Column="1"
                           Classes="monolith-toggle"
@@ -319,60 +269,53 @@
         </StackPanel>
       </Border>
 
-      <!-- About, Updates & Community Links (Telegram + GitHub) -->
+      <!-- About, Updates & Links -->
       <Border Classes="settings-card">
-        <StackPanel Spacing="14">
-          <TextBlock Text="{Binding Loc[AboutSection]}" FontSize="16" FontWeight="SemiBold" />
+        <StackPanel Spacing="16">
+          <TextBlock Text="{Binding Loc[AboutSection]}" Classes="h2" />
 
           <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-            <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+            <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
               <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                 <TextBlock Text="{Binding Loc[CurrentVersion]}"
-                           FontSize="14.5"
-                           FontWeight="Medium"
-                           Foreground="{DynamicResource InkSecondaryBrush}"
+                           Classes="body"
+                           Foreground="{DynamicResource InkPrimaryBrush}"
                            VerticalAlignment="Center" />
                 <TextBlock Text="{Binding AppVersionText}"
-                           FontFamily="{StaticResource MonoFont}"
-                           FontSize="13.5"
+                           Classes="mono"
                            FontWeight="SemiBold"
-                           Foreground="{DynamicResource InkPrimaryBrush}"
+                           Foreground="{DynamicResource AccentBrush}"
                            VerticalAlignment="Center" />
               </StackPanel>
               <TextBlock Text="{Binding UpdateStatusText}"
                          IsVisible="{Binding HasUpdateStatus}"
-                         FontSize="12.5"
+                         FontSize="13"
                          FontWeight="SemiBold"
                          Foreground="{DynamicResource SuccessInkBrush}" />
             </StackPanel>
 
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
               <Button Classes="primary"
-                      Height="34"
-                      Padding="14,0"
                       IsVisible="{Binding HasCoreUpdate}"
                       Command="{Binding OpenCoreReleaseCommand}"
                       Content="{Binding Loc[DownloadUpdate]}" />
               <Button Classes="secondary"
-                      Height="34"
-                      Padding="14,0"
                       IsEnabled="{Binding !IsCheckingUpdates}"
                       Command="{Binding CheckUpdatesCommand}"
                       Content="{Binding Loc[CheckAppUpdates]}" />
             </StackPanel>
           </Grid>
 
+          <Border Classes="glass-divider-h" Opacity="0.65" />
+
           <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
             <TextBlock Grid.Column="0"
                        Text="{Binding Loc[CommunityLinks]}"
-                       FontSize="14.5"
-                       FontWeight="Medium"
-                       Foreground="{DynamicResource InkSecondaryBrush}"
+                       Classes="body"
+                       Foreground="{DynamicResource InkPrimaryBrush}"
                        VerticalAlignment="Center" />
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
               <Button Classes="ghost"
-                      Height="36"
-                      Padding="14,0"
                       Command="{Binding OpenTelegramCommand}"
                       ToolTip.Tip="https://t.me/LivenCenter">
                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
@@ -381,15 +324,10 @@
                         Width="15" Height="15"
                         Stretch="Uniform"
                         VerticalAlignment="Center" />
-                  <TextBlock Text="Telegram"
-                             FontSize="13.5"
-                             FontWeight="SemiBold"
-                             VerticalAlignment="Center" />
+                  <TextBlock Text="Telegram" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
               <Button Classes="ghost"
-                      Height="36"
-                      Padding="14,0"
                       Command="{Binding OpenGitHubCommand}"
                       ToolTip.Tip="https://github.com/GLivenn/LivenCenter">
                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
@@ -398,10 +336,7 @@
                         Width="16" Height="16"
                         Stretch="Uniform"
                         VerticalAlignment="Center" />
-                  <TextBlock Text="GitHub"
-                             FontSize="13.5"
-                             FontWeight="SemiBold"
-                             VerticalAlignment="Center" />
+                  <TextBlock Text="GitHub" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
             </StackPanel>

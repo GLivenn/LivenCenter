@@ -278,12 +278,32 @@ public partial class App : Application
                     mainVm.OpenModuleCommand.Execute("AppHub");
                 }, logger);
 
-                // 8. AppHub v1.1.0 in Liquid Glass!
+                // 8. AppHub in Liquid Glass
                 await CaptureAsync(Path.Combine(outDir, "08_apphub_v11_glass.png"), () =>
                 {
                     settingsVm.SetThemeCommand.Execute("LiquidGlass");
                     settingsVm.SetGlassToneCommand.Execute("Dark");
                     settingsVm.GlassDensityPercent = 55;
+                }, logger);
+
+                // 9. Boost Overview in Dark
+                await CaptureAsync(Path.Combine(outDir, "09_boost_overview_dark.png"), () =>
+                {
+                    settingsVm.SetThemeCommand.Execute("Dark");
+                    settingsVm.SelectAccentCommand.Execute("prism");
+                    mainVm.OpenModuleCommand.Execute("Boost");
+                }, logger);
+
+                // 10. SMDownloader in Dark
+                await CaptureAsync(Path.Combine(outDir, "10_smd_dark.png"), () =>
+                {
+                    mainVm.OpenModuleCommand.Execute("SMDownloader");
+                }, logger);
+
+                // 11. MediaConverter in Dark
+                await CaptureAsync(Path.Combine(outDir, "11_converter_dark.png"), () =>
+                {
+                    mainVm.OpenModuleCommand.Execute("MediaConverter");
                 }, logger);
             }
         }

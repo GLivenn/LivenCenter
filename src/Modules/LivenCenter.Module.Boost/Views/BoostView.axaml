@@ -7,13 +7,15 @@
   <Panel>
     <Grid ColumnDefinitions="Auto,*">
 
-      <!-- INNER BOOST SIDEBAR -->
+      <!-- ================================================================== -->
+      <!-- INNER BOOST SIDEBAR (Grouped into 3 clear sections: Hick's Law)    -->
+      <!-- ================================================================== -->
       <Border Grid.Column="0"
               Width="{Binding InnerSidebarWidth}"
               Background="{DynamicResource ShellRailBgBrush}"
               BorderBrush="{DynamicResource VerticalDividerBrush}"
               BorderThickness="0,0,1,0"
-              Padding="10,14"
+              Padding="10,16"
               ClipToBounds="True">
         <Border.Transitions>
           <Transitions>
@@ -22,120 +24,140 @@
         </Border.Transitions>
 
         <Grid RowDefinitions="Auto,Auto,*">
-          <Grid Grid.Row="0" ColumnDefinitions="*,Auto" VerticalAlignment="Center" Margin="4,0,2,10">
+          <Grid Grid.Row="0" ColumnDefinitions="*,Auto" VerticalAlignment="Center" Margin="6,0,2,12">
             <TextBlock Grid.Column="0"
                        Text="{Binding TitleText}"
                        IsVisible="{Binding IsInnerSidebarExpanded}"
-                       FontSize="16.5"
-                       FontWeight="ExtraBold"
+                       Classes="h2"
                        VerticalAlignment="Center"
                        Margin="4,0,0,0" />
             <Button Grid.Column="1"
                     Classes="icon-btn"
                     Width="34" Height="34"
-                    CornerRadius="10"
+                    CornerRadius="9"
                     Command="{Binding ToggleInnerSidebarCommand}">
               <Path Data="M4 7H20M4 12H20M4 17H20"
                     Stroke="{DynamicResource InkSecondaryBrush}"
-                    StrokeThickness="2"
+                    StrokeThickness="1.9"
                     StrokeLineCap="Round"
                     Width="15" Height="15"
                     Stretch="Uniform" />
             </Button>
           </Grid>
 
-          <Border Grid.Row="1" Classes="glass-divider-h" Margin="4,0,4,10" />
+          <Border Grid.Row="1" Classes="glass-divider-h" Margin="4,0,4,12" />
 
           <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Spacing="4">
-              <Button Classes="nav-item" Height="40" Classes.active="{Binding IsOverviewActive}"
+            <StackPanel Spacing="3">
+              <!-- Group 1: Optimization -->
+              <TextBlock Text="{Binding SidebarGroupCore}"
+                         IsVisible="{Binding IsInnerSidebarExpanded}"
+                         Classes="eyebrow"
+                         FontSize="11"
+                         Margin="12,2,0,6" />
+
+              <Button Classes="nav-item" Classes.active="{Binding IsOverviewActive}"
                       Command="{Binding SetSectionCommand}" CommandParameter="overview" ToolTip.Tip="{Binding NavOverviewLabel}">
                 <StackPanel Orientation="Horizontal" Spacing="11" VerticalAlignment="Center">
                   <Path Data="M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z"
-                        Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"
-                        Width="18" Height="18" Stretch="Uniform" />
+                        Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.9" StrokeLineCap="Round" StrokeJoin="Round"
+                        Width="17" Height="17" Stretch="Uniform" />
                   <TextBlock Text="{Binding NavOverviewLabel}" IsVisible="{Binding IsInnerSidebarExpanded}" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
 
-              <Button Classes="nav-item" Height="40" Classes.active="{Binding IsGamingActive}"
+              <Button Classes="nav-item" Classes.active="{Binding IsGamingActive}"
                       Command="{Binding SetSectionCommand}" CommandParameter="gaming" ToolTip.Tip="{Binding NavGamingLabel}">
                 <StackPanel Orientation="Horizontal" Spacing="11" VerticalAlignment="Center">
                   <Path Data="M6 12H10M8 10V14M15 13H15.01M18 11H18.01M6.5 6H17.5A4.5 4.5 0 0 1 22 10.5V13.5A4.5 4.5 0 0 1 17.5 18H16L14 15.5H10L8 18H6.5A4.5 4.5 0 0 1 2 13.5V10.5A4.5 4.5 0 0 1 6.5 6Z"
-                        Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.9" StrokeLineCap="Round" StrokeJoin="Round"
-                        Width="18" Height="18" Stretch="Uniform" />
+                        Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round"
+                        Width="17" Height="17" Stretch="Uniform" />
                   <TextBlock Text="{Binding NavGamingLabel}" IsVisible="{Binding IsInnerSidebarExpanded}" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
 
-              <Button Classes="nav-item" Height="40" Classes.active="{Binding IsSystemActive}"
+              <Button Classes="nav-item" Classes.active="{Binding IsSystemActive}"
                       Command="{Binding SetSectionCommand}" CommandParameter="system" ToolTip.Tip="{Binding NavSystemLabel}">
                 <StackPanel Orientation="Horizontal" Spacing="11" VerticalAlignment="Center">
                   <Path Data="M12 2V4M12 20V22M4.93 4.93L6.34 6.34M17.66 17.66L19.07 19.07M2 12H4M20 12H22M6.34 17.66L4.93 19.07M19.07 4.93L17.66 6.34M12 7A5 5 0 1 0 12 17A5 5 0 1 0 12 7Z"
-                        Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.9" StrokeLineCap="Round" StrokeJoin="Round"
-                        Width="18" Height="18" Stretch="Uniform" />
+                        Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round"
+                        Width="17" Height="17" Stretch="Uniform" />
                   <TextBlock Text="{Binding NavSystemLabel}" IsVisible="{Binding IsInnerSidebarExpanded}" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
 
-              <Button Classes="nav-item" Height="40" Classes.active="{Binding IsServicesActive}"
+              <Button Classes="nav-item" Classes.active="{Binding IsServicesActive}"
                       Command="{Binding SetSectionCommand}" CommandParameter="services" ToolTip.Tip="{Binding NavServicesLabel}">
                 <StackPanel Orientation="Horizontal" Spacing="11" VerticalAlignment="Center">
                   <Path Data="M4 6H20V11H4ZM4 13H20V18H4ZM8 8.5H8.01M8 15.5H8.01"
-                        Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.9" StrokeLineCap="Round" StrokeJoin="Round"
-                        Width="18" Height="18" Stretch="Uniform" />
+                        Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round"
+                        Width="17" Height="17" Stretch="Uniform" />
                   <TextBlock Text="{Binding NavServicesLabel}" IsVisible="{Binding IsInnerSidebarExpanded}" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
 
-              <Button Classes="nav-item" Height="40" Classes.active="{Binding IsStartupActive}"
+              <!-- Group 2: Maintenance -->
+              <Border Classes="glass-divider-h" Margin="8,10,8,8" Opacity="0.6" />
+              <TextBlock Text="{Binding SidebarGroupMaint}"
+                         IsVisible="{Binding IsInnerSidebarExpanded}"
+                         Classes="eyebrow"
+                         FontSize="11"
+                         Margin="12,0,0,6" />
+
+              <Button Classes="nav-item" Classes.active="{Binding IsStartupActive}"
                       Command="{Binding SetSectionCommand}" CommandParameter="startup" ToolTip.Tip="{Binding NavStartupLabel}">
                 <StackPanel Orientation="Horizontal" Spacing="11" VerticalAlignment="Center">
                   <Path Data="M5 12H19M12 5L19 12L12 19"
-                        Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"
-                        Width="18" Height="18" Stretch="Uniform" />
+                        Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.9" StrokeLineCap="Round" StrokeJoin="Round"
+                        Width="17" Height="17" Stretch="Uniform" />
                   <TextBlock Text="{Binding NavStartupLabel}" IsVisible="{Binding IsInnerSidebarExpanded}" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
 
-              <Button Classes="nav-item" Height="40" Classes.active="{Binding IsCleanupActive}"
+              <Button Classes="nav-item" Classes.active="{Binding IsCleanupActive}"
                       Command="{Binding SetSectionCommand}" CommandParameter="cleanup" ToolTip.Tip="{Binding NavCleanupLabel}">
                 <StackPanel Orientation="Horizontal" Spacing="11" VerticalAlignment="Center">
                   <Path Data="M3 6H21M8 6V4A1 1 0 0 1 9 3H15A1 1 0 0 1 16 4V6M19 6L18 20A2 2 0 0 1 16 21.8H8A2 2 0 0 1 6 20L5 6"
-                        Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.9" StrokeLineCap="Round" StrokeJoin="Round"
-                        Width="18" Height="18" Stretch="Uniform" />
+                        Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round"
+                        Width="17" Height="17" Stretch="Uniform" />
                   <TextBlock Text="{Binding NavCleanupLabel}" IsVisible="{Binding IsInnerSidebarExpanded}" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
 
-              <Button Classes="nav-item" Height="40" Classes.active="{Binding IsFixesActive}"
+              <Button Classes="nav-item" Classes.active="{Binding IsFixesActive}"
                       Command="{Binding SetSectionCommand}" CommandParameter="fixes" ToolTip.Tip="{Binding NavFixesLabel}">
                 <StackPanel Orientation="Horizontal" Spacing="11" VerticalAlignment="Center">
                   <Path Data="M14.7 6.3A1 1 0 0 0 14.7 7.7L16.3 9.3A1 1 0 0 0 17.7 9.3L21.5 5.5A6 6 0 0 1 13.5 13.5L6.6 20.4A2.1 2.1 0 0 1 3.6 17.4L10.5 10.5A6 6 0 0 1 18.5 2.5L14.7 6.3Z"
-                        Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.9" StrokeLineCap="Round" StrokeJoin="Round"
-                        Width="18" Height="18" Stretch="Uniform" />
+                        Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round"
+                        Width="17" Height="17" Stretch="Uniform" />
                   <TextBlock Text="{Binding NavFixesLabel}" IsVisible="{Binding IsInnerSidebarExpanded}" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
 
-              <Border Classes="glass-divider-h" Margin="6,5" Opacity="0.6" />
+              <!-- Group 3: Advanced & Safety -->
+              <Border Classes="glass-divider-h" Margin="8,10,8,8" Opacity="0.6" />
+              <TextBlock Text="{Binding SidebarGroupAdvanced}"
+                         IsVisible="{Binding IsInnerSidebarExpanded}"
+                         Classes="eyebrow"
+                         FontSize="11"
+                         Margin="12,0,0,6" />
 
-              <Button Classes="nav-item" Height="40" Classes.active="{Binding IsExpertActive}"
+              <Button Classes="nav-item" Classes.active="{Binding IsExpertActive}"
                       Command="{Binding SetSectionCommand}" CommandParameter="expert" ToolTip.Tip="{Binding NavExpertLabel}">
                 <StackPanel Orientation="Horizontal" Spacing="11" VerticalAlignment="Center">
                   <Path Data="M12 3L21 19H3L12 3ZM12 9V13M12 16.5V16.6"
-                        Stroke="#EF4444" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"
-                        Width="18" Height="18" Stretch="Uniform" />
+                        Stroke="#EF4444" StrokeThickness="1.9" StrokeLineCap="Round" StrokeJoin="Round"
+                        Width="17" Height="17" Stretch="Uniform" />
                   <TextBlock Text="{Binding NavExpertLabel}" IsVisible="{Binding IsInnerSidebarExpanded}" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
 
-              <Button Classes="nav-item" Height="40" Classes.active="{Binding IsRollbackActive}"
+              <Button Classes="nav-item" Classes.active="{Binding IsRollbackActive}"
                       Command="{Binding SetSectionCommand}" CommandParameter="rollback" ToolTip.Tip="{Binding NavRollbackLabel}">
                 <StackPanel Orientation="Horizontal" Spacing="11" VerticalAlignment="Center">
                   <Path Data="M3 12A9 9 0 1 0 5.64 5.64L3 8M3 3V8H8"
-                        Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"
-                        Width="18" Height="18" Stretch="Uniform" />
+                        Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.9" StrokeLineCap="Round" StrokeJoin="Round"
+                        Width="17" Height="17" Stretch="Uniform" />
                   <TextBlock Text="{Binding NavRollbackLabel}" IsVisible="{Binding IsInnerSidebarExpanded}" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
@@ -144,7 +166,9 @@
         </Grid>
       </Border>
 
-      <!-- RIGHT CONTENT AREA -->
+      <!-- ================================================================== -->
+      <!-- RIGHT CONTENT STAGE                                                -->
+      <!-- ================================================================== -->
       <Grid Grid.Row="0" Grid.Column="1" RowDefinitions="*,Auto">
         <Panel Grid.Row="0">
 
@@ -152,118 +176,122 @@
           <!-- SECTION 1: OVERVIEW DASHBOARD                                    -->
           <!-- ================================================================ -->
           <ScrollViewer IsVisible="{Binding IsOverviewActive}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel MaxWidth="980" Margin="26,20,26,30" Spacing="14">
+            <StackPanel MaxWidth="980" Margin="32,26,32,36" Spacing="20">
 
+              <!-- Clean Page Header -->
               <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                <StackPanel Grid.Column="0" Spacing="3">
-                  <TextBlock Text="{Binding NavOverviewLabel}" FontSize="22" FontWeight="ExtraBold" />
-                  <TextBlock Text="{Binding OsDisplay}" FontSize="13.5" Foreground="{DynamicResource InkSecondaryBrush}" />
+                <StackPanel Grid.Column="0" Spacing="4">
+                  <TextBlock Text="{Binding NavOverviewLabel}" Classes="h1" />
+                  <TextBlock Text="{Binding OsDisplay}" Classes="body" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                  <Button Classes="secondary" Height="36" Command="{Binding RescanAllCommand}" IsEnabled="{Binding CanInteract}" Content="{Binding RescanSystemLabel}" />
-                  <Button Classes="icon-btn glass-icon" Width="36" Height="36" Command="{Binding OpenModuleSettingsCommand}">
+                  <Button Classes="secondary" Command="{Binding RescanAllCommand}" IsEnabled="{Binding CanInteract}" Content="{Binding RescanSystemLabel}" />
+                  <Button Classes="icon-btn glass-icon" Command="{Binding OpenModuleSettingsCommand}">
                     <Path Data="M12 15.2A3.2 3.2 0 1 0 12 8.8A3.2 3.2 0 1 0 12 15.2ZM19.4 15A1.65 1.65 0 0 0 19.73 16.82L19.79 16.88A2 2 0 1 1 16.96 19.71L16.9 19.65A1.65 1.65 0 0 0 15.08 19.32A1.65 1.65 0 0 0 14.08 20.83V21A2 2 0 1 1 10.08 21V20.91A1.65 1.65 0 0 0 9 19.4A1.65 1.65 0 0 0 7.18 19.73L7.12 19.79A2 2 0 1 1 4.29 16.96L4.35 16.9A1.65 1.65 0 0 0 4.68 15.08A1.65 1.65 0 0 0 3.17 14.08H3A2 2 0 1 1 3 10.08H3.09A1.65 1.65 0 0 0 4.6 9A1.65 1.65 0 0 0 4.27 7.18L4.21 7.12A2 2 0 1 1 7.04 4.29L7.1 4.35A1.65 1.65 0 0 0 8.92 4.68H9A1.65 1.65 0 0 0 10 3.17V3A2 2 0 1 1 14 3V3.09A1.65 1.65 0 0 0 15 4.6A1.65 1.65 0 0 0 16.82 4.27L16.88 4.21A2 2 0 1 1 19.71 7.04L19.65 7.1A1.65 1.65 0 0 0 19.32 8.92V9A1.65 1.65 0 0 0 20.83 10H21A2 2 0 1 1 21 14H20.91A1.65 1.65 0 0 0 19.4 15Z"
-                          Stroke="{DynamicResource InkSecondaryBrush}" StrokeThickness="2" Width="16" Height="16" Stretch="Uniform" />
+                          Stroke="{DynamicResource InkSecondaryBrush}" StrokeThickness="1.9" Width="17" Height="17" Stretch="Uniform" />
                   </Button>
                 </StackPanel>
               </Grid>
 
-              <Border IsVisible="{Binding HasStatusBanner}" Classes="settings-card" Padding="14,10">
-                <TextBlock Text="{Binding StatusBanner}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <Border IsVisible="{Binding HasStatusBanner}" Classes="settings-card" Padding="16,12">
+                <TextBlock Text="{Binding StatusBanner}" Classes="body-sm" Foreground="{DynamicResource InkPrimaryBrush}" TextWrapping="Wrap" />
               </Border>
 
-              <Border IsVisible="{Binding ShowX3dBanner}" Background="#22EF4444" BorderBrush="#55EF4444" BorderThickness="1" CornerRadius="14" Padding="14,11">
-                <TextBlock Text="{Binding X3dBannerText}" FontSize="13" FontWeight="SemiBold" Foreground="#EF4444" TextWrapping="Wrap" LineHeight="19" />
+              <Border IsVisible="{Binding ShowX3dBanner}" Background="#1FEF4444" BorderBrush="#55EF4444" BorderThickness="1" CornerRadius="12" Padding="16,12">
+                <TextBlock Text="{Binding X3dBannerText}" FontSize="13" FontWeight="SemiBold" Foreground="#EF4444" TextWrapping="Wrap" LineHeight="20" />
               </Border>
 
-              <Border IsVisible="{Binding ShowLaptopBanner}" Background="#22F59E0B" BorderBrush="#55F59E0B" BorderThickness="1" CornerRadius="14" Padding="14,11">
-                <TextBlock Text="{Binding LaptopBannerText}" FontSize="13" FontWeight="SemiBold" Foreground="#F59E0B" TextWrapping="Wrap" LineHeight="19" />
+              <Border IsVisible="{Binding ShowLaptopBanner}" Background="#1FF59E0B" BorderBrush="#55F59E0B" BorderThickness="1" CornerRadius="12" Padding="16,12">
+                <TextBlock Text="{Binding LaptopBannerText}" FontSize="13" FontWeight="SemiBold" Foreground="#F59E0B" TextWrapping="Wrap" LineHeight="20" />
               </Border>
 
-              <!-- Optimization Score + Human-Readable System Flags (Point 7!) -->
-              <Border Classes="settings-card" Padding="20,18">
-                <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                  <StackPanel Grid.Column="0" Spacing="6" Margin="0,0,22,0">
-                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Bottom">
-                      <TextBlock Text="{Binding OptimizationScoreText}" FontSize="32" FontWeight="ExtraBold" Foreground="{DynamicResource AccentBrush}" />
-                      <TextBlock Text="{Binding OptimizationSubText}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource InkSecondaryBrush}" VerticalAlignment="Center" />
+              <!-- Hero Optimization Score + Clear System Statuses -->
+              <Border Classes="settings-card" Padding="24,22">
+                <Grid ColumnDefinitions="*,Auto,Auto" VerticalAlignment="Center">
+                  <!-- Left: Score + Primary Actions -->
+                  <StackPanel Grid.Column="0" Spacing="10" Margin="0,0,24,0" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Bottom">
+                      <TextBlock Text="{Binding OptimizationScoreText}" Classes="kpi" />
+                      <TextBlock Text="{Binding OptimizationSubText}" Classes="body" VerticalAlignment="Center" Margin="0,0,0,2" />
                     </StackPanel>
-                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding OptimizationPercent}" Height="7" CornerRadius="4" Margin="0,2,0,8" />
+                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding OptimizationPercent}" Height="6" CornerRadius="3" Margin="0,2,0,8" />
                     <StackPanel Orientation="Horizontal" Spacing="10">
-                      <Button Classes="primary" Height="38" Command="{Binding OpenQuestionnaireCommand}" IsEnabled="{Binding CanInteract}" Content="{Binding StartQuestionnaireLabel}" />
-                      <Button Classes="secondary" Height="38" Command="{Binding SelectSafePresetCommand}" IsEnabled="{Binding CanInteract}" Content="{Binding ApplySafePresetLabel}" />
+                      <Button Classes="primary" Height="38" Padding="18,0" Command="{Binding OpenQuestionnaireCommand}" IsEnabled="{Binding CanInteract}" Content="{Binding StartQuestionnaireLabel}" />
+                      <Button Classes="secondary" Height="38" Padding="16,0" Command="{Binding SelectSafePresetCommand}" IsEnabled="{Binding CanInteract}" Content="{Binding ApplySafePresetLabel}" />
                     </StackPanel>
                   </StackPanel>
 
-                  <!-- Clear Russian explanations + color-coded statuses -->
-                  <StackPanel Grid.Column="1" Spacing="8" MinWidth="280" VerticalAlignment="Center">
+                  <Border Grid.Column="1" Classes="glass-divider-v" Margin="0,4,24,4" Opacity="0.7" />
+
+                  <!-- Right: 4 Human-Readable Status Rows -->
+                  <StackPanel Grid.Column="2" Spacing="12" MinWidth="310" VerticalAlignment="Center">
                     <Grid ColumnDefinitions="*,Auto" ToolTip.Tip="{Binding StatusGameModeHint}">
-                      <StackPanel Grid.Column="0" Spacing="0">
-                        <TextBlock Text="{Binding StatusGameModeTitle}" FontSize="12.5" FontWeight="SemiBold" />
-                        <TextBlock Text="{Binding StatusGameModeHint}" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" />
+                      <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock Text="{Binding StatusGameModeTitle}" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding StatusGameModeHint}" Classes="caption" />
                       </StackPanel>
-                      <TextBlock Grid.Column="1" Text="{Binding QuickStatusGameMode}" Foreground="{Binding QuickStatusGameModeBrush}" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,0" />
+                      <TextBlock Grid.Column="1" Text="{Binding QuickStatusGameMode}" Foreground="{Binding QuickStatusGameModeBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="16,0,0,0" />
                     </Grid>
 
                     <Grid ColumnDefinitions="*,Auto" ToolTip.Tip="{Binding StatusHagsHint}">
-                      <StackPanel Grid.Column="0" Spacing="0">
-                        <TextBlock Text="{Binding StatusHagsTitle}" FontSize="12.5" FontWeight="SemiBold" />
-                        <TextBlock Text="{Binding StatusHagsHint}" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" />
+                      <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock Text="{Binding StatusHagsTitle}" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding StatusHagsHint}" Classes="caption" />
                       </StackPanel>
-                      <TextBlock Grid.Column="1" Text="{Binding QuickStatusHags}" Foreground="{Binding QuickStatusHagsBrush}" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,0" />
+                      <TextBlock Grid.Column="1" Text="{Binding QuickStatusHags}" Foreground="{Binding QuickStatusHagsBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="16,0,0,0" />
                     </Grid>
 
                     <Grid ColumnDefinitions="*,Auto" ToolTip.Tip="{Binding StatusVbsHint}">
-                      <StackPanel Grid.Column="0" Spacing="0">
-                        <TextBlock Text="{Binding StatusVbsTitle}" FontSize="12.5" FontWeight="SemiBold" />
-                        <TextBlock Text="{Binding StatusVbsHint}" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" />
+                      <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock Text="{Binding StatusVbsTitle}" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding StatusVbsHint}" Classes="caption" />
                       </StackPanel>
-                      <TextBlock Grid.Column="1" Text="{Binding QuickStatusVbs}" Foreground="{Binding QuickStatusVbsBrush}" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,0" />
+                      <TextBlock Grid.Column="1" Text="{Binding QuickStatusVbs}" Foreground="{Binding QuickStatusVbsBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="16,0,0,0" />
                     </Grid>
 
                     <Grid ColumnDefinitions="*,Auto" ToolTip.Tip="{Binding StatusMsiHint}">
-                      <StackPanel Grid.Column="0" Spacing="0">
-                        <TextBlock Text="{Binding StatusMsiTitle}" FontSize="12.5" FontWeight="SemiBold" />
-                        <TextBlock Text="{Binding StatusMsiHint}" FontSize="11" Foreground="{DynamicResource InkMutedBrush}" />
+                      <StackPanel Grid.Column="0" Spacing="2">
+                        <TextBlock Text="{Binding StatusMsiTitle}" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding StatusMsiHint}" Classes="caption" />
                       </StackPanel>
-                      <TextBlock Grid.Column="1" Text="{Binding QuickStatusGpuMsi}" Foreground="{Binding QuickStatusGpuMsiBrush}" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,0" />
+                      <TextBlock Grid.Column="1" Text="{Binding QuickStatusGpuMsi}" Foreground="{Binding QuickStatusGpuMsiBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="16,0,0,0" />
                     </Grid>
                   </StackPanel>
                 </Grid>
               </Border>
 
-              <!-- Quick Safe Cleanup Card on Overview: RAM + Safe Disk Temp ONLY (Point 6!) -->
-              <Border Classes="settings-card" Padding="18,16">
-                <StackPanel Spacing="12">
-                  <TextBlock Text="{Binding QuickCleanSectionTitle}" FontSize="15.5" FontWeight="ExtraBold" />
+              <!-- Quick Safe Cleanup: RAM + Safe Temp Disk Only -->
+              <Border Classes="settings-card">
+                <StackPanel Spacing="16">
+                  <TextBlock Text="{Binding QuickCleanSectionTitle}" Classes="h2" />
                   <Grid ColumnDefinitions="*,*">
                     <!-- RAM Quick Clean -->
-                    <Border Grid.Column="0" Background="{DynamicResource Surface2Brush}" CornerRadius="14" Padding="15,13" Margin="0,0,7,0">
-                      <StackPanel Spacing="8">
+                    <Border Grid.Column="0" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="18,16" Margin="0,0,8,0">
+                      <StackPanel Spacing="10">
                         <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                          <TextBlock Text="Оперативная память (RAM)" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" />
-                          <Button Grid.Column="1" Classes="secondary" Height="32" Padding="13,0"
+                          <TextBlock Text="Оперативная память" Classes="h3" VerticalAlignment="Center" />
+                          <Button Grid.Column="1" Classes="secondary" Height="32" Padding="14,0" FontSize="13"
                                   Command="{Binding PurgeStandbyRamCommand}" IsEnabled="{Binding CanInteract}"
                                   Content="{Binding QuickCleanRamBtnLabel}" />
                         </Grid>
                         <ProgressBar Minimum="0" Maximum="100" Value="{Binding RamUsagePercent}" Height="6" CornerRadius="3" />
-                        <TextBlock Text="{Binding RamLiveSummary}" FontSize="12" Foreground="{DynamicResource InkSecondaryBrush}" />
+                        <TextBlock Text="{Binding RamLiveSummary}" Classes="body-sm" />
                       </StackPanel>
                     </Border>
 
-                    <!-- Safe Temp Disk Quick Clean (NO Recycle Bin, NO Shader Cache!) -->
-                    <Border Grid.Column="1" Background="{DynamicResource Surface2Brush}" CornerRadius="14" Padding="15,13" Margin="7,0,0,0">
-                      <StackPanel Spacing="8">
+                    <!-- Safe Disk Temp Quick Clean -->
+                    <Border Grid.Column="1" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="18,16" Margin="8,0,0,0">
+                      <StackPanel Spacing="10">
                         <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                          <StackPanel Spacing="1" VerticalAlignment="Center">
-                            <TextBlock Text="Временный мусор на диске" FontSize="13.5" FontWeight="Bold" />
-                            <TextBlock Text="{Binding QuickSafeDiskJunkDisplay}" FontFamily="{StaticResource MonoFont}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
+                          <StackPanel Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="Временный мусор" Classes="h3" />
+                            <TextBlock Text="{Binding QuickSafeDiskJunkDisplay}" Classes="mono" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
                           </StackPanel>
-                          <Button Grid.Column="1" Classes="secondary" Height="32" Padding="13,0"
+                          <Button Grid.Column="1" Classes="secondary" Height="32" Padding="14,0" FontSize="13"
                                   Command="{Binding RunQuickSafeDiskCleanupCommand}" IsEnabled="{Binding CanInteract}"
                                   Content="{Binding QuickCleanDiskBtnLabel}" />
                         </Grid>
-                        <TextBlock Text="{Binding QuickCleanDiskNote}" FontSize="11.5" Foreground="{DynamicResource InkMutedBrush}" TextWrapping="Wrap" LineHeight="16" />
+                        <TextBlock Text="{Binding QuickCleanDiskNote}" Classes="caption" TextWrapping="Wrap" />
                       </StackPanel>
                     </Border>
                   </Grid>
@@ -272,32 +300,32 @@
 
               <!-- Hardware Specs Grid -->
               <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
-                <Border Grid.Row="0" Grid.Column="0" Classes="settings-card" Margin="0,0,7,7" Padding="15,12">
-                  <StackPanel Spacing="3">
-                    <TextBlock Text="CPU" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource InkMutedBrush}" />
-                    <TextBlock Text="{Binding CpuDisplay}" FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <Border Grid.Row="0" Grid.Column="0" Classes="settings-card" Margin="0,0,8,8" Padding="18,14">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="ПРОЦЕССОР (CPU)" Classes="eyebrow" />
+                    <TextBlock Text="{Binding CpuDisplay}" Classes="h3" TextTrimming="CharacterEllipsis" />
                   </StackPanel>
                 </Border>
-                <Border Grid.Row="0" Grid.Column="1" Classes="settings-card" Margin="7,0,0,7" Padding="15,12">
-                  <StackPanel Spacing="3">
-                    <TextBlock Text="GPU" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource InkMutedBrush}" />
-                    <TextBlock Text="{Binding GpuDisplay}" FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <Border Grid.Row="0" Grid.Column="1" Classes="settings-card" Margin="8,0,0,8" Padding="18,14">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="ВИДЕОКАРТА (GPU)" Classes="eyebrow" />
+                    <TextBlock Text="{Binding GpuDisplay}" Classes="h3" TextTrimming="CharacterEllipsis" />
                   </StackPanel>
                 </Border>
-                <Border Grid.Row="1" Grid.Column="0" Classes="settings-card" Margin="0,7,7,0" Padding="15,12">
-                  <StackPanel Spacing="3">
-                    <TextBlock Text="RAM &amp; Тип ПК" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource InkMutedBrush}" />
-                    <TextBlock FontSize="13.5" FontWeight="SemiBold">
+                <Border Grid.Row="1" Grid.Column="0" Classes="settings-card" Margin="0,8,8,0" Padding="18,14">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="ПАМЯТЬ И ФОРМ-ФАКТОР" Classes="eyebrow" />
+                    <TextBlock Classes="h3">
                       <Run Text="{Binding RamDisplay}" />
                       <Run Text=" · " />
                       <Run Text="{Binding DeviceFormDisplay}" />
                     </TextBlock>
                   </StackPanel>
                 </Border>
-                <Border Grid.Row="1" Grid.Column="1" Classes="settings-card" Margin="7,7,0,0" Padding="15,12">
-                  <StackPanel Spacing="3">
-                    <TextBlock Text="Схема питания" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource InkMutedBrush}" />
-                    <TextBlock Text="{Binding PowerPlanDisplay}" FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <Border Grid.Row="1" Grid.Column="1" Classes="settings-card" Margin="8,8,0,0" Padding="18,14">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="СХЕМА ПИТАНИЯ" Classes="eyebrow" />
+                    <TextBlock Text="{Binding PowerPlanDisplay}" Classes="h3" TextTrimming="CharacterEllipsis" />
                   </StackPanel>
                 </Border>
               </Grid>
@@ -306,35 +334,42 @@
           </ScrollViewer>
 
           <!-- ================================================================ -->
-          <!-- SECTION 2-4 & 8: TWEAK LISTS (WITH AMBER UNAVAILABLE CARDS!)     -->
+          <!-- SECTION 2-4 & 8: TWEAK LISTS (Clean 3-tier hierarchy, zero clutter) -->
           <!-- ================================================================ -->
           <Panel IsVisible="{Binding IsTweakListSection}">
             <!-- Expert Warning Gate -->
             <Border IsVisible="{Binding ShowExpertGate}" Padding="32" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="560">
-              <Border Classes="settings-card" BorderBrush="#66EF4444" BorderThickness="1.2" Padding="24,22">
-                <StackPanel Spacing="14">
+              <Border Classes="settings-card" BorderBrush="#66EF4444" BorderThickness="1.2" Padding="26,24">
+                <StackPanel Spacing="16">
                   <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                     <Path Data="M12 3L21 19H3L12 3ZM12 9V13M12 16.5V16.6"
-                          Stroke="#EF4444" StrokeThickness="2.2" StrokeLineCap="Round" StrokeJoin="Round"
+                          Stroke="#EF4444" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"
                           Width="22" Height="22" Stretch="Uniform" />
-                    <TextBlock Text="{Binding ExpertGateTitle}" FontSize="17" FontWeight="ExtraBold" Foreground="#EF4444" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding ExpertGateTitle}" Classes="h2" Foreground="#EF4444" VerticalAlignment="Center" />
                   </StackPanel>
-                  <TextBlock Text="{Binding ExpertGateBody}" FontSize="13.5" LineHeight="20" Foreground="{DynamicResource InkSecondaryBrush}" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding ExpertGateBody}" Classes="body" TextWrapping="Wrap" />
                   <Button Classes="danger" Height="38" HorizontalAlignment="Left" Command="{Binding UnlockExpertCommand}" Content="{Binding ExpertGateUnlockLabel}" />
                 </StackPanel>
               </Border>
             </Border>
 
             <ScrollViewer IsVisible="{Binding !ShowExpertGate}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-              <StackPanel MaxWidth="980" Margin="26,20,26,30" Spacing="12">
+              <StackPanel MaxWidth="980" Margin="32,26,32,36" Spacing="18">
 
+                <!-- Clear Section Heading + Subtitle -->
+                <StackPanel Spacing="4">
+                  <TextBlock Text="{Binding ActiveSectionTitle}" Classes="h1" />
+                  <TextBlock Text="{Binding ActiveSectionSubtitle}" Classes="body" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!-- Search + Risk Filter Toolbar -->
                 <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                  <Border Grid.Column="0" Classes="search-pill" MaxWidth="360" HorizontalAlignment="Left" MinWidth="220" Height="40" Padding="14,0">
+                  <Border Grid.Column="0" Classes="search-pill" MaxWidth="360" HorizontalAlignment="Left" MinWidth="240" Height="40" Padding="14,0">
                     <TextBox Classes="bare-input" Text="{Binding SearchQuery, Mode=TwoWay}" Watermark="{Binding SearchTweaksWatermark}" />
                   </Border>
 
                   <Border Grid.Column="1" IsVisible="{Binding !IsExpertActive}" Classes="pill-track stage-pill">
-                    <StackPanel Orientation="Horizontal" Spacing="4">
+                    <StackPanel Orientation="Horizontal" Spacing="3">
                       <Button Classes="pill-tab" Classes.active="{Binding IsRiskAll}" Command="{Binding SetRiskFilterCommand}" CommandParameter="all" Content="{Binding FilterAllLabel}" />
                       <Button Classes="pill-tab" Classes.active="{Binding IsRiskSafe}" Command="{Binding SetRiskFilterCommand}" CommandParameter="safe" Content="{Binding FilterSafeLabel}" />
                       <Button Classes="pill-tab" Classes.active="{Binding IsRiskModerate}" Command="{Binding SetRiskFilterCommand}" CommandParameter="moderate" Content="{Binding FilterModerateLabel}" />
@@ -342,81 +377,87 @@
                   </Border>
                 </Grid>
 
-                <Border IsVisible="{Binding HasStatusBanner}" Classes="settings-card" Padding="14,10">
-                  <TextBlock Text="{Binding StatusBanner}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <Border IsVisible="{Binding HasStatusBanner}" Classes="settings-card" Padding="16,12">
+                  <TextBlock Text="{Binding StatusBanner}" Classes="body-sm" Foreground="{DynamicResource InkPrimaryBrush}" TextWrapping="Wrap" />
                 </Border>
 
-                <!-- Tweak Cards (NO grayed-out card blur! Amber/Orange Unavailable Badges & Reason Boxes!) -->
+                <!-- Clean Uncluttered Tweak Cards -->
                 <ItemsControl ItemsSource="{Binding VisibleTweaks}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:TweakItemViewModel">
-                      <Border Classes="settings-card" Margin="0,0,0,10" Padding="16,14">
-                        <StackPanel Spacing="8">
-                          <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                            <StackPanel Grid.Column="0" Spacing="5" Margin="0,0,16,0" Opacity="{Binding ContentOpacity}">
-                              <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Title}" FontSize="14.5" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,8,2" />
-                                <Border IsVisible="{Binding ShowUnavailableBadge}" Background="#2CF59E0B" BorderBrush="#66F59E0B" BorderThickness="1" CornerRadius="8" Padding="8,2" Margin="0,0,6,2" VerticalAlignment="Center">
-                                  <TextBlock Text="{Binding UnavailableBadgeText}" Foreground="#F59E0B" FontSize="11.5" FontWeight="Bold" />
+                      <Border Classes="settings-card" Margin="0,0,0,12" Padding="20,18">
+                        <StackPanel Spacing="10">
+                          <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Top">
+                            <StackPanel Grid.Column="0" Spacing="8" Margin="0,0,22,0" Opacity="{Binding ContentOpacity}">
+                              <!-- Tier 1: Clean Title Alone (instant scannability!) -->
+                              <TextBlock Text="{Binding Title}" Classes="h3" TextWrapping="Wrap" />
+
+                              <!-- Tier 2: Dedicated Badge Row -->
+                              <WrapPanel Orientation="Horizontal">
+                                <Border IsVisible="{Binding ShowUnavailableBadge}" Background="#24F59E0B" BorderBrush="#66F59E0B" BorderThickness="1" CornerRadius="6" Padding="8,3" Margin="0,0,6,4">
+                                  <TextBlock Text="{Binding UnavailableBadgeText}" Classes="badge-text" Foreground="#F59E0B" />
                                 </Border>
-                                <Border Background="{Binding RiskBadgeBgBrush}" CornerRadius="8" Padding="8,2.5" Margin="0,0,6,2" VerticalAlignment="Center">
-                                  <TextBlock Text="{Binding RiskBadgeText}" Foreground="{Binding RiskBadgeFgBrush}" FontSize="11.5" FontWeight="Bold" />
+                                <Border Background="{Binding RiskBadgeBgBrush}" CornerRadius="6" Padding="8,3" Margin="0,0,6,4">
+                                  <TextBlock Text="{Binding RiskBadgeText}" Classes="badge-text" Foreground="{Binding RiskBadgeFgBrush}" />
                                 </Border>
-                                <Border Background="{DynamicResource Surface2Brush}" CornerRadius="8" Padding="8,2.5" Margin="0,0,6,2" VerticalAlignment="Center">
-                                  <TextBlock Text="{Binding ImpactBadgeText}" Foreground="{DynamicResource InkSecondaryBrush}" FontSize="11.5" FontWeight="SemiBold" />
+                                <Border Background="{DynamicResource Surface2Brush}" CornerRadius="6" Padding="8,3" Margin="0,0,6,4">
+                                  <TextBlock Text="{Binding ImpactBadgeText}" Classes="badge-text" Foreground="{DynamicResource InkSecondaryBrush}" />
                                 </Border>
-                                <Border IsVisible="{Binding ShowAppliedBadge}" Background="#2210B981" CornerRadius="8" Padding="8,2.5" Margin="0,0,6,2" VerticalAlignment="Center">
-                                  <TextBlock Text="{Binding AppliedBadgeText}" Foreground="#10B981" FontSize="11.5" FontWeight="Bold" />
+                                <Border IsVisible="{Binding ShowAppliedBadge}" Background="#2010B981" CornerRadius="6" Padding="8,3" Margin="0,0,6,4">
+                                  <TextBlock Text="{Binding AppliedBadgeText}" Classes="badge-text" Foreground="#10B981" />
                                 </Border>
-                                <Border IsVisible="{Binding ShowRebootBadge}" Background="{DynamicResource Surface2Brush}" CornerRadius="8" Padding="7,2.5" Margin="0,0,6,2" VerticalAlignment="Center">
-                                  <TextBlock Text="{Binding RebootBadgeText}" Foreground="{DynamicResource InkMutedBrush}" FontSize="11" FontWeight="SemiBold" />
+                                <Border IsVisible="{Binding ShowRebootBadge}" Background="{DynamicResource Surface2Brush}" CornerRadius="6" Padding="8,3" Margin="0,0,6,4">
+                                  <TextBlock Text="{Binding RebootBadgeText}" Classes="badge-text" Foreground="{DynamicResource InkMutedBrush}" />
                                 </Border>
                               </WrapPanel>
 
-                              <TextBlock Text="{Binding Description}" FontSize="13" Foreground="{DynamicResource InkSecondaryBrush}" TextWrapping="Wrap" LineHeight="18.5" />
+                              <!-- Tier 3: Readable Normal-Weight Description -->
+                              <TextBlock Text="{Binding Description}" Classes="body" TextWrapping="Wrap" />
 
-                              <TextBlock FontSize="12.2" Foreground="{DynamicResource InkMutedBrush}" TextWrapping="Wrap" LineHeight="17">
-                                <Run Text="{Binding WhatBreaksLabel}" FontWeight="SemiBold" />
+                              <!-- Tier 4: Consequences Line -->
+                              <TextBlock Classes="body-sm" Foreground="{DynamicResource InkMutedBrush}" TextWrapping="Wrap">
+                                <Run Text="{Binding WhatBreaksLabel}" FontWeight="SemiBold" Foreground="{DynamicResource InkSecondaryBrush}" />
                                 <Run Text=" " />
                                 <Run Text="{Binding WhatBreaks}" />
                               </TextBlock>
                             </StackPanel>
 
-                            <StackPanel Grid.Column="1" Spacing="5" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <!-- Right: Switch + Live Status -->
+                            <StackPanel Grid.Column="1" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0">
                               <ToggleButton Classes="monolith-toggle"
                                             IsEnabled="{Binding IsSupportedOnThisPc}"
                                             IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                             HorizontalAlignment="Right" />
                               <TextBlock Text="{Binding CurrentStatusText}"
                                          Foreground="{Binding CurrentStatusBrush}"
-                                         FontSize="11.5" FontWeight="SemiBold"
+                                         FontSize="12" FontWeight="SemiBold"
                                          HorizontalAlignment="Right" />
                             </StackPanel>
                           </Grid>
 
-                          <!-- High-visibility Amber/Orange Notice Box when Unavailable (Point 5!) -->
+                          <!-- Amber Unavailable Notice Box -->
                           <Border IsVisible="{Binding ShowUnavailableBadge}"
-                                  Background="#24F59E0B"
-                                  BorderBrush="#66F59E0B"
+                                  Background="#20F59E0B"
+                                  BorderBrush="#60F59E0B"
                                   BorderThickness="1"
                                   CornerRadius="10"
-                                  Padding="12,8">
-                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                  Padding="14,10">
+                            <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
                               <Path Data="M12 3L21 19H3L12 3ZM12 9V13M12 16.5V16.6"
-                                    Stroke="#F59E0B" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"
+                                    Stroke="#F59E0B" StrokeThickness="1.9" StrokeLineCap="Round" StrokeJoin="Round"
                                     Width="15" Height="15" Stretch="Uniform" VerticalAlignment="Center" />
-                              <TextBlock Text="{Binding UnsupportedReason}" FontSize="12.5" FontWeight="SemiBold" Foreground="#F59E0B" TextWrapping="Wrap" VerticalAlignment="Center" />
+                              <TextBlock Text="{Binding UnsupportedReason}" FontSize="13" FontWeight="SemiBold" Foreground="#F59E0B" TextWrapping="Wrap" VerticalAlignment="Center" />
                             </StackPanel>
                           </Border>
 
-                          <!-- High-visibility Hardware Notice (AMD X3D / Laptop) -->
+                          <!-- Hardware Risk Notice (AMD X3D / Laptop) -->
                           <Border IsVisible="{Binding HasHardwareNotice}"
-                                  Background="#22EF4444"
+                                  Background="#1FEF4444"
                                   BorderBrush="#55EF4444"
                                   BorderThickness="1"
                                   CornerRadius="10"
-                                  Padding="12,8">
-                            <TextBlock Text="{Binding HardwareNotice}" FontSize="12.5" FontWeight="SemiBold" Foreground="#EF4444" TextWrapping="Wrap" />
+                                  Padding="14,10">
+                            <TextBlock Text="{Binding HardwareNotice}" FontSize="13" FontWeight="SemiBold" Foreground="#EF4444" TextWrapping="Wrap" />
                           </Border>
                         </StackPanel>
                       </Border>
@@ -424,16 +465,16 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <!-- Win32PrioritySeparation Card (inside Expert section) -->
-                <Border IsVisible="{Binding ShowExpertContent}" Classes="settings-card" Padding="16,14">
+                <!-- Win32PrioritySeparation Card (Expert section) -->
+                <Border IsVisible="{Binding ShowExpertContent}" Classes="settings-card" Padding="20,18">
                   <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                    <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,14,0">
-                      <TextBlock Text="Win32PrioritySeparation (CPU Scheduler)" FontSize="14.5" FontWeight="Bold" />
-                      <TextBlock Text="Управляет длиной квантов процессорного времени для активного окна. По тестам BoosterX Wiki дефолт 0x02 оптимален для большинства ПК."
-                                 FontSize="12.5" Foreground="{DynamicResource InkSecondaryBrush}" TextWrapping="Wrap" />
+                    <StackPanel Grid.Column="0" Spacing="5" Margin="0,0,18,0">
+                      <TextBlock Text="Win32PrioritySeparation (Планировщик ЦП)" Classes="h3" />
+                      <TextBlock Text="Управляет длиной квантов процессорного времени для активного окна. По тестам BoosterX стандартное значение 0x02 оптимально для большинства ПК."
+                                 Classes="body-sm" TextWrapping="Wrap" />
                     </StackPanel>
                     <Border Grid.Column="1" Classes="pill-track" VerticalAlignment="Center">
-                      <StackPanel Orientation="Horizontal" Spacing="4">
+                      <StackPanel Orientation="Horizontal" Spacing="3">
                         <Button Classes="pill-tab" Classes.active="{Binding IsWin32Default}" Command="{Binding SetWin32PriorityCommand}" CommandParameter="2" Content="0x02 (Default)" />
                         <Button Classes="pill-tab" Classes.active="{Binding IsWin32Short}" Command="{Binding SetWin32PriorityCommand}" CommandParameter="38" Content="0x26 (Short)" />
                         <Button Classes="pill-tab" Classes.active="{Binding IsWin32Long}" Command="{Binding SetWin32PriorityCommand}" CommandParameter="26" Content="0x1A (Long)" />
@@ -442,26 +483,26 @@
                   </Grid>
                 </Border>
 
-                <!-- Windows Defender Game Folder Exclusions Card (inside System & Power section) -->
-                <Border IsVisible="{Binding IsSystemActive}" Classes="settings-card" Padding="16,15">
-                  <StackPanel Spacing="10">
+                <!-- Windows Defender Game Folder Exclusions Card (System section) -->
+                <Border IsVisible="{Binding IsSystemActive}" Classes="settings-card" Padding="20,18">
+                  <StackPanel Spacing="14">
                     <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                      <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,12,0">
-                        <TextBlock Text="{Binding DefenderExclTitle}" FontSize="14.5" FontWeight="ExtraBold" />
-                        <TextBlock Text="{Binding DefenderExclHint}" FontSize="12.5" Foreground="{DynamicResource InkSecondaryBrush}" TextWrapping="Wrap" />
+                      <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,16,0">
+                        <TextBlock Text="{Binding DefenderExclTitle}" Classes="h3" />
+                        <TextBlock Text="{Binding DefenderExclHint}" Classes="body-sm" TextWrapping="Wrap" />
                       </StackPanel>
                       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <Button Classes="secondary" Height="34" Click="OnAddDefenderExclusionClick" IsEnabled="{Binding CanInteract}" Content="{Binding AddExclusionLabel}" />
-                        <Button Classes="ghost" Height="34" Command="{Binding OpenDefenderSettingsCommand}" Content="{Binding OpenDefenderUiLabel}" />
+                        <Button Classes="secondary" Click="OnAddDefenderExclusionClick" IsEnabled="{Binding CanInteract}" Content="{Binding AddExclusionLabel}" />
+                        <Button Classes="ghost" Command="{Binding OpenDefenderSettingsCommand}" Content="{Binding OpenDefenderUiLabel}" />
                       </StackPanel>
                     </Grid>
 
                     <ItemsControl IsVisible="{Binding HasDefenderExclusions}" ItemsSource="{Binding DefenderExclusions}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                          <Border Background="{DynamicResource Surface2Brush}" CornerRadius="10" Padding="12,7" Margin="0,0,0,5">
+                          <Border Background="{DynamicResource Surface2Brush}" CornerRadius="10" Padding="14,9" Margin="0,0,0,6">
                             <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                              <TextBlock Grid.Column="0" Text="{Binding}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                              <TextBlock Grid.Column="0" Text="{Binding}" Classes="mono" FontSize="13" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                               <Button Grid.Column="1" Classes="ghost" Height="28" Padding="10,0"
                                       Command="{Binding #BoostRoot.DataContext.RemoveDefenderExclusionCommand}" CommandParameter="{Binding}" Content="×" />
                             </Grid>
@@ -477,36 +518,39 @@
           </Panel>
 
           <!-- ================================================================ -->
-          <!-- SECTION 5: COMPLETE STARTUP MANAGER (ALL 6 SOURCES!)             -->
+          <!-- SECTION 5: COMPLETE STARTUP MANAGER (6 SOURCES)                  -->
           <!-- ================================================================ -->
           <ScrollViewer IsVisible="{Binding IsStartupActive}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel MaxWidth="980" Margin="26,20,26,30" Spacing="12">
+            <StackPanel MaxWidth="980" Margin="32,26,32,36" Spacing="18">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding NavStartupLabel}" Classes="h1" />
+                <TextBlock Text="{Binding StartupCountSummary}" Classes="body" />
+              </StackPanel>
+
               <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                <Border Grid.Column="0" Classes="search-pill" MaxWidth="360" HorizontalAlignment="Left" MinWidth="220" Height="40" Padding="14,0">
+                <Border Grid.Column="0" Classes="search-pill" MaxWidth="360" HorizontalAlignment="Left" MinWidth="240" Height="40" Padding="14,0">
                   <TextBox Classes="bare-input" Text="{Binding StartupSearchQuery, Mode=TwoWay}" Watermark="{Binding SearchTweaksWatermark}" />
                 </Border>
-                <Button Grid.Column="1" Classes="secondary" Height="36" Command="{Binding RescanAllCommand}" IsEnabled="{Binding CanInteract}" Content="{Binding RescanSystemLabel}" />
+                <Button Grid.Column="1" Classes="secondary" Command="{Binding RescanAllCommand}" IsEnabled="{Binding CanInteract}" Content="{Binding RescanSystemLabel}" />
               </Grid>
 
-              <TextBlock Text="{Binding StartupCountSummary}" FontSize="12.5" Foreground="{DynamicResource InkMutedBrush}" />
-
-              <Border IsVisible="{Binding HasStatusBanner}" Classes="settings-card" Padding="14,10">
-                <TextBlock Text="{Binding StatusBanner}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <Border IsVisible="{Binding HasStatusBanner}" Classes="settings-card" Padding="16,12">
+                <TextBlock Text="{Binding StatusBanner}" Classes="body-sm" Foreground="{DynamicResource InkPrimaryBrush}" TextWrapping="Wrap" />
               </Border>
 
               <ItemsControl ItemsSource="{Binding VisibleStartupItems}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:StartupItemViewModel">
-                    <Border Classes="settings-card" Margin="0,0,0,8" Padding="15,12">
+                    <Border Classes="settings-card" Margin="0,0,0,10" Padding="18,14">
                       <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                        <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,14,0">
+                        <StackPanel Grid.Column="0" Spacing="5" Margin="0,0,18,0">
                           <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold" />
-                            <Border Background="{DynamicResource Surface2Brush}" CornerRadius="7" Padding="8,2">
-                              <TextBlock Text="{Binding SourceLabel}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource InkSecondaryBrush}" />
+                            <TextBlock Text="{Binding Name}" Classes="h3" />
+                            <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6" Padding="8,2">
+                              <TextBlock Text="{Binding SourceLabel}" Classes="badge-text" Foreground="{DynamicResource InkSecondaryBrush}" />
                             </Border>
                           </StackPanel>
-                          <TextBlock Text="{Binding Command}" FontFamily="{StaticResource MonoFont}" FontSize="11.5" Foreground="{DynamicResource InkMutedBrush}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding Command}" Classes="mono" FontSize="12" Foreground="{DynamicResource InkMutedBrush}" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                         <ToggleButton Grid.Column="1" Classes="monolith-toggle" IsChecked="{Binding IsEnabled, Mode=TwoWay}" VerticalAlignment="Center" />
                       </Grid>
@@ -518,48 +562,49 @@
           </ScrollViewer>
 
           <!-- ================================================================ -->
-          <!-- SECTION 6: CLEANUP & COMPLETE BOOSTERX-STYLE APPX DEBLOAT        -->
+          <!-- SECTION 6: CLEANUP & BOOSTERX-STYLE APPX DEBLOAT                 -->
           <!-- ================================================================ -->
           <ScrollViewer IsVisible="{Binding IsCleanupActive}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel MaxWidth="980" Margin="26,20,26,30" Spacing="14">
+            <StackPanel MaxWidth="980" Margin="32,26,32,36" Spacing="20">
 
-              <Border IsVisible="{Binding HasStatusBanner}" Classes="settings-card" Padding="14,10">
-                <TextBlock Text="{Binding StatusBanner}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding NavCleanupLabel}" Classes="h1" />
+                <TextBlock Classes="body">
+                  <Run Text="Общий размер кэшей и временных файлов: " />
+                  <Run Text="{Binding TotalDetectedJunkDisplay}" FontWeight="SemiBold" Foreground="{DynamicResource InkPrimaryBrush}" />
+                </TextBlock>
+              </StackPanel>
+
+              <Border IsVisible="{Binding HasStatusBanner}" Classes="settings-card" Padding="16,12">
+                <TextBlock Text="{Binding StatusBanner}" Classes="body-sm" Foreground="{DynamicResource InkPrimaryBrush}" TextWrapping="Wrap" />
               </Border>
 
               <!-- Junk Cleanup Card -->
-              <Border Classes="settings-card" Padding="18,16">
-                <StackPanel Spacing="12">
+              <Border Classes="settings-card">
+                <StackPanel Spacing="16">
                   <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                    <StackPanel Grid.Column="0" Spacing="2">
-                      <TextBlock Text="{Binding NavCleanupLabel}" FontSize="16" FontWeight="ExtraBold" />
-                      <TextBlock FontSize="13" Foreground="{DynamicResource InkSecondaryBrush}">
-                        <Run Text="Общий размер кэшей и временных файлов: " />
-                        <Run Text="{Binding TotalDetectedJunkDisplay}" FontWeight="Bold" />
-                      </TextBlock>
-                    </StackPanel>
+                    <TextBlock Grid.Column="0" Text="Очистка кэшей и временных файлов" Classes="h2" VerticalAlignment="Center" />
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                      <Button Classes="secondary" Height="36" Command="{Binding PurgeStandbyRamCommand}" IsEnabled="{Binding CanInteract}" Content="{Binding PurgeStandbyLabel}" />
-                      <Button Classes="primary" Height="36" Command="{Binding RunCleanupCommand}" IsEnabled="{Binding CanInteract}" Content="{Binding CleanupRunLabel}" />
+                      <Button Classes="secondary" Command="{Binding PurgeStandbyRamCommand}" IsEnabled="{Binding CanInteract}" Content="{Binding PurgeStandbyLabel}" />
+                      <Button Classes="primary" Command="{Binding RunCleanupCommand}" IsEnabled="{Binding CanInteract}" Content="{Binding CleanupRunLabel}" />
                     </StackPanel>
                   </Grid>
 
                   <ItemsControl ItemsSource="{Binding CleanupCategories}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:CleanupCategoryViewModel">
-                        <Border Background="{DynamicResource Surface2Brush}" CornerRadius="12" Padding="13,10" Margin="0,0,0,7">
-                          <StackPanel Spacing="6">
+                        <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="16,13" Margin="0,0,0,8">
+                          <StackPanel Spacing="8">
                             <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
-                              <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay}" Margin="0,0,10,0" VerticalAlignment="Center" />
-                              <StackPanel Grid.Column="1" Spacing="2" Margin="0,0,12,0">
-                                <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding Description}" FontSize="12" Foreground="{DynamicResource InkMutedBrush}" TextWrapping="Wrap" />
+                              <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                              <StackPanel Grid.Column="1" Spacing="3" Margin="0,0,14,0">
+                                <TextBlock Text="{Binding Title}" Classes="h3" />
+                                <TextBlock Text="{Binding Description}" Classes="body-sm" Foreground="{DynamicResource InkMutedBrush}" TextWrapping="Wrap" />
                               </StackPanel>
-                              <TextBlock Grid.Column="2" Text="{Binding SizeDisplay}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                              <TextBlock Grid.Column="2" Text="{Binding SizeDisplay}" Classes="mono" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource InkPrimaryBrush}" VerticalAlignment="Center" />
                             </Grid>
-                            <!-- Amber warning for Shader Cache & Recycle Bin -->
-                            <Border IsVisible="{Binding HasWarning}" Background="#24F59E0B" BorderBrush="#55F59E0B" BorderThickness="1" CornerRadius="8" Padding="10,6">
-                              <TextBlock Text="{Binding WarningText}" FontSize="11.8" FontWeight="SemiBold" Foreground="#F59E0B" TextWrapping="Wrap" />
+                            <Border IsVisible="{Binding HasWarning}" Background="#20F59E0B" BorderBrush="#55F59E0B" BorderThickness="1" CornerRadius="8" Padding="12,8">
+                              <TextBlock Text="{Binding WarningText}" FontSize="12" FontWeight="SemiBold" Foreground="#F59E0B" TextWrapping="Wrap" />
                             </Border>
                           </StackPanel>
                         </Border>
@@ -569,44 +614,44 @@
                 </StackPanel>
               </Border>
 
-              <!-- Expanded BoosterX-aligned APPX Debloat Card -->
-              <Border Classes="settings-card" Padding="18,16">
-                <StackPanel Spacing="12">
+              <!-- APPX Debloat Card -->
+              <Border Classes="settings-card">
+                <StackPanel Spacing="16">
                   <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                    <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,12,0">
-                      <TextBlock Text="Удаление приложений Windows (APPX Debloat)" FontSize="15.5" FontWeight="ExtraBold" />
-                      <TextBlock Text="{Binding AppxWarningText}" FontSize="12.2" Foreground="{DynamicResource InkSecondaryBrush}" TextWrapping="Wrap" />
+                    <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,16,0">
+                      <TextBlock Text="Удаление приложений Windows (APPX Debloat)" Classes="h2" />
+                      <TextBlock Text="{Binding AppxWarningText}" Classes="body-sm" TextWrapping="Wrap" />
                     </StackPanel>
-                    <Button Grid.Column="1" Classes="danger" Height="36" IsEnabled="{Binding HasSelectedAppx}" Command="{Binding RemoveSelectedAppxCommand}" Content="{Binding AppxRemoveLabel}" />
+                    <Button Grid.Column="1" Classes="danger" IsEnabled="{Binding HasSelectedAppx}" Command="{Binding RemoveSelectedAppxCommand}" Content="{Binding AppxRemoveLabel}" />
                   </Grid>
 
                   <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
                     <CheckBox Grid.Column="0" IsChecked="{Binding ShowOnlyInstalledAppx, Mode=TwoWay}" VerticalAlignment="Center">
-                      <TextBlock Text="{Binding AppxOnlyInstalledLabel}" FontSize="13" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding AppxOnlyInstalledLabel}" FontSize="14" FontWeight="SemiBold" />
                     </CheckBox>
-                    <Button Grid.Column="1" Classes="secondary" Height="33" Padding="14,0" Command="{Binding SelectOptimalAppxCommand}" Content="{Binding AppxSelectOptimalLabel}" />
+                    <Button Grid.Column="1" Classes="secondary" Height="34" Padding="14,0" Command="{Binding SelectOptimalAppxCommand}" Content="{Binding AppxSelectOptimalLabel}" />
                   </Grid>
 
                   <ItemsControl ItemsSource="{Binding VisibleAppxItems}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:AppxItemViewModel">
-                        <Border Background="{DynamicResource Surface2Brush}" CornerRadius="11" Padding="12,10" Margin="0,0,0,6">
-                          <StackPanel Spacing="6">
+                        <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="16,13" Margin="0,0,0,8">
+                          <StackPanel Spacing="8">
                             <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
-                              <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay}" IsEnabled="{Binding IsInstalled}" Margin="0,0,10,0" />
-                              <StackPanel Grid.Column="1" Spacing="2" Opacity="{Binding ContentOpacity}">
+                              <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay}" IsEnabled="{Binding IsInstalled}" Margin="0,0,12,0" />
+                              <StackPanel Grid.Column="1" Spacing="3" Opacity="{Binding ContentOpacity}">
                                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                                  <TextBlock Text="{Binding DisplayName}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                  <Border Background="{Binding GroupBadgeBg}" CornerRadius="7" Padding="7,2" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding GroupBadgeText}" Foreground="{Binding GroupBadgeFg}" FontSize="11" FontWeight="Bold" />
+                                  <TextBlock Text="{Binding DisplayName}" Classes="h3" VerticalAlignment="Center" />
+                                  <Border Background="{Binding GroupBadgeBg}" CornerRadius="6" Padding="8,2" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding GroupBadgeText}" Foreground="{Binding GroupBadgeFg}" Classes="badge-text" />
                                   </Border>
                                 </StackPanel>
-                                <TextBlock Text="{Binding Description}" FontSize="12" Foreground="{DynamicResource InkMutedBrush}" />
+                                <TextBlock Text="{Binding Description}" Classes="body-sm" Foreground="{DynamicResource InkMutedBrush}" />
                               </StackPanel>
-                              <TextBlock Grid.Column="2" Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                              <TextBlock Grid.Column="2" Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0" />
                             </Grid>
-                            <Border IsVisible="{Binding HasCaution}" Background="#22F59E0B" BorderBrush="#55F59E0B" BorderThickness="1" CornerRadius="8" Padding="10,6">
-                              <TextBlock Text="{Binding CautionText}" FontSize="11.8" FontWeight="SemiBold" Foreground="#F59E0B" TextWrapping="Wrap" />
+                            <Border IsVisible="{Binding HasCaution}" Background="#20F59E0B" BorderBrush="#55F59E0B" BorderThickness="1" CornerRadius="8" Padding="12,8">
+                              <TextBlock Text="{Binding CautionText}" FontSize="12" FontWeight="SemiBold" Foreground="#F59E0B" TextWrapping="Wrap" />
                             </Border>
                           </StackPanel>
                         </Border>
@@ -623,59 +668,62 @@
           <!-- SECTION 7: FIXES (1-CLICK WINDOWS REPAIR TOOLS)                  -->
           <!-- ================================================================ -->
           <ScrollViewer IsVisible="{Binding IsFixesActive}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel MaxWidth="980" Margin="26,20,26,30" Spacing="12">
-              <TextBlock Text="{Binding NavFixesLabel}" FontSize="20" FontWeight="ExtraBold" />
+            <StackPanel MaxWidth="980" Margin="32,26,32,36" Spacing="18">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding NavFixesLabel}" Classes="h1" />
+                <TextBlock Text="Безопасные штатные команды Windows для быстрого восстановления системы." Classes="body" />
+              </StackPanel>
 
-              <Border IsVisible="{Binding HasStatusBanner}" Classes="settings-card" Padding="14,10">
-                <TextBlock Text="{Binding StatusBanner}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <Border IsVisible="{Binding HasStatusBanner}" Classes="settings-card" Padding="16,12">
+                <TextBlock Text="{Binding StatusBanner}" Classes="body-sm" Foreground="{DynamicResource InkPrimaryBrush}" TextWrapping="Wrap" />
               </Border>
 
               <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto">
-                <Border Grid.Row="0" Grid.Column="0" Classes="settings-card" Margin="0,0,7,10" Padding="16,14">
-                  <StackPanel Spacing="8">
-                    <TextBlock Text="Сброс сети (Winsock + IP + DNS)" FontSize="14.5" FontWeight="Bold" />
-                    <TextBlock Text="Лечит обрывы, ошибки DNS и повисшие сетевые сокеты. После сброса рекомендуется перезагрузка." FontSize="12.5" Foreground="{DynamicResource InkSecondaryBrush}" TextWrapping="Wrap" />
-                    <Button Classes="secondary" Height="34" HorizontalAlignment="Left" Command="{Binding RunFixCommand}" CommandParameter="fix_network" IsEnabled="{Binding CanInteract}" Content="Выполнить (UAC)" />
+                <Border Grid.Row="0" Grid.Column="0" Classes="settings-card" Margin="0,0,8,14" Padding="20,18">
+                  <StackPanel Spacing="10">
+                    <TextBlock Text="Сброс сети (Winsock + IP + DNS)" Classes="h3" />
+                    <TextBlock Text="Лечит обрывы, ошибки DNS и повисшие сетевые сокеты. После сброса рекомендуется перезагрузка." Classes="body-sm" TextWrapping="Wrap" />
+                    <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding RunFixCommand}" CommandParameter="fix_network" IsEnabled="{Binding CanInteract}" Content="Выполнить (UAC)" />
                   </StackPanel>
                 </Border>
 
-                <Border Grid.Row="0" Grid.Column="1" Classes="settings-card" Margin="7,0,0,10" Padding="16,14">
-                  <StackPanel Spacing="8">
-                    <TextBlock Text="Перезапуск Проводника (Explorer)" FontSize="14.5" FontWeight="Bold" />
-                    <TextBlock Text="Мгновенно применяет изменения контекстного меню, панели задач и лечит зависший рабочий стол." FontSize="12.5" Foreground="{DynamicResource InkSecondaryBrush}" TextWrapping="Wrap" />
-                    <Button Classes="secondary" Height="34" HorizontalAlignment="Left" Command="{Binding RunFixCommand}" CommandParameter="fix_explorer" IsEnabled="{Binding CanInteract}" Content="Перезапустить" />
+                <Border Grid.Row="0" Grid.Column="1" Classes="settings-card" Margin="8,0,0,14" Padding="20,18">
+                  <StackPanel Spacing="10">
+                    <TextBlock Text="Перезапуск Проводника (Explorer)" Classes="h3" />
+                    <TextBlock Text="Мгновенно применяет изменения контекстного меню, панели задач и лечит зависший рабочий стол." Classes="body-sm" TextWrapping="Wrap" />
+                    <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding RunFixCommand}" CommandParameter="fix_explorer" IsEnabled="{Binding CanInteract}" Content="Перезапустить" />
                   </StackPanel>
                 </Border>
 
-                <Border Grid.Row="1" Grid.Column="0" Classes="settings-card" Margin="0,0,7,10" Padding="16,14">
-                  <StackPanel Spacing="8">
-                    <TextBlock Text="Пересборка кэша иконок и эскизов" FontSize="14.5" FontWeight="Bold" />
-                    <TextBlock Text="Чинит сломанные белые ярлыки на рабочем столе и зависшие превью картинок." FontSize="12.5" Foreground="{DynamicResource InkSecondaryBrush}" TextWrapping="Wrap" />
-                    <Button Classes="secondary" Height="34" HorizontalAlignment="Left" Command="{Binding RunFixCommand}" CommandParameter="fix_iconcache" IsEnabled="{Binding CanInteract}" Content="Очистить кэш" />
+                <Border Grid.Row="1" Grid.Column="0" Classes="settings-card" Margin="0,0,8,14" Padding="20,18">
+                  <StackPanel Spacing="10">
+                    <TextBlock Text="Пересборка кэша иконок и эскизов" Classes="h3" />
+                    <TextBlock Text="Чинит сломанные белые ярлыки на рабочем столе и зависшие превью картинок." Classes="body-sm" TextWrapping="Wrap" />
+                    <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding RunFixCommand}" CommandParameter="fix_iconcache" IsEnabled="{Binding CanInteract}" Content="Очистить кэш" />
                   </StackPanel>
                 </Border>
 
-                <Border Grid.Row="1" Grid.Column="1" Classes="settings-card" Margin="7,0,0,10" Padding="16,14">
-                  <StackPanel Spacing="8">
-                    <TextBlock Text="Сброс кэша Microsoft Store" FontSize="14.5" FontWeight="Bold" />
-                    <TextBlock Text="Запускает штатный wsreset.exe, если Microsoft Store не открывается или завис на загрузке." FontSize="12.5" Foreground="{DynamicResource InkSecondaryBrush}" TextWrapping="Wrap" />
-                    <Button Classes="secondary" Height="34" HorizontalAlignment="Left" Command="{Binding RunFixCommand}" CommandParameter="fix_store" IsEnabled="{Binding CanInteract}" Content="Сбросить Store" />
+                <Border Grid.Row="1" Grid.Column="1" Classes="settings-card" Margin="8,0,0,14" Padding="20,18">
+                  <StackPanel Spacing="10">
+                    <TextBlock Text="Сброс кэша Microsoft Store" Classes="h3" />
+                    <TextBlock Text="Запускает штатный wsreset.exe, если Microsoft Store не открывается или завис на загрузке." Classes="body-sm" TextWrapping="Wrap" />
+                    <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding RunFixCommand}" CommandParameter="fix_store" IsEnabled="{Binding CanInteract}" Content="Сбросить Store" />
                   </StackPanel>
                 </Border>
 
-                <Border Grid.Row="2" Grid.Column="0" Classes="settings-card" Margin="0,0,7,0" Padding="16,14">
-                  <StackPanel Spacing="8">
-                    <TextBlock Text="Возобновить и починить Windows Update" FontSize="14.5" FontWeight="Bold" />
-                    <TextBlock Text="Снимает паузу обновлений и возвращает штатный запуск wuauserv, BITS и CryptSvc для обновления до 26H2." FontSize="12.5" Foreground="{DynamicResource InkSecondaryBrush}" TextWrapping="Wrap" />
-                    <Button Classes="secondary" Height="34" HorizontalAlignment="Left" Command="{Binding RunFixCommand}" CommandParameter="fix_wu_services" IsEnabled="{Binding CanInteract}" Content="Восстановить WU (UAC)" />
+                <Border Grid.Row="2" Grid.Column="0" Classes="settings-card" Margin="0,0,8,0" Padding="20,18">
+                  <StackPanel Spacing="10">
+                    <TextBlock Text="Возобновить и починить Windows Update" Classes="h3" />
+                    <TextBlock Text="Снимает паузу обновлений и возвращает штатный запуск wuauserv, BITS и CryptSvc для обновления до 26H2." Classes="body-sm" TextWrapping="Wrap" />
+                    <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding RunFixCommand}" CommandParameter="fix_wu_services" IsEnabled="{Binding CanInteract}" Content="Восстановить WU (UAC)" />
                   </StackPanel>
                 </Border>
 
-                <Border Grid.Row="2" Grid.Column="1" Classes="settings-card" Margin="7,0,0,0" Padding="16,14">
-                  <StackPanel Spacing="8">
-                    <TextBlock Text="Проверка целостности (DISM + SFC)" FontSize="14.5" FontWeight="Bold" />
-                    <TextBlock Text="Открывает окно официальной диагностики DISM /RestoreHealth и sfc /scannow для ремонта системных файлов." FontSize="12.5" Foreground="{DynamicResource InkSecondaryBrush}" TextWrapping="Wrap" />
-                    <Button Classes="secondary" Height="34" HorizontalAlignment="Left" Command="{Binding RunFixCommand}" CommandParameter="fix_sfc_dism" IsEnabled="{Binding CanInteract}" Content="Запустить проверку (UAC)" />
+                <Border Grid.Row="2" Grid.Column="1" Classes="settings-card" Margin="8,0,0,0" Padding="20,18">
+                  <StackPanel Spacing="10">
+                    <TextBlock Text="Проверка системных файлов (DISM + SFC)" Classes="h3" />
+                    <TextBlock Text="Открывает окно терминала с DISM /RestoreHealth и sfc /scannow для ремонта повреждённых файлов Windows." Classes="body-sm" TextWrapping="Wrap" />
+                    <Button Classes="secondary" HorizontalAlignment="Left" Command="{Binding RunFixCommand}" CommandParameter="fix_dism_sfc" IsEnabled="{Binding CanInteract}" Content="Запустить проверку" />
                   </StackPanel>
                 </Border>
               </Grid>
@@ -683,45 +731,50 @@
           </ScrollViewer>
 
           <!-- ================================================================ -->
-          <!-- SECTION 9: ROLLBACK SNAPSHOTS & PRESETS                          -->
+          <!-- SECTION 9: ROLLBACK SNAPSHOTS, RESTORE POINT & PRESETS           -->
           <!-- ================================================================ -->
           <ScrollViewer IsVisible="{Binding IsRollbackActive}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel MaxWidth="980" Margin="26,20,26,30" Spacing="14">
+            <StackPanel MaxWidth="980" Margin="32,26,32,36" Spacing="20">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding NavRollbackLabel}" Classes="h1" />
+                <TextBlock Text="Двойная страховка: штатные Точки восстановления Windows и локальные снимки каждого изменения." Classes="body" />
+              </StackPanel>
 
-              <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                <TextBlock Grid.Column="0" Text="{Binding NavRollbackLabel}" FontSize="20" FontWeight="ExtraBold" VerticalAlignment="Center" />
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                  <Button Classes="secondary" Height="36" Click="OnExportPresetClick" Content="{Binding ExportPresetLabel}" />
-                  <Button Classes="secondary" Height="36" Click="OnImportPresetClick" Content="{Binding ImportPresetLabel}" />
-                  <Button Classes="primary" Height="36" Command="{Binding CreateRestorePointCommand}" IsEnabled="{Binding CanInteract}" Content="{Binding CreateRestorePointLabel}" />
-                </StackPanel>
-              </Grid>
-
-              <Border IsVisible="{Binding HasStatusBanner}" Classes="settings-card" Padding="14,10">
-                <TextBlock Text="{Binding StatusBanner}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <Border IsVisible="{Binding HasStatusBanner}" Classes="settings-card" Padding="16,12">
+                <TextBlock Text="{Binding StatusBanner}" Classes="body-sm" Foreground="{DynamicResource InkPrimaryBrush}" TextWrapping="Wrap" />
               </Border>
 
-              <Border IsVisible="{Binding !HasSnapshots}" Classes="settings-card" Padding="20,18">
-                <TextBlock Text="{Binding EmptySnapshotsText}" FontSize="13.5" Foreground="{DynamicResource InkSecondaryBrush}" TextWrapping="Wrap" />
+              <Border Classes="settings-card">
+                <StackPanel Spacing="14">
+                  <TextBlock Text="Точка восстановления и пресеты (.livenboost.json)" Classes="h2" />
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Button Classes="primary" Command="{Binding CreateRestorePointCommand}" IsEnabled="{Binding CanInteract}" Content="{Binding CreateRestorePointLabel}" />
+                    <Button Classes="secondary" Click="OnExportPresetClick" Content="{Binding ExportPresetLabel}" />
+                    <Button Classes="secondary" Click="OnImportPresetClick" Content="{Binding ImportPresetLabel}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <TextBlock Text="{Binding RollbackHeading}" Classes="h2" />
+
+              <Border IsVisible="{Binding !HasSnapshots}" Classes="settings-card" Padding="24,22">
+                <TextBlock Text="{Binding NoSnapshotsText}" Classes="body" Foreground="{DynamicResource InkMutedBrush}" TextWrapping="Wrap" />
               </Border>
 
               <ItemsControl IsVisible="{Binding HasSnapshots}" ItemsSource="{Binding Snapshots}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:SnapshotItemViewModel">
-                    <Border Classes="settings-card" Margin="0,0,0,8" Padding="16,13">
+                    <Border Classes="settings-card" Margin="0,0,0,10" Padding="18,14">
                       <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                        <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,14,0">
-                          <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Text="{Binding DateDisplay}" FontFamily="{StaticResource MonoFont}" FontSize="13.5" FontWeight="Bold" />
-                            <TextBlock Text="{Binding Label}" FontSize="13.5" Foreground="{DynamicResource InkSecondaryBrush}" />
-                          </StackPanel>
-                          <TextBlock Text="{Binding DetailsDisplay}" FontSize="12" Foreground="{DynamicResource InkMutedBrush}" />
+                        <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,16,0">
+                          <TextBlock Text="{Binding Title}" Classes="h3" />
+                          <TextBlock Text="{Binding Subtitle}" Classes="body-sm" Foreground="{DynamicResource InkMutedBrush}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                          <Button Classes="primary" Height="34" Padding="14,0"
+                          <Button Classes="primary"
                                   Command="{Binding #BoostRoot.DataContext.RollbackSnapshotCommand}" CommandParameter="{Binding}"
                                   Content="{Binding #BoostRoot.DataContext.RollbackBtnLabel}" />
-                          <Button Classes="ghost" Height="34" Padding="11,0"
+                          <Button Classes="ghost" Width="36" Padding="0"
                                   Command="{Binding #BoostRoot.DataContext.DeleteSnapshotCommand}" CommandParameter="{Binding}" Content="×" />
                         </StackPanel>
                       </Grid>
@@ -741,15 +794,15 @@
                 Background="{DynamicResource SurfaceBrush}"
                 BorderBrush="{DynamicResource DividerBrush}"
                 BorderThickness="0,1,0,0"
-                Padding="22,11">
+                Padding="28,12">
           <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-            <TextBlock Grid.Column="0" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource InkPrimaryBrush}" VerticalAlignment="Center">
+            <TextBlock Grid.Column="0" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource InkPrimaryBrush}" VerticalAlignment="Center">
               <Run Text="Неприменённые изменения: " />
-              <Run Text="{Binding PendingChangesCount}" FontWeight="ExtraBold" />
+              <Run Text="{Binding PendingChangesCount}" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" />
             </TextBlock>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-              <Button Classes="secondary" Height="36" Command="{Binding ResetPendingCommand}" IsEnabled="{Binding CanInteract}" Content="{Binding ResetPendingLabel}" />
-              <Button Classes="primary" Height="36" Command="{Binding OpenSummaryModalCommand}" IsEnabled="{Binding CanInteract}" Content="{Binding ApplyBarLabel}" />
+              <Button Classes="secondary" Command="{Binding ResetPendingCommand}" IsEnabled="{Binding CanInteract}" Content="{Binding ResetPendingLabel}" />
+              <Button Classes="primary" Command="{Binding OpenSummaryModalCommand}" IsEnabled="{Binding CanInteract}" Content="{Binding ApplyBarLabel}" />
             </StackPanel>
           </Grid>
         </Border>
@@ -762,59 +815,56 @@
     <Border IsVisible="{Binding ShowModuleWarningOverlay}" Background="{DynamicResource ModalBackdropBrush}">
       <Border Width="540" VerticalAlignment="Center" HorizontalAlignment="Center"
               Background="{DynamicResource ModalSurfaceBrush}" BorderBrush="{DynamicResource BorderStrongBrush}"
-              BorderThickness="1" CornerRadius="22" BoxShadow="0 24 64 0 #55000000" Padding="24,22">
-        <StackPanel Spacing="14">
+              BorderThickness="1" CornerRadius="18" BoxShadow="0 24 64 0 #55000000" Padding="26,24">
+        <StackPanel Spacing="16">
           <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
             <Path Data="M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z"
-                  Stroke="{DynamicResource AccentBrush}" StrokeThickness="2.2" StrokeLineCap="Round" StrokeJoin="Round"
+                  Stroke="{DynamicResource AccentBrush}" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round"
                   Width="22" Height="22" Stretch="Uniform" />
-            <TextBlock Text="{Binding ModuleWarningTitle}" FontSize="17" FontWeight="ExtraBold" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding ModuleWarningTitle}" Classes="h2" VerticalAlignment="Center" />
           </StackPanel>
-          <TextBlock Text="{Binding ModuleWarningBody}" FontSize="13.5" LineHeight="20" Foreground="{DynamicResource InkSecondaryBrush}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding ModuleWarningBody}" Classes="body" TextWrapping="Wrap" />
           <Button Classes="primary" Height="38" HorizontalAlignment="Right" Command="{Binding AcceptModuleWarningCommand}" Content="{Binding ModuleWarningAcceptLabel}" />
         </StackPanel>
       </Border>
     </Border>
 
     <!-- ====================================================================== -->
-    <!-- OVERLAY 2: STEP-BY-STEP 6-STAGE WIZARD (BOOSTERX STYLE, Point 8!)      -->
+    <!-- OVERLAY 2: STEP-BY-STEP 6-STAGE WIZARD                                 -->
     <!-- ====================================================================== -->
     <Border IsVisible="{Binding IsQuestionnaireOpen}" Background="{DynamicResource ModalBackdropBrush}">
-      <Border Width="620" MaxHeight="620" VerticalAlignment="Center" HorizontalAlignment="Center"
+      <Border Width="660" MaxHeight="640" VerticalAlignment="Center" HorizontalAlignment="Center"
               Background="{DynamicResource ModalSurfaceBrush}" BorderBrush="{DynamicResource BorderStrongBrush}"
-              BorderThickness="1" CornerRadius="22" BoxShadow="0 24 64 0 #55000000" ClipToBounds="True">
+              BorderThickness="1" CornerRadius="18" BoxShadow="0 24 64 0 #55000000" ClipToBounds="True">
         <Grid RowDefinitions="Auto,*,Auto">
-          <!-- Wizard Header + Step Progress -->
-          <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1" Padding="20,14">
-            <StackPanel Spacing="8">
+          <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1" Padding="24,16">
+            <StackPanel Spacing="10">
               <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-                <TextBlock Grid.Column="0" Text="{Binding QuestionnaireTitle}" FontSize="16.5" FontWeight="ExtraBold" />
-                <TextBlock Grid.Column="1" Text="{Binding WizardStepCounter}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="0" Text="{Binding QuestionnaireTitle}" Classes="h2" />
+                <TextBlock Grid.Column="1" Text="{Binding WizardStepCounter}" Classes="mono" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
               </Grid>
               <ProgressBar Minimum="0" Maximum="100" Value="{Binding WizardProgressPercent}" Height="5" CornerRadius="3" />
             </StackPanel>
           </Border>
 
-          <!-- Wizard Step Body -->
-          <StackPanel Grid.Row="1" Margin="22,18" Spacing="12">
-            <TextBlock Text="{Binding WizardStepTitle}" FontSize="18" FontWeight="ExtraBold" />
+          <StackPanel Grid.Row="1" Margin="24,22" Spacing="14">
+            <TextBlock Text="{Binding WizardStepTitle}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource InkPrimaryBrush}" />
 
-            <!-- Live PC State Badge -->
-            <Border Background="#223B82F6" BorderBrush="#443B82F6" BorderThickness="1" CornerRadius="10" Padding="12,8">
-              <TextBlock Text="{Binding WizardLiveStatusText}" FontSize="12.5" FontWeight="SemiBold" Foreground="#60A5FA" TextWrapping="Wrap" />
+            <Border Background="#1F3B82F6" BorderBrush="#483B82F6" BorderThickness="1" CornerRadius="10" Padding="14,10">
+              <TextBlock Text="{Binding WizardLiveStatusText}" FontSize="13" FontWeight="SemiBold" Foreground="#60A5FA" TextWrapping="Wrap" />
             </Border>
 
             <!-- Option A Card -->
             <Button Background="Transparent" BorderThickness="0" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                     Cursor="Hand" Command="{Binding WizardSelectOptionCommand}" CommandParameter="A">
-              <Border Classes="settings-card" Padding="16,14"
+              <Border Classes="settings-card" Padding="18,16"
                       BorderBrush="{Binding WizardOptionABorderBrush}"
                       BorderThickness="1.5">
                 <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Top">
-                  <RadioButton Grid.Column="0" IsChecked="{Binding IsWizardOptionASelected}" IsHitTestVisible="False" VerticalAlignment="Top" Margin="0,1,10,0" />
-                  <StackPanel Grid.Column="1" Spacing="5">
-                    <TextBlock Text="{Binding WizardOptionATitle}" FontSize="14.5" FontWeight="Bold" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding WizardOptionADesc}" FontSize="12.5" Foreground="{DynamicResource InkSecondaryBrush}" TextWrapping="Wrap" LineHeight="18" />
+                  <RadioButton Grid.Column="0" IsChecked="{Binding IsWizardOptionASelected}" IsHitTestVisible="False" VerticalAlignment="Top" Margin="0,2,12,0" />
+                  <StackPanel Grid.Column="1" Spacing="6">
+                    <TextBlock Text="{Binding WizardOptionATitle}" Classes="h3" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding WizardOptionADesc}" Classes="body-sm" TextWrapping="Wrap" />
                   </StackPanel>
                 </Grid>
               </Border>
@@ -823,28 +873,27 @@
             <!-- Option B Card -->
             <Button Background="Transparent" BorderThickness="0" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                     Cursor="Hand" Command="{Binding WizardSelectOptionCommand}" CommandParameter="B">
-              <Border Classes="settings-card" Padding="16,14"
+              <Border Classes="settings-card" Padding="18,16"
                       BorderBrush="{Binding WizardOptionBBorderBrush}"
                       BorderThickness="1.5">
                 <Grid ColumnDefinitions="Auto,*" VerticalAlignment="Top">
-                  <RadioButton Grid.Column="0" IsChecked="{Binding IsWizardOptionBSelected}" IsHitTestVisible="False" VerticalAlignment="Top" Margin="0,1,10,0" />
-                  <StackPanel Grid.Column="1" Spacing="5">
-                    <TextBlock Text="{Binding WizardOptionBTitle}" FontSize="14.5" FontWeight="Bold" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding WizardOptionBDesc}" FontSize="12.5" Foreground="{DynamicResource InkSecondaryBrush}" TextWrapping="Wrap" LineHeight="18" />
+                  <RadioButton Grid.Column="0" IsChecked="{Binding IsWizardOptionBSelected}" IsHitTestVisible="False" VerticalAlignment="Top" Margin="0,2,12,0" />
+                  <StackPanel Grid.Column="1" Spacing="6">
+                    <TextBlock Text="{Binding WizardOptionBTitle}" Classes="h3" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding WizardOptionBDesc}" Classes="body-sm" TextWrapping="Wrap" />
                   </StackPanel>
                 </Grid>
               </Border>
             </Button>
           </StackPanel>
 
-          <!-- Wizard Footer -->
-          <Border Grid.Row="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0" Padding="18,12">
+          <Border Grid.Row="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0" Padding="20,14">
             <Grid ColumnDefinitions="Auto,*,Auto">
-              <Button Grid.Column="0" Classes="ghost" Height="36" Command="{Binding CloseQuestionnaireCommand}" Content="{Binding CancelLabel}" />
+              <Button Grid.Column="0" Classes="ghost" Command="{Binding CloseQuestionnaireCommand}" Content="{Binding CancelLabel}" />
               <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
-                <Button Classes="secondary" Height="36" IsVisible="{Binding CanWizardGoBack}" Command="{Binding WizardPrevCommand}" Content="{Binding BackLabel}" />
-                <Button Classes="primary" Height="36" IsVisible="{Binding IsWizardNotLastStep}" Command="{Binding WizardNextCommand}" Content="{Binding NextLabel}" />
-                <Button Classes="primary" Height="36" IsVisible="{Binding IsWizardLastStep}" Command="{Binding ApplyQuestionnaireCommand}" Content="{Binding QuestionnaireFinishLabel}" />
+                <Button Classes="secondary" IsVisible="{Binding CanWizardGoBack}" Command="{Binding WizardPrevCommand}" Content="{Binding BackLabel}" />
+                <Button Classes="primary" IsVisible="{Binding IsWizardNotLastStep}" Command="{Binding WizardNextCommand}" Content="{Binding NextLabel}" />
+                <Button Classes="primary" IsVisible="{Binding IsWizardLastStep}" Command="{Binding ApplyQuestionnaireCommand}" Content="{Binding QuestionnaireFinishLabel}" />
               </StackPanel>
             </Grid>
           </Border>
@@ -856,51 +905,51 @@
     <!-- OVERLAY 3: CONSEQUENCES REVIEW SUMMARY BEFORE APPLY                    -->
     <!-- ====================================================================== -->
     <Border IsVisible="{Binding IsSummaryModalOpen}" Background="{DynamicResource ModalBackdropBrush}">
-      <Border Width="620" MaxHeight="600" VerticalAlignment="Center" HorizontalAlignment="Center"
+      <Border Width="640" MaxHeight="620" VerticalAlignment="Center" HorizontalAlignment="Center"
               Background="{DynamicResource ModalSurfaceBrush}" BorderBrush="{DynamicResource BorderStrongBrush}"
-              BorderThickness="1" CornerRadius="22" BoxShadow="0 24 64 0 #55000000" ClipToBounds="True">
+              BorderThickness="1" CornerRadius="18" BoxShadow="0 24 64 0 #55000000" ClipToBounds="True">
         <Grid RowDefinitions="Auto,*,Auto">
-          <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1" Padding="20,14">
-            <TextBlock Text="{Binding SummaryTitle}" FontSize="16.5" FontWeight="ExtraBold" />
+          <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1" Padding="24,16">
+            <TextBlock Text="{Binding SummaryTitle}" Classes="h2" />
           </Border>
 
           <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="18,14" Spacing="8">
-              <Border IsVisible="{Binding SummaryNeedsReboot}" Background="#22F59E0B" BorderBrush="#44F59E0B" BorderThickness="1" CornerRadius="10" Padding="12,8">
-                <TextBlock Text="{Binding SummaryRebootNote}" FontSize="12.5" FontWeight="SemiBold" Foreground="#F59E0B" TextWrapping="Wrap" />
+            <StackPanel Margin="22,18" Spacing="10">
+              <Border IsVisible="{Binding SummaryNeedsReboot}" Background="#20F59E0B" BorderBrush="#55F59E0B" BorderThickness="1" CornerRadius="10" Padding="14,10">
+                <TextBlock Text="{Binding SummaryRebootNote}" FontSize="13" FontWeight="SemiBold" Foreground="#F59E0B" TextWrapping="Wrap" />
               </Border>
 
               <ItemsControl ItemsSource="{Binding PendingSummaryItems}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:TweakItemViewModel">
-                    <Border Background="{DynamicResource Surface2Brush}" CornerRadius="12" Padding="13,10" Margin="0,0,0,6">
-                      <StackPanel Spacing="4">
+                    <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="16,12" Margin="0,0,0,8">
+                      <StackPanel Spacing="6">
                         <Grid ColumnDefinitions="*,Auto">
                           <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <Border Background="{Binding RiskBadgeBgBrush}" CornerRadius="7" Padding="7,2">
-                              <TextBlock Text="{Binding RiskBadgeText}" Foreground="{Binding RiskBadgeFgBrush}" FontSize="11" FontWeight="Bold" />
+                            <Border Background="{Binding RiskBadgeBgBrush}" CornerRadius="6" Padding="8,2">
+                              <TextBlock Text="{Binding RiskBadgeText}" Foreground="{Binding RiskBadgeFgBrush}" Classes="badge-text" />
                             </Border>
-                            <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Title}" Classes="h3" VerticalAlignment="Center" />
                           </StackPanel>
-                          <TextBlock Grid.Column="1" Text="{Binding PendingActionText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource InkMutedBrush}" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="1" Text="{Binding PendingActionText}" Classes="caption" FontWeight="SemiBold" VerticalAlignment="Center" />
                         </Grid>
-                        <TextBlock Text="{Binding WhatBreaks}" FontSize="12" Foreground="{DynamicResource InkSecondaryBrush}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding WhatBreaks}" Classes="body-sm" TextWrapping="Wrap" />
                       </StackPanel>
                     </Border>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
 
-              <CheckBox IsChecked="{Binding CreateRestorePointOnApply, Mode=TwoWay}" Margin="2,6,0,0">
-                <TextBlock Text="{Binding SummaryCreateRpLabel}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <CheckBox IsChecked="{Binding CreateRestorePointOnApply, Mode=TwoWay}" Margin="2,8,0,0">
+                <TextBlock Text="{Binding SummaryCreateRpLabel}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
               </CheckBox>
             </StackPanel>
           </ScrollViewer>
 
-          <Border Grid.Row="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0" Padding="18,12">
+          <Border Grid.Row="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0" Padding="20,14">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-              <Button Classes="secondary" Height="36" Command="{Binding CloseSummaryModalCommand}" Content="{Binding CancelLabel}" />
-              <Button Classes="primary" Height="36" Command="{Binding ConfirmApplyChangesCommand}" Content="{Binding ConfirmApplyLabel}" />
+              <Button Classes="secondary" Command="{Binding CloseSummaryModalCommand}" Content="{Binding CancelLabel}" />
+              <Button Classes="primary" Command="{Binding ConfirmApplyChangesCommand}" Content="{Binding ConfirmApplyLabel}" />
             </StackPanel>
           </Border>
         </Grid>

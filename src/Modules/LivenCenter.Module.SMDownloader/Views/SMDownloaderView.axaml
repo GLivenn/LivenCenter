@@ -6,22 +6,21 @@
              x:Name="SmdRoot"
              x:DataType="vm:SMDownloaderViewModel">
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-    <StackPanel MaxWidth="980" Margin="30,22,30,36" Spacing="16">
+    <StackPanel MaxWidth="980" Margin="32,26,32,36" Spacing="20">
 
-      <!-- Clean Header: Title + Active Proxy Pill | Single/Pack Switcher + Gear Settings Modal -->
+      <!-- Clean Header: Title + Active Proxy Pill | Single/Pack Switcher + Gear Settings -->
       <Grid ColumnDefinitions="*,Auto,Auto" VerticalAlignment="Center">
-        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-          <TextBlock Text="{Binding TitleText}" FontSize="22" FontWeight="ExtraBold" VerticalAlignment="Center" />
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <TextBlock Text="{Binding TitleText}" Classes="h1" VerticalAlignment="Center" />
           <Border IsVisible="{Binding IsEffectiveProxyActive}"
                   Background="{DynamicResource SurfaceBrush}"
                   BorderBrush="{DynamicResource BorderSubtleBrush}"
                   BorderThickness="1"
-                  CornerRadius="14"
-                  Padding="11,5"
+                  CornerRadius="8"
+                  Padding="10,4"
                   VerticalAlignment="Center">
             <TextBlock Text="{Binding ProxyBadgeText}"
-                       FontSize="12"
-                       FontWeight="SemiBold"
+                       Classes="badge-text"
                        Foreground="{DynamicResource InkSecondaryBrush}" />
           </Border>
         </StackPanel>
@@ -29,7 +28,6 @@
         <!-- Single vs Pack Switcher -->
         <Border Grid.Column="1"
                 Classes="pill-track stage-pill"
-                CornerRadius="20"
                 Margin="0,0,8,0">
           <StackPanel Orientation="Horizontal" Spacing="3">
             <Button Classes="pill-tab"
@@ -45,73 +43,69 @@
           </StackPanel>
         </Border>
 
-        <!-- Module Settings Gear (opens centered modal overlay!) -->
+        <!-- Module Settings Gear -->
         <Button Grid.Column="2"
                 Classes="icon-btn glass-icon"
                 Command="{Binding OpenSettingsModalCommand}"
                 ToolTip.Tip="{Binding SettingsTitleText}">
           <Path Data="M12 15.2A3.2 3.2 0 1 0 12 8.8A3.2 3.2 0 1 0 12 15.2ZM19.4 15A1.65 1.65 0 0 0 19.73 16.82L19.79 16.88A2 2 0 1 1 16.96 19.71L16.9 19.65A1.65 1.65 0 0 0 15.08 19.32A1.65 1.65 0 0 0 14.08 20.83V21A2 2 0 1 1 10.08 21V20.91A1.65 1.65 0 0 0 9 19.4A1.65 1.65 0 0 0 7.18 19.73L7.12 19.79A2 2 0 1 1 4.29 16.96L4.35 16.9A1.65 1.65 0 0 0 4.68 15.08A1.65 1.65 0 0 0 3.17 14.08H3A2 2 0 1 1 3 10.08H3.09A1.65 1.65 0 0 0 4.6 9A1.65 1.65 0 0 0 4.27 7.18L4.21 7.12A2 2 0 1 1 7.04 4.29L7.1 4.35A1.65 1.65 0 0 0 8.92 4.68H9A1.65 1.65 0 0 0 10 3.17V3A2 2 0 1 1 14 3V3.09A1.65 1.65 0 0 0 15 4.6A1.65 1.65 0 0 0 16.82 4.27L16.88 4.21A2 2 0 1 1 19.71 7.04L19.65 7.1A1.65 1.65 0 0 0 19.32 8.92V9A1.65 1.65 0 0 0 20.83 10H21A2 2 0 1 1 21 14H20.91A1.65 1.65 0 0 0 19.4 15Z"
                 Stroke="{DynamicResource InkSecondaryBrush}"
-                StrokeThickness="2"
+                StrokeThickness="1.9"
                 StrokeLineCap="Round"
                 StrokeJoin="Round"
-                Width="18" Height="18"
+                Width="17" Height="17"
                 Stretch="Uniform" />
         </Button>
       </Grid>
 
-      <!-- ENLARGED SINGLE LINK INPUT (54px tall, spacious readable 15.5px input) -->
+      <!-- Spacious Single Link Input -->
       <Border IsVisible="{Binding IsSingleMode}"
               Classes="search-pill"
-              Height="54"
-              CornerRadius="27"
-              Padding="22,6,7,6">
+              Height="52"
+              Padding="18,6,8,6">
         <Grid ColumnDefinitions="*,Auto,Auto" VerticalAlignment="Center">
           <TextBox Grid.Column="0"
                    Classes="bare-input"
-                   FontSize="15.5"
+                   FontSize="15"
                    Text="{Binding SingleUrl, Mode=TwoWay}"
                    Watermark="{Binding UrlWatermark}"
                    KeyDown="OnSingleUrlKeyDown" />
           <Button Grid.Column="1"
                   Classes="secondary"
-                  Height="40"
-                  Margin="10,0,6,0"
+                  Height="38"
+                  Margin="12,0,8,0"
                   IsEnabled="{Binding !IsFetching}"
                   Command="{Binding FetchCommand}"
                   Content="{Binding FetchLabel}" />
           <Button Grid.Column="2"
                   Classes="primary"
-                  Height="40"
+                  Height="38"
                   Command="{Binding EnqueueSingleCommand}"
                   Content="{Binding AddToQueueLabel}" />
         </Grid>
       </Border>
 
-      <!-- PACK / BATCH MULTI-URL INPUT -->
+      <!-- Pack / Batch Multi-URL Input -->
       <Border IsVisible="{Binding IsBatchMode}"
-              Classes="monolith-card"
-              Padding="16">
-        <StackPanel Spacing="12">
+              Classes="settings-card"
+              Padding="20,18">
+        <StackPanel Spacing="14">
           <TextBox Text="{Binding BatchUrlsText, Mode=TwoWay}"
                    Watermark="{Binding BatchWatermark}"
                    AcceptsReturn="True"
                    TextWrapping="Wrap"
-                   Height="122"
-                   CornerRadius="12"
+                   Height="128"
+                   CornerRadius="10"
                    Background="{DynamicResource Surface2Brush}"
                    Foreground="{DynamicResource InkPrimaryBrush}"
                    BorderBrush="{DynamicResource BorderSubtleBrush}"
                    BorderThickness="1"
-                   Padding="14,10"
-                   FontWeight="Medium"
+                   Padding="14,12"
+                   FontWeight="Normal"
                    FontSize="14" />
 
           <Grid ColumnDefinitions="Auto,Auto,*,Auto" VerticalAlignment="Center">
-            <Border Grid.Column="0"
-                    Classes="pill-track"
-                    CornerRadius="19"
-                    Margin="0,0,10,0">
+            <Border Grid.Column="0" Classes="pill-track" Margin="0,0,10,0">
               <StackPanel Orientation="Horizontal" Spacing="3">
                 <Button Classes="pill-tab"
                         Classes.active="{Binding IsVideoMode}"
@@ -147,60 +141,54 @@
         </StackPanel>
       </Border>
 
-      <!-- Format + Quality Dropdown + Optional Fetched Preview (Single Mode) -->
+      <!-- Format + Quality Dropdown + Fetched Preview (Single Mode) -->
       <Border IsVisible="{Binding IsSingleMode}"
-              Classes="monolith-card"
-              Padding="14,12">
-        <StackPanel Spacing="12">
-          <!-- Preview Card (shown after Fetch, color-coded Platform badge!) -->
-          <Grid IsVisible="{Binding HasPreview}" ColumnDefinitions="208,*" Margin="0,2,0,4">
+              Classes="settings-card"
+              Padding="18,16">
+        <StackPanel Spacing="14">
+          <!-- Fetched Preview -->
+          <Grid IsVisible="{Binding HasPreview}" ColumnDefinitions="212,*" Margin="0,2,0,4">
             <Border Grid.Column="0"
-                    Height="122"
-                    CornerRadius="12"
+                    Height="120"
+                    CornerRadius="10"
                     Background="{DynamicResource CardCoverPrimaryBrush}"
                     ClipToBounds="True"
-                    Margin="0,0,16,0">
+                    Margin="0,0,18,0">
               <Grid>
                 <Image Source="{Binding PreviewThumbnail}"
                        Stretch="UniformToFill"
                        IsVisible="{Binding HasThumbnail}" />
                 <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8"
-                        CornerRadius="10" Padding="9,4" Background="#E6101116">
+                        CornerRadius="6" Padding="8,3" Background="#E6101116">
                   <TextBlock Text="{Binding Preview.Platform}"
                              Foreground="{Binding Preview.PlatformBrush}"
-                             FontSize="11.5"
-                             FontWeight="Bold" />
+                             Classes="badge-text" />
                 </Border>
                 <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="8"
-                        CornerRadius="9" Padding="8,3" Background="#D80B0C10">
+                        CornerRadius="6" Padding="8,3" Background="#D80B0C10">
                   <TextBlock Text="{Binding Preview.DurationText}"
-                             FontSize="11.5"
+                             Classes="mono"
+                             FontSize="12"
                              FontWeight="SemiBold"
                              Foreground="#FFFFFF" />
                 </Border>
               </Grid>
             </Border>
 
-            <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+            <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center">
               <TextBlock Text="{Binding Preview.Title}"
-                         FontSize="16"
-                         FontWeight="Bold"
+                         Classes="h2"
                          TextWrapping="Wrap"
                          MaxLines="2"
                          TextTrimming="CharacterEllipsis" />
               <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <TextBlock Text="{Binding Preview.Platform}"
                            FontSize="13"
-                           FontWeight="Bold"
+                           FontWeight="SemiBold"
                            Foreground="{Binding Preview.PlatformBrush}" />
                 <TextBlock Text="·" Foreground="{DynamicResource InkMutedBrush}" />
-                <TextBlock Text="{Binding Preview.Uploader}"
-                           FontSize="13"
-                           FontWeight="Medium"
-                           Foreground="{DynamicResource InkSecondaryBrush}" />
-                <TextBlock Text="·"
-                           IsVisible="{Binding Preview.IsTikTok}"
-                           Foreground="{DynamicResource InkMutedBrush}" />
+                <TextBlock Text="{Binding Preview.Uploader}" Classes="body-sm" />
+                <TextBlock Text="·" IsVisible="{Binding Preview.IsTikTok}" Foreground="{DynamicResource InkMutedBrush}" />
                 <TextBlock Text="{Binding NoWatermarkLabel}"
                            IsVisible="{Binding Preview.IsTikTok}"
                            FontSize="13"
@@ -210,12 +198,9 @@
             </StackPanel>
           </Grid>
 
-          <!-- Compact Format Bar: Video/Audio Pill + Quality Dropdown + Save Folder -->
+          <!-- Format Bar -->
           <Grid ColumnDefinitions="Auto,Auto,*,Auto" VerticalAlignment="Center">
-            <Border Grid.Column="0"
-                    Classes="pill-track"
-                    CornerRadius="19"
-                    Margin="0,0,10,0">
+            <Border Grid.Column="0" Classes="pill-track" Margin="0,0,10,0">
               <StackPanel Orientation="Horizontal" Spacing="3">
                 <Button Classes="pill-tab"
                         Classes.active="{Binding IsVideoMode}"
@@ -245,66 +230,60 @@
         </StackPanel>
       </Border>
 
-      <!-- Error / Notice Banner -->
+      <!-- Notice Banner -->
       <Border IsVisible="{Binding HasStatusMessage}"
-              Background="{DynamicResource SurfaceBrush}"
-              BorderBrush="{DynamicResource BorderStrongBrush}"
-              BorderThickness="1"
-              CornerRadius="12"
-              Padding="14,10">
+              Classes="settings-card"
+              Padding="16,12">
         <TextBlock Text="{Binding StatusMessage}"
-                   FontSize="13"
-                   FontWeight="Medium"
+                   Classes="body-sm"
+                   Foreground="{DynamicResource InkPrimaryBrush}"
                    TextWrapping="Wrap" />
       </Border>
 
       <!-- Queue & History Section -->
-      <StackPanel Spacing="12" Margin="0,4,0,0">
-        <!-- Tabs Left (centered counters on identical Manrope baseline!) | Open Folder + Download Right -->
+      <StackPanel Spacing="14" Margin="0,4,0,0">
         <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-            <Button Classes="pill-tab"
-                    Classes.active="{Binding IsQueueTab}"
-                    Command="{Binding SetTabCommand}"
-                    CommandParameter="queue">
-              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                <TextBlock Text="{Binding QueueTabLabel}" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding QueueJobs.Count}"
-                           FontSize="12.5"
-                           FontWeight="Bold"
-                           Opacity="0.82"
-                           VerticalAlignment="Center" />
-              </StackPanel>
-            </Button>
-            <Button Classes="pill-tab"
-                    Classes.active="{Binding IsHistoryTab}"
-                    Command="{Binding SetTabCommand}"
-                    CommandParameter="history">
-              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                <TextBlock Text="{Binding HistoryTabLabel}" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding HistoryJobs.Count}"
-                           FontSize="12.5"
-                           FontWeight="Bold"
-                           Opacity="0.82"
-                           VerticalAlignment="Center" />
-              </StackPanel>
-            </Button>
-          </StackPanel>
+          <Border Grid.Column="0" Classes="pill-track stage-pill" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal" Spacing="3">
+              <Button Classes="pill-tab"
+                      Classes.active="{Binding IsQueueTab}"
+                      Command="{Binding SetTabCommand}"
+                      CommandParameter="queue">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding QueueTabLabel}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding QueueJobs.Count}"
+                             Classes="mono"
+                             FontSize="12"
+                             Opacity="0.85"
+                             VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Classes="pill-tab"
+                      Classes.active="{Binding IsHistoryTab}"
+                      Command="{Binding SetTabCommand}"
+                      CommandParameter="history">
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding HistoryTabLabel}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding HistoryJobs.Count}"
+                             Classes="mono"
+                             FontSize="12"
+                             Opacity="0.85"
+                             VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Border>
 
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
             <Button Classes="ghost"
-                    Height="34"
                     IsVisible="{Binding IsHistoryTab}"
                     Command="{Binding ClearHistoryCommand}"
                     Content="{Binding ClearHistoryLabel}" />
             <Button Classes="ghost"
-                    Height="34"
                     Command="{Binding OpenOutputFolderCommand}"
                     ToolTip.Tip="{Binding OutputDirectory}"
                     Content="{Binding OpenDownloadsLabel}" />
             <Button Classes="primary"
-                    Height="34"
-                    Padding="16,0"
                     IsVisible="{Binding IsQueueTab}"
                     IsEnabled="{Binding CanStartQueue}"
                     Command="{Binding StartQueueCommand}"
@@ -317,16 +296,15 @@
           <ItemsControl ItemsSource="{Binding QueueJobs}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="models:DownloadJob">
-                <Border Classes="monolith-card" Padding="13,10" Margin="0,0,0,8">
+                <Border Classes="monolith-card" Padding="16,13" Margin="0,0,0,10">
                   <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
-                    <!-- Video Thumbnail (hidden in Compact UI mode) -->
                     <Border Grid.Column="0"
                             IsVisible="{Binding #SmdRoot.DataContext.ShowListThumbnails}"
-                            Width="84" Height="48"
+                            Width="86" Height="48"
                             CornerRadius="8"
                             Background="{DynamicResource CardCoverPrimaryBrush}"
                             ClipToBounds="True"
-                            Margin="0,0,14,0">
+                            Margin="0,0,16,0">
                       <Panel>
                         <Path Data="M9 6.5L17 12L9 17.5Z"
                               Fill="{DynamicResource InkMutedBrush}"
@@ -340,28 +318,23 @@
                       </Panel>
                     </Border>
 
-                    <!-- Crisp SemiBold Title + Color-Coded Platform Meta + Progress -->
-                    <StackPanel Grid.Column="1" Spacing="3" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <StackPanel Grid.Column="1" Spacing="4" Margin="0,0,14,0" VerticalAlignment="Center">
                       <TextBlock Text="{Binding Title}"
-                                 FontSize="14"
-                                 FontWeight="SemiBold"
+                                 Classes="h3"
                                  TextTrimming="CharacterEllipsis" />
-                      <StackPanel Orientation="Horizontal" Spacing="5"
+                      <StackPanel Orientation="Horizontal" Spacing="6"
                                   IsVisible="{Binding #SmdRoot.DataContext.IsNormalMode}"
                                   VerticalAlignment="Center">
                         <TextBlock Text="{Binding Platform}"
                                    FontSize="12"
-                                   FontWeight="Bold"
+                                   FontWeight="SemiBold"
                                    Foreground="{Binding PlatformBrush}" />
-                        <TextBlock Text="{Binding MetaSuffix}"
-                                   FontSize="12"
-                                   FontWeight="Medium"
-                                   Foreground="{DynamicResource InkMutedBrush}" />
+                        <TextBlock Text="{Binding MetaSuffix}" Classes="caption" />
                       </StackPanel>
                       <TextBlock IsVisible="{Binding HasError}"
                                  Text="{Binding ErrorMessage}"
-                                 FontSize="12"
-                                 FontWeight="Medium"
+                                 FontSize="13"
+                                 FontWeight="SemiBold"
                                  Foreground="#EF4444"
                                  TextWrapping="Wrap" />
                       <ProgressBar IsVisible="{Binding ShowProgressBar}"
@@ -369,23 +342,18 @@
                                    Maximum="100"
                                    Value="{Binding Progress}"
                                    Height="5"
-                                   CornerRadius="2.5"
+                                   CornerRadius="3"
                                    Background="{DynamicResource Surface2Brush}"
                                    Foreground="{DynamicResource ProgressFillBrush}"
-                                   Margin="0,3,0,0" />
+                                   Margin="0,4,0,0" />
                     </StackPanel>
 
-                    <!-- Crisp Medium Status Text + Perfectly Centered Three Solid Dots Menu -->
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                       <TextBlock Text="{Binding ProgressLabel}"
-                                 FontSize="12.5"
-                                 FontWeight="Medium"
-                                 Foreground="{DynamicResource InkSecondaryBrush}"
+                                 Classes="body-sm"
                                  VerticalAlignment="Center" />
 
-                      <Button Classes="icon-btn"
-                              Width="32" Height="32"
-                              CornerRadius="16">
+                      <Button Classes="icon-btn" Width="34" Height="34" CornerRadius="10">
                         <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center" HorizontalAlignment="Center">
                           <Ellipse Width="3.5" Height="3.5" Fill="{DynamicResource InkSecondaryBrush}" />
                           <Ellipse Width="3.5" Height="3.5" Fill="{DynamicResource InkSecondaryBrush}" />
@@ -423,10 +391,9 @@
 
           <TextBlock IsVisible="{Binding !HasQueueItems}"
                      Text="{Binding EmptyQueueText}"
-                     FontSize="13.5"
-                     FontWeight="Medium"
+                     Classes="body"
                      Foreground="{DynamicResource InkMutedBrush}"
-                     Margin="6,12,0,0" />
+                     Margin="4,12,0,0" />
         </Panel>
 
         <!-- COMPLETED HISTORY LIST -->
@@ -434,16 +401,15 @@
           <ItemsControl ItemsSource="{Binding HistoryJobs}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="models:DownloadJob">
-                <Border Classes="monolith-card" Padding="13,10" Margin="0,0,0,8">
+                <Border Classes="monolith-card" Padding="16,13" Margin="0,0,0,10">
                   <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
-                    <!-- Video Thumbnail (hidden in Compact UI mode) -->
                     <Border Grid.Column="0"
                             IsVisible="{Binding #SmdRoot.DataContext.ShowListThumbnails}"
-                            Width="84" Height="48"
+                            Width="86" Height="48"
                             CornerRadius="8"
                             Background="{DynamicResource CardCoverPrimaryBrush}"
                             ClipToBounds="True"
-                            Margin="0,0,14,0">
+                            Margin="0,0,16,0">
                       <Panel>
                         <Path Data="M9 6.5L17 12L9 17.5Z"
                               Fill="{DynamicResource InkMutedBrush}"
@@ -457,38 +423,30 @@
                       </Panel>
                     </Border>
 
-                    <!-- Crisp Title + Color-Coded Platform Meta -->
-                    <StackPanel Grid.Column="1" Spacing="3" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <StackPanel Grid.Column="1" Spacing="4" Margin="0,0,14,0" VerticalAlignment="Center">
                       <TextBlock Text="{Binding Title}"
-                                 FontSize="14"
-                                 FontWeight="SemiBold"
+                                 Classes="h3"
                                  TextTrimming="CharacterEllipsis" />
-                      <StackPanel Orientation="Horizontal" Spacing="5"
+                      <StackPanel Orientation="Horizontal" Spacing="6"
                                   IsVisible="{Binding #SmdRoot.DataContext.IsNormalMode}"
                                   VerticalAlignment="Center">
                         <TextBlock Text="{Binding Platform}"
                                    FontSize="12"
-                                   FontWeight="Bold"
+                                   FontWeight="SemiBold"
                                    Foreground="{Binding PlatformBrush}" />
-                        <TextBlock Text="{Binding MetaSuffix}"
-                                   FontSize="12"
-                                   FontWeight="Medium"
-                                   Foreground="{DynamicResource InkMutedBrush}" />
-                        <TextBlock Text="·"
-                                   IsVisible="{Binding IsFileDeleted}"
-                                   Foreground="{DynamicResource InkMutedBrush}" />
+                        <TextBlock Text="{Binding MetaSuffix}" Classes="caption" />
+                        <TextBlock Text="·" IsVisible="{Binding IsFileDeleted}" Foreground="{DynamicResource InkMutedBrush}" />
                         <TextBlock Text="{Binding FileDeletedBadgeText}"
                                    IsVisible="{Binding IsFileDeleted}"
                                    FontSize="12"
-                                   FontWeight="Medium"
+                                   FontWeight="SemiBold"
                                    Foreground="#EF4444" />
                       </StackPanel>
                     </StackPanel>
 
-                    <!-- Right Actions: Show in Folder + Three Solid Dots Menu (Remove / Delete from PC) -->
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                       <Button Classes="ghost"
-                              Height="32"
+                              Height="34"
                               Padding="12,0"
                               IsEnabled="{Binding !IsFileDeleted}"
                               Command="{Binding #SmdRoot.DataContext.OpenJobFileCommand}"
@@ -497,22 +455,20 @@
                         <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
                           <Path Data="M3 6.5A1.5 1.5 0 0 1 4.5 5H9.5L11.5 7H19.5A1.5 1.5 0 0 1 21 8.5V17.5A1.5 1.5 0 0 1 19.5 19H4.5A1.5 1.5 0 0 1 3 17.5Z"
                                 Stroke="{DynamicResource InkPrimaryBrush}"
-                                StrokeThickness="2"
+                                StrokeThickness="1.9"
                                 StrokeLineCap="Round"
                                 StrokeJoin="Round"
                                 Width="14" Height="14"
                                 Stretch="Uniform" />
                           <TextBlock Text="{Binding #SmdRoot.DataContext.ShowInFolderLabel}"
                                      IsVisible="{Binding #SmdRoot.DataContext.IsNormalMode}"
-                                     FontSize="12.5"
+                                     FontSize="13"
                                      FontWeight="SemiBold"
                                      VerticalAlignment="Center" />
                         </StackPanel>
                       </Button>
 
-                      <Button Classes="icon-btn"
-                              Width="32" Height="32"
-                              CornerRadius="16">
+                      <Button Classes="icon-btn" Width="34" Height="34" CornerRadius="10">
                         <StackPanel Orientation="Horizontal" Spacing="3" VerticalAlignment="Center" HorizontalAlignment="Center">
                           <Ellipse Width="3.5" Height="3.5" Fill="{DynamicResource InkSecondaryBrush}" />
                           <Ellipse Width="3.5" Height="3.5" Fill="{DynamicResource InkSecondaryBrush}" />
@@ -539,10 +495,9 @@
 
           <TextBlock IsVisible="{Binding !HasHistoryItems}"
                      Text="{Binding EmptyHistoryText}"
-                     FontSize="13.5"
-                     FontWeight="Medium"
+                     Classes="body"
                      Foreground="{DynamicResource InkMutedBrush}"
-                     Margin="6,12,0,0" />
+                     Margin="4,12,0,0" />
         </Panel>
       </StackPanel>
 

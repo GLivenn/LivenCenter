@@ -3,8 +3,10 @@
              x:Class="LivenCenter.App.App"
              RequestedThemeVariant="Default">
   <Application.Resources>
-    <FontFamily x:Key="ManropeFont">avares://LivenCenter/Assets/Fonts#Manrope</FontFamily>
-    <FontFamily x:Key="MonoFont">avares://LivenCenter/Assets/Fonts#JetBrains Mono</FontFamily>
+    <!-- Native hinted Windows TrueType stack (Regular 400 / SemiBold 600 / Bold 700) for razor-sharp ClearType rendering -->
+    <FontFamily x:Key="UiFont">Segoe UI</FontFamily>
+    <FontFamily x:Key="ManropeFont">Segoe UI</FontFamily>
+    <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas, avares://LivenCenter/Assets/Fonts#JetBrains Mono</FontFamily>
   </Application.Resources>
 
   <Application.Styles>

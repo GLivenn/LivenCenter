@@ -156,25 +156,26 @@ public sealed class ThemeManager
 
         if (isDark)
         {
-            var stageBg = Color.Parse("#101013");
-            var surface2 = new SolidColorBrush(Color.Parse("#202027"));
-            var surfaceHover = new SolidColorBrush(Color.Parse("#282831"));
-            var subtle = new SolidColorBrush(Color.Parse("#14FFFFFF"));
-            var strong = new SolidColorBrush(Color.Parse("#29FFFFFF"));
+            // Linear / Raycast inspired 4-step dark surface ladder with WCAG AA+ ink contrast
+            var stageBg = Color.Parse("#0C0D11");
+            var surface2 = new SolidColorBrush(Color.Parse("#1D202A"));
+            var surfaceHover = new SolidColorBrush(Color.Parse("#252936"));
+            var subtle = new SolidColorBrush(Color.Parse("#232734"));
+            var strong = new SolidColorBrush(Color.Parse("#363C4E"));
 
             res["WindowBackdropBrush"] = new SolidColorBrush(stageBg);
-            res["ShellRailBgBrush"] = new SolidColorBrush(Color.Parse("#09090B"));
+            res["ShellRailBgBrush"] = new SolidColorBrush(Color.Parse("#101217"));
             res["StageBgBrush"] = new SolidColorBrush(stageBg);
-            res["SurfaceBrush"] = new SolidColorBrush(Color.Parse("#17171C"));
+            res["SurfaceBrush"] = new SolidColorBrush(Color.Parse("#15171F"));
             res["Surface2Brush"] = surface2;
             res["SurfaceHoverBrush"] = surfaceHover;
-            res["ModalSurfaceBrush"] = new SolidColorBrush(Color.Parse("#15151B"));
+            res["ModalSurfaceBrush"] = new SolidColorBrush(Color.Parse("#14161E"));
             res["GlassSubcardBgBrush"] = surface2;
 
             res["BorderSubtleBrush"] = subtle;
             res["BorderStrongBrush"] = strong;
             res["DividerBrush"] = subtle;
-            res["VerticalDividerBrush"] = new SolidColorBrush(Color.Parse("#1EFFFFFF"));
+            res["VerticalDividerBrush"] = subtle;
 
             res["PillTrackBgBrush"] = surface2;
             res["PillTrackBorderBrush"] = subtle;
@@ -182,10 +183,10 @@ public sealed class ThemeManager
             res["GlassControlHoverBgBrush"] = surfaceHover;
             res["GlassControlBorderBrush"] = subtle;
 
-            res["InkPrimaryBrush"] = new SolidColorBrush(Color.Parse("#F5F5F7"));
-            res["InkSecondaryBrush"] = new SolidColorBrush(Color.Parse("#A5A7B3"));
-            res["InkMutedBrush"] = new SolidColorBrush(Color.Parse("#767987"));
-            res["ToggleOffBrush"] = new SolidColorBrush(Color.Parse("#2D2E38"));
+            res["InkPrimaryBrush"] = new SolidColorBrush(Color.Parse("#F3F5F9"));
+            res["InkSecondaryBrush"] = new SolidColorBrush(Color.Parse("#B7BFCE"));
+            res["InkMutedBrush"] = new SolidColorBrush(Color.Parse("#8C95A8"));
+            res["ToggleOffBrush"] = new SolidColorBrush(Color.Parse("#2B303E"));
             res["StatusActiveBgBrush"] = new SolidColorBrush(accentSoft);
             res["StatusActiveFgBrush"] = new SolidColorBrush(accent.IsGradient ? Color.Parse("#A4ACFF") : accentColor);
             res["SuccessInkBrush"] = new SolidColorBrush(accent.IsGradient ? Color.Parse("#8CF0DF") : accentColor);
@@ -244,11 +245,12 @@ public sealed class ThemeManager
         }
         else
         {
-            var stageBg = Color.Parse("#F3F4F6");
-            var surface2 = new SolidColorBrush(Color.Parse("#F0F1F4"));
-            var surfaceHover = new SolidColorBrush(Color.Parse("#E7E9EE"));
-            var subtle = new SolidColorBrush(Color.Parse("#140C0E14"));
-            var strong = new SolidColorBrush(Color.Parse("#290C0E14"));
+            // Apple parchment light surface ladder with WCAG AA+ ink contrast
+            var stageBg = Color.Parse("#F4F5F8");
+            var surface2 = new SolidColorBrush(Color.Parse("#ECEEF3"));
+            var surfaceHover = new SolidColorBrush(Color.Parse("#E2E5EC"));
+            var subtle = new SolidColorBrush(Color.Parse("#E2E5EC"));
+            var strong = new SolidColorBrush(Color.Parse("#C7CDD9"));
 
             res["WindowBackdropBrush"] = new SolidColorBrush(stageBg);
             res["ShellRailBgBrush"] = new SolidColorBrush(Color.Parse("#FFFFFF"));
@@ -262,7 +264,7 @@ public sealed class ThemeManager
             res["BorderSubtleBrush"] = subtle;
             res["BorderStrongBrush"] = strong;
             res["DividerBrush"] = subtle;
-            res["VerticalDividerBrush"] = new SolidColorBrush(Color.Parse("#1F0C0E14"));
+            res["VerticalDividerBrush"] = subtle;
 
             res["PillTrackBgBrush"] = surface2;
             res["PillTrackBorderBrush"] = subtle;
@@ -270,10 +272,10 @@ public sealed class ThemeManager
             res["GlassControlHoverBgBrush"] = surfaceHover;
             res["GlassControlBorderBrush"] = subtle;
 
-            res["InkPrimaryBrush"] = new SolidColorBrush(Color.Parse("#0B0C10"));
-            res["InkSecondaryBrush"] = new SolidColorBrush(Color.Parse("#484E5C"));
-            res["InkMutedBrush"] = new SolidColorBrush(Color.Parse("#6E7687"));
-            res["ToggleOffBrush"] = new SolidColorBrush(Color.Parse("#CFD3DC"));
+            res["InkPrimaryBrush"] = new SolidColorBrush(Color.Parse("#111318"));
+            res["InkSecondaryBrush"] = new SolidColorBrush(Color.Parse("#3E4554"));
+            res["InkMutedBrush"] = new SolidColorBrush(Color.Parse("#5C6578"));
+            res["ToggleOffBrush"] = new SolidColorBrush(Color.Parse("#CBD0DA"));
             res["StatusActiveBgBrush"] = accent.IsGradient
                 ? new SolidColorBrush(Color.Parse("#E00E1015"))
                 : new SolidColorBrush(accentSoft);
@@ -512,10 +514,10 @@ public sealed class ThemeManager
                 bottomRight: WithAlpha(Colors.White, 0.09));
             res["ToggleThumbBorderBrush"] = new SolidColorBrush(WithAlpha(Colors.White, 0.45));
 
-            // Crisp, Balanced, Eye-Friendly Dark Glass Typography (zero glare halation, high real-world readability)
-            res["InkPrimaryBrush"] = new SolidColorBrush(Color.Parse("#F5F7FC"));
-            res["InkSecondaryBrush"] = new SolidColorBrush(Color.Parse("#D0D7E6"));
-            res["InkMutedBrush"] = new SolidColorBrush(Color.Parse("#9AA4B8"));
+            // Crisp, high-contrast Dark Glass Typography (WCAG AA+ over smoked obsidian glass)
+            res["InkPrimaryBrush"] = new SolidColorBrush(Color.Parse("#F6F8FC"));
+            res["InkSecondaryBrush"] = new SolidColorBrush(Color.Parse("#D5DCE9"));
+            res["InkMutedBrush"] = new SolidColorBrush(Color.Parse("#A4AEC2"));
 
             res["StatusActiveBgBrush"] = new LinearGradientBrush
             {

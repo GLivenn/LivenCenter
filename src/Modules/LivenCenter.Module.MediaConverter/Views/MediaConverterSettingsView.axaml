@@ -3,19 +3,20 @@
              xmlns:vm="using:LivenCenter.Module.MediaConverter.ViewModels"
              x:Class="LivenCenter.Module.MediaConverter.Views.MediaConverterSettingsView"
              x:DataType="vm:MediaConverterViewModel">
-  <StackPanel Spacing="14">
+  <StackPanel Spacing="16">
 
     <!-- Output Location Section -->
     <Border Classes="settings-card">
-      <StackPanel Spacing="12">
-        <TextBlock Text="{Binding OutputSectionLabel}" FontSize="14.5" FontWeight="ExtraBold" />
+      <StackPanel Spacing="14">
+        <TextBlock Text="{Binding OutputSectionLabel}" Classes="h2" />
 
         <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
           <TextBlock Grid.Column="0"
                      Text="{Binding SaveNextToSourceLabel}"
-                     FontSize="13.5"
-                     FontWeight="SemiBold"
-                     VerticalAlignment="Center" />
+                     Classes="body"
+                     Foreground="{DynamicResource InkPrimaryBrush}"
+                     VerticalAlignment="Center"
+                     Margin="0,0,16,0" />
           <ToggleButton Grid.Column="1"
                         Classes="monolith-toggle"
                         IsChecked="{Binding SaveNextToSource, Mode=TwoWay}" />
@@ -24,18 +25,19 @@
         <Grid IsVisible="{Binding ShowCustomFolderPicker}" ColumnDefinitions="*,Auto" VerticalAlignment="Center">
           <Border Grid.Column="0"
                   Background="{DynamicResource Surface2Brush}"
-                  CornerRadius="11"
+                  BorderBrush="{DynamicResource BorderSubtleBrush}"
+                  BorderThickness="1"
+                  CornerRadius="10"
                   Padding="12,9"
-                  Margin="0,0,8,0">
+                  Margin="0,0,10,0">
             <TextBlock Text="{Binding CustomFolderDisplay}"
-                       FontSize="13"
-                       FontWeight="Medium"
+                       Classes="mono"
+                       FontSize="12"
                        Foreground="{DynamicResource InkSecondaryBrush}"
                        TextTrimming="CharacterEllipsis" />
           </Border>
           <Button Grid.Column="1"
                   Classes="secondary"
-                  Height="36"
                   Click="OnPickOutputFolderClick"
                   Content="{Binding ChooseFolderLabel}" />
         </Grid>
@@ -44,16 +46,12 @@
 
     <!-- File Overwrite Safety Section -->
     <Border Classes="settings-card">
-      <StackPanel Spacing="10">
-        <TextBlock Text="{Binding BehaviorSectionLabel}" FontSize="14.5" FontWeight="ExtraBold" />
+      <StackPanel Spacing="14">
+        <TextBlock Text="{Binding BehaviorSectionLabel}" Classes="h2" />
         <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-          <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,12,0">
-            <TextBlock Text="{Binding OverwriteExistingLabel}" FontSize="13.5" FontWeight="SemiBold" />
-            <TextBlock Text="{Binding OverwriteHint}"
-                       FontSize="12"
-                       FontWeight="Medium"
-                       Foreground="{DynamicResource InkMutedBrush}"
-                       TextWrapping="Wrap" />
+          <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,16,0">
+            <TextBlock Text="{Binding OverwriteExistingLabel}" Classes="body" Foreground="{DynamicResource InkPrimaryBrush}" />
+            <TextBlock Text="{Binding OverwriteHint}" Classes="body-sm" Foreground="{DynamicResource InkMutedBrush}" TextWrapping="Wrap" />
           </StackPanel>
           <ToggleButton Grid.Column="1"
                         Classes="monolith-toggle"
@@ -64,31 +62,30 @@
 
     <!-- FFmpeg Engine & Proxy Section -->
     <Border Classes="settings-card">
-      <StackPanel Spacing="12">
-        <TextBlock Text="{Binding EngineSectionLabel}" FontSize="14.5" FontWeight="ExtraBold" />
+      <StackPanel Spacing="14">
+        <TextBlock Text="{Binding EngineSectionLabel}" Classes="h2" />
 
         <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
           <TextBlock Grid.Column="0"
                      Text="{Binding FfmpegStatusDisplay}"
-                     FontSize="13.5"
-                     FontWeight="SemiBold"
-                     Foreground="{DynamicResource InkSecondaryBrush}"
+                     Classes="body"
                      VerticalAlignment="Center" />
           <Button Grid.Column="1"
                   Classes="secondary"
-                  Height="34"
                   IsEnabled="{Binding CanDownloadFfmpeg}"
                   Command="{Binding DownloadFfmpegCommand}"
                   Content="{Binding InstallFfmpegLabel}" />
         </Grid>
 
+        <Border Classes="glass-divider-h" Opacity="0.6" />
+
         <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
           <TextBlock Grid.Column="0"
                      Text="{Binding UseGlobalProxyLabel}"
-                     FontSize="13.5"
-                     FontWeight="SemiBold"
+                     Classes="body"
+                     Foreground="{DynamicResource InkPrimaryBrush}"
                      TextWrapping="Wrap"
-                     Margin="0,0,12,0"
+                     Margin="0,0,16,0"
                      VerticalAlignment="Center" />
           <ToggleButton Grid.Column="1"
                         Classes="monolith-toggle"

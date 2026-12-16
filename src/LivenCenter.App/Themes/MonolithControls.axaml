@@ -1,24 +1,91 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-  <!-- Base Typography: Clean Medium (500) body weight so Cyrillic letters never bloat or merge on Dark / Glass -->
+  <!-- ====================================================================== -->
+  <!-- BASE TYPOGRAPHY & PIXEL-SNAPPED RENDERING (ClearType + LayoutRounding) -->
+  <!-- ====================================================================== -->
   <Style Selector="Window">
-    <Setter Property="FontFamily" Value="{StaticResource ManropeFont}" />
-    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="UseLayoutRounding" Value="True" />
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="FontSize" Value="14" />
     <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
     <Setter Property="Background" Value="{DynamicResource WindowBackdropBrush}" />
   </Style>
 
   <Style Selector="TextBlock">
-    <Setter Property="FontFamily" Value="{StaticResource ManropeFont}" />
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
     <Setter Property="TextTrimming" Value="None" />
   </Style>
 
-  <!-- Primary Pill Button -->
+  <!-- Unified 8-Step Typographic Hierarchy (Integer pixels only; Normal 400 / SemiBold 600 / Bold 700) -->
+  <Style Selector="TextBlock.kpi">
+    <Setter Property="FontSize" Value="36" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LineHeight" Value="40" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <Style Selector="TextBlock.h1">
+    <Setter Property="FontSize" Value="26" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LineHeight" Value="32" />
+    <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
+  </Style>
+  <Style Selector="TextBlock.h2">
+    <Setter Property="FontSize" Value="17" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LineHeight" Value="23" />
+    <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
+  </Style>
+  <Style Selector="TextBlock.h3">
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LineHeight" Value="21" />
+    <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
+  </Style>
+  <Style Selector="TextBlock.body">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="LineHeight" Value="21" />
+    <Setter Property="Foreground" Value="{DynamicResource InkSecondaryBrush}" />
+  </Style>
+  <Style Selector="TextBlock.body-sm">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="LineHeight" Value="19" />
+    <Setter Property="Foreground" Value="{DynamicResource InkSecondaryBrush}" />
+  </Style>
+  <Style Selector="TextBlock.caption">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="LineHeight" Value="17" />
+    <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+  </Style>
+  <Style Selector="TextBlock.eyebrow">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LineHeight" Value="16" />
+    <Setter Property="LetterSpacing" Value="0.4" />
+    <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
+  </Style>
+  <Style Selector="TextBlock.badge-text">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LineHeight" Value="16" />
+  </Style>
+  <Style Selector="TextBlock.mono">
+    <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="Normal" />
+  </Style>
+
+  <!-- ====================================================================== -->
+  <!-- BUTTONS (Linear / Raycast tactile hierarchy)                           -->
+  <!-- ====================================================================== -->
   <Style Selector="Button.primary">
-    <Setter Property="Height" Value="38" />
-    <Setter Property="Padding" Value="18,0" />
-    <Setter Property="CornerRadius" Value="19" />
+    <Setter Property="Height" Value="36" />
+    <Setter Property="Padding" Value="16,0" />
+    <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Background" Value="{DynamicResource PrimaryButtonBgBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource PrimaryButtonFgBrush}" />
     <Setter Property="FontWeight" Value="SemiBold" />
@@ -30,48 +97,48 @@
   </Style>
   <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource PrimaryButtonBgBrush}" />
-    <Setter Property="Opacity" Value="0.88" />
+    <Setter Property="Opacity" Value="0.90" />
   </Style>
   <Style Selector="Button.primary:disabled">
-    <Setter Property="Opacity" Value="0.65" />
+    <Setter Property="Opacity" Value="0.55" />
   </Style>
   <Style Selector="Button.primary:disabled /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
     <Setter Property="TextBlock.Foreground" Value="{DynamicResource InkMutedBrush}" />
   </Style>
 
-  <!-- Secondary Pill Button -->
   <Style Selector="Button.secondary">
-    <Setter Property="Height" Value="38" />
-    <Setter Property="Padding" Value="16,0" />
-    <Setter Property="CornerRadius" Value="19" />
+    <Setter Property="Height" Value="36" />
+    <Setter Property="Padding" Value="15,0" />
+    <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
     <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="FontSize" Value="14" />
-    <Setter Property="BorderThickness" Value="0" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
   <Style Selector="Button.secondary:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
   </Style>
   <Style Selector="Button.secondary:disabled">
-    <Setter Property="Opacity" Value="0.42" />
+    <Setter Property="Opacity" Value="0.45" />
   </Style>
 
-  <!-- Ghost Pill Button -->
   <Style Selector="Button.ghost">
-    <Setter Property="Height" Value="34" />
+    <Setter Property="Height" Value="36" />
     <Setter Property="Padding" Value="14,0" />
-    <Setter Property="CornerRadius" Value="17" />
-    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="{DynamicResource InkSecondaryBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="FontSize" Value="13" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Cursor" Value="Hand" />
@@ -82,24 +149,23 @@
     <Setter Property="TextBlock.Foreground" Value="{DynamicResource InkPrimaryBrush}" />
   </Style>
   <Style Selector="Button.ghost:disabled">
-    <Setter Property="Opacity" Value="0.38" />
+    <Setter Property="Opacity" Value="0.40" />
   </Style>
   <Style Selector="Button.ghost:disabled /template/ ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
   </Style>
 
-  <!-- Danger Pill Button (Delete / Uninstall) -->
   <Style Selector="Button.danger">
     <Setter Property="Height" Value="36" />
     <Setter Property="Padding" Value="15,0" />
-    <Setter Property="CornerRadius" Value="18" />
-    <Setter Property="Background" Value="#24EF4444" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Background" Value="#20EF4444" />
     <Setter Property="Foreground" Value="#EF4444" />
     <Setter Property="BorderBrush" Value="#48EF4444" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="FontSize" Value="13" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Cursor" Value="Hand" />
@@ -110,19 +176,18 @@
     <Setter Property="TextBlock.Foreground" Value="#FFFFFF" />
   </Style>
   <Style Selector="Button.danger:disabled">
-    <Setter Property="Opacity" Value="0.42" />
+    <Setter Property="Opacity" Value="0.45" />
   </Style>
 
-  <!-- Danger Solid Confirm Button -->
   <Style Selector="Button.danger-solid">
     <Setter Property="Height" Value="36" />
     <Setter Property="Padding" Value="15,0" />
-    <Setter Property="CornerRadius" Value="18" />
+    <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Background" Value="#EF4444" />
     <Setter Property="Foreground" Value="#FFFFFF" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="FontSize" Value="13" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Cursor" Value="Hand" />
@@ -135,11 +200,11 @@
     <Setter Property="Opacity" Value="0.45" />
   </Style>
 
-  <!-- Icon Button (Hamburger, Info, Close) -->
+  <!-- Icon Button (Hamburger, Settings, Info, Close) -->
   <Style Selector="Button.icon-btn">
-    <Setter Property="Width" Value="40" />
-    <Setter Property="Height" Value="40" />
-    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Width" Value="38" />
+    <Setter Property="Height" Value="38" />
+    <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
     <Setter Property="BorderThickness" Value="0" />
@@ -154,9 +219,9 @@
 
   <!-- Window Control Buttons -->
   <Style Selector="Button.win-btn">
-    <Setter Property="Width" Value="34" />
-    <Setter Property="Height" Value="34" />
-    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Height" Value="30" />
+    <Setter Property="CornerRadius" Value="8" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="{DynamicResource InkSecondaryBrush}" />
     <Setter Property="BorderThickness" Value="0" />
@@ -174,19 +239,21 @@
     <Setter Property="TextBlock.Foreground" Value="#FFFFFF" />
   </Style>
 
-  <!-- Sidebar Navigation Item -->
+  <!-- ====================================================================== -->
+  <!-- NAVIGATION & SEGMENTED TABS                                            -->
+  <!-- ====================================================================== -->
   <Style Selector="Button.nav-item">
-    <Setter Property="Height" Value="44" />
+    <Setter Property="Height" Value="40" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
-    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="{DynamicResource InkSecondaryBrush}" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Padding" Value="12,0" />
     <Setter Property="HorizontalContentAlignment" Value="Left" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
-    <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="FontSize" Value="14.5" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="FontSize" Value="14" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
   <Style Selector="Button.nav-item:pointerover /template/ ContentPresenter">
@@ -196,22 +263,22 @@
   <Style Selector="Button.nav-item.active">
     <Setter Property="Background" Value="{DynamicResource NavActiveBgBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource NavActiveFgBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="Button.nav-item.active:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource NavActiveBgBrush}" />
     <Setter Property="TextBlock.Foreground" Value="{DynamicResource NavActiveFgBrush}" />
   </Style>
 
-  <!-- Segmented Pill Filter Button -->
   <Style Selector="Button.pill-tab">
-    <Setter Property="Height" Value="34" />
-    <Setter Property="Padding" Value="15,0" />
-    <Setter Property="CornerRadius" Value="17" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="14,0" />
+    <Setter Property="CornerRadius" Value="8" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="{DynamicResource InkSecondaryBrush}" />
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="FontSize" Value="13" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Cursor" Value="Hand" />
@@ -223,22 +290,25 @@
   <Style Selector="Button.pill-tab.active">
     <Setter Property="Background" Value="{DynamicResource PillActiveBgBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource PillActiveFgBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="Button.pill-tab.active:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource PillActiveBgBrush}" />
     <Setter Property="TextBlock.Foreground" Value="{DynamicResource PillActiveFgBrush}" />
   </Style>
 
-  <!-- Monolith Field Input -->
+  <!-- ====================================================================== -->
+  <!-- INPUTS, COMBOBOXES, TOGGLES & CHECKBOXES                               -->
+  <!-- ====================================================================== -->
   <Style Selector="TextBox.monolith-input">
     <Setter Property="Height" Value="40" />
-    <Setter Property="CornerRadius" Value="13" />
+    <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
     <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Padding" Value="14,0" />
-    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="FontWeight" Value="Normal" />
     <Setter Property="FontSize" Value="14" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="CaretBrush" Value="{DynamicResource InkPrimaryBrush}" />
@@ -256,13 +326,12 @@
     <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
   </Style>
 
-  <!-- Search Pill TextBox (borderless inside pill wrapper) -->
   <Style Selector="TextBox.bare-input">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
-    <Setter Property="FontWeight" Value="Medium" />
-    <Setter Property="FontSize" Value="14.5" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="FontSize" Value="14" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="CaretBrush" Value="{DynamicResource InkPrimaryBrush}" />
     <Setter Property="Padding" Value="0" />
@@ -276,10 +345,10 @@
     <Setter Property="BorderThickness" Value="0" />
   </Style>
 
-  <!-- Chunky Tactile Monolith Pill Toggle (ToggleButton) -->
+  <!-- Tactile Switch (ToggleButton) -->
   <Style Selector="ToggleButton.monolith-toggle">
-    <Setter Property="Width" Value="48" />
-    <Setter Property="Height" Value="28" />
+    <Setter Property="Width" Value="46" />
+    <Setter Property="Height" Value="26" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Background" Value="Transparent" />
@@ -287,15 +356,15 @@
     <Setter Property="Template">
       <ControlTemplate>
         <Border x:Name="Track"
-                Width="48" Height="28"
-                CornerRadius="14"
+                Width="46" Height="26"
+                CornerRadius="13"
                 Background="{DynamicResource ToggleOffBrush}"
                 BorderBrush="{DynamicResource ToggleTrackBorderBrush}"
                 BorderThickness="0"
                 Padding="3">
           <Border x:Name="Thumb"
-                  Width="22" Height="22"
-                  CornerRadius="11"
+                  Width="20" Height="20"
+                  CornerRadius="10"
                   HorizontalAlignment="Left"
                   Background="{DynamicResource ToggleThumbBgBrush}"
                   BorderBrush="{DynamicResource ToggleThumbBorderBrush}"
@@ -319,10 +388,10 @@
     <Setter Property="RenderTransform" Value="translateX(20px)" />
   </Style>
 
-  <!-- Tall Oval-in-Oval Card Toggle matching the 38px height of the Open pill button -->
+  <!-- Card Enable/Disable Toggle matching 36px Open button -->
   <Style Selector="ToggleButton.card-toggle">
-    <Setter Property="Width" Value="64" />
-    <Setter Property="Height" Value="38" />
+    <Setter Property="Width" Value="60" />
+    <Setter Property="Height" Value="36" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Background" Value="Transparent" />
@@ -330,15 +399,15 @@
     <Setter Property="Template">
       <ControlTemplate>
         <Border x:Name="Track"
-                Width="64" Height="38"
-                CornerRadius="19"
+                Width="60" Height="36"
+                CornerRadius="18"
                 Background="{DynamicResource ToggleOffBrush}"
                 BorderBrush="{DynamicResource ToggleTrackBorderBrush}"
                 BorderThickness="0"
                 Padding="4">
           <Border x:Name="Thumb"
-                  Width="28" Height="30"
-                  CornerRadius="15"
+                  Width="26" Height="28"
+                  CornerRadius="14"
                   HorizontalAlignment="Left"
                   Background="{DynamicResource ToggleThumbBgBrush}"
                   BorderBrush="{DynamicResource ToggleThumbBorderBrush}"
@@ -359,41 +428,40 @@
   </Style>
   <Style Selector="ToggleButton.card-toggle:checked /template/ Border#Thumb">
     <Setter Property="Background" Value="{DynamicResource ToggleThumbOnBrush}" />
-    <Setter Property="RenderTransform" Value="translateX(28px)" />
+    <Setter Property="RenderTransform" Value="translateX(26px)" />
   </Style>
 
-  <!-- Clean Monolith Card -->
+  <!-- Cards -->
   <Style Selector="Border.monolith-card">
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="CornerRadius" Value="14" />
   </Style>
   <Style Selector="Border.monolith-card:pointerover">
     <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
   </Style>
 
-  <!-- Settings Section Card -->
   <Style Selector="Border.settings-card">
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="16" />
-    <Setter Property="Padding" Value="18,14" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Padding" Value="22,18" />
   </Style>
 
-  <!-- Monolith Dropdown (ComboBox) -->
+  <!-- Dropdown (ComboBox) -->
   <Style Selector="ComboBox.monolith-combo">
     <Setter Property="Height" Value="38" />
     <Setter Property="MinWidth" Value="140" />
-    <Setter Property="CornerRadius" Value="19" />
+    <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
     <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Padding" Value="14,0,10,0" />
+    <Setter Property="Padding" Value="12,0,10,0" />
     <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="FontSize" Value="13" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
@@ -402,18 +470,17 @@
     <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
   </Style>
 
-  <!-- Clean Rounded Menu Flyout -->
   <Style Selector="FlyoutPresenter, MenuFlyoutPresenter">
-    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="Background" Value="{DynamicResource ModalSurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="CornerRadius" Value="12" />
     <Setter Property="Padding" Value="6" />
   </Style>
 
-  <!-- Theme-harmonized CheckBox (uses user's Dark Neutral accent / Light ink instead of Fluent teal) -->
+  <!-- Theme-harmonized CheckBox -->
   <Style Selector="CheckBox /template/ Border#NormalRectangle">
-    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="CornerRadius" Value="5" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
     <Setter Property="Background" Value="Transparent" />
   </Style>
@@ -432,13 +499,14 @@
   <Style Selector="CheckBox:checked /template/ Path#CheckGlyph">
     <Setter Property="Fill" Value="{DynamicResource PrimaryButtonFgBrush}" />
   </Style>
-  <!-- Reusable Semantic Containers & Dividers -->
+
+  <!-- Reusable Containers & Dividers -->
   <Style Selector="Border.pill-track">
     <Setter Property="Background" Value="{DynamicResource PillTrackBgBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource PillTrackBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="21" />
-    <Setter Property="Padding" Value="4" />
+    <Setter Property="CornerRadius" Value="11" />
+    <Setter Property="Padding" Value="3" />
   </Style>
   <Style Selector="Border.pill-track.stage-pill">
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
@@ -447,7 +515,10 @@
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="21" />
+    <Setter Property="CornerRadius" Value="10" />
+  </Style>
+  <Style Selector="Border.search-pill:pointerover">
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
   </Style>
   <Style Selector="Border.glass-capsule">
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
@@ -463,30 +534,34 @@
     <Setter Property="Background" Value="{DynamicResource VerticalDividerBrush}" />
   </Style>
 
-  <!-- Liquid Glass Optical Depth, Smooth Concentric Curves, Capsules, Dividers, Toggles & Controls -->
+  <!-- ====================================================================== -->
+  <!-- LIQUID GLASS OVERRIDES (Smooth Apple Concentric Geometry + Crisp Ink)  -->
+  <!-- ====================================================================== -->
   <Style Selector="Window.liquid-glass Border.monolith-card">
-    <Setter Property="CornerRadius" Value="24" />
-    <Setter Property="BoxShadow" Value="0 12 36 0 #26000000" />
+    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="BoxShadow" Value="0 12 34 0 #24000000" />
   </Style>
   <Style Selector="Window.liquid-glass Border.card-artwork-frame">
-    <Setter Property="CornerRadius" Value="17" />
+    <Setter Property="CornerRadius" Value="14" />
   </Style>
   <Style Selector="Window.liquid-glass Border.settings-card">
-    <Setter Property="CornerRadius" Value="24" />
-    <Setter Property="Padding" Value="22,18" />
-    <Setter Property="BoxShadow" Value="0 12 36 0 #24000000" />
+    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="Padding" Value="22,20" />
+    <Setter Property="BoxShadow" Value="0 12 34 0 #22000000" />
   </Style>
   <Style Selector="Window.liquid-glass Border.pill-track">
     <Setter Property="Background" Value="{DynamicResource PillTrackBgBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource PillTrackBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="BoxShadow" Value="0 4 14 0 #1C000000" />
+    <Setter Property="CornerRadius" Value="19" />
+    <Setter Property="BoxShadow" Value="0 4 14 0 #1A000000" />
   </Style>
   <Style Selector="Window.liquid-glass Border.search-pill">
     <Setter Property="Background" Value="{DynamicResource GlassControlBgBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource GlassControlBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="BoxShadow" Value="0 6 18 0 #1E000000" />
+    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="BoxShadow" Value="0 6 18 0 #1C000000" />
   </Style>
   <Style Selector="Window.liquid-glass Border.search-pill:pointerover">
     <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
@@ -495,11 +570,11 @@
     <Setter Property="Background" Value="{DynamicResource GlassControlBgBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource GlassControlBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="BoxShadow" Value="0 4 12 0 #22000000" />
+    <Setter Property="BoxShadow" Value="0 4 12 0 #20000000" />
   </Style>
 
-  <!-- Liquid Glass Primary Buttons (glossy translucent lens + specular rim) -->
   <Style Selector="Window.liquid-glass Button.primary">
+    <Setter Property="CornerRadius" Value="18" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="BorderBrush" Value="{DynamicResource PrimaryButtonBorderBrush}" />
   </Style>
@@ -508,9 +583,8 @@
     <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
     <Setter Property="Opacity" Value="1" />
   </Style>
-
-  <!-- Liquid Glass Secondary & Ghost Buttons (frosted floating glass lenses) -->
   <Style Selector="Window.liquid-glass Button.secondary">
+    <Setter Property="CornerRadius" Value="18" />
     <Setter Property="Background" Value="{DynamicResource GlassControlBgBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="BorderBrush" Value="{DynamicResource GlassControlBorderBrush}" />
@@ -520,6 +594,7 @@
     <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
   </Style>
   <Style Selector="Window.liquid-glass Button.ghost">
+    <Setter Property="CornerRadius" Value="18" />
     <Setter Property="Background" Value="{DynamicResource GlassControlBgBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource GlassControlBorderBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource InkPrimaryBrush}" />
@@ -528,13 +603,15 @@
     <Setter Property="Background" Value="{DynamicResource GlassControlHoverBgBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
   </Style>
+  <Style Selector="Window.liquid-glass Button.danger, Window.liquid-glass Button.danger-solid">
+    <Setter Property="CornerRadius" Value="18" />
+  </Style>
 
-  <!-- Liquid Glass Icon & Window Buttons -->
   <Style Selector="Window.liquid-glass Button.icon-btn.glass-icon">
     <Setter Property="Background" Value="{DynamicResource GlassControlBgBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="BorderBrush" Value="{DynamicResource GlassControlBorderBrush}" />
-    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="CornerRadius" Value="19" />
   </Style>
   <Style Selector="Window.liquid-glass Button.icon-btn:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource GlassControlHoverBgBrush}" />
@@ -547,9 +624,8 @@
     <Setter Property="BorderBrush" Value="{DynamicResource GlassControlBorderBrush}" />
   </Style>
 
-  <!-- Liquid Glass Sidebar Nav Items & Segmented Pill Tabs -->
   <Style Selector="Window.liquid-glass Button.nav-item">
-    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="CornerRadius" Value="12" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="BorderBrush" Value="Transparent" />
   </Style>
@@ -566,6 +642,7 @@
     <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
   </Style>
   <Style Selector="Window.liquid-glass Button.pill-tab">
+    <Setter Property="CornerRadius" Value="16" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="BorderBrush" Value="Transparent" />
   </Style>
@@ -582,11 +659,10 @@
     <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
   </Style>
 
-  <!-- Liquid Glass Inputs, ComboBoxes & Flyouts -->
   <Style Selector="Window.liquid-glass TextBox.monolith-input">
     <Setter Property="Background" Value="{DynamicResource GlassControlBgBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource GlassControlBorderBrush}" />
-    <Setter Property="CornerRadius" Value="13" />
+    <Setter Property="CornerRadius" Value="12" />
   </Style>
   <Style Selector="Window.liquid-glass TextBox.monolith-input:pointerover /template/ Border#PART_BorderElement">
     <Setter Property="Background" Value="{DynamicResource GlassControlHoverBgBrush}" />
@@ -599,6 +675,7 @@
   <Style Selector="Window.liquid-glass ComboBox.monolith-combo">
     <Setter Property="Background" Value="{DynamicResource GlassControlBgBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource GlassControlBorderBrush}" />
+    <Setter Property="CornerRadius" Value="18" />
   </Style>
   <Style Selector="Window.liquid-glass ComboBox.monolith-combo:pointerover /template/ Border#Background">
     <Setter Property="Background" Value="{DynamicResource GlassControlHoverBgBrush}" />
@@ -609,7 +686,6 @@
     <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
   </Style>
 
-  <!-- Liquid Glass Switches (Apple iOS 26 specular capsule + floating glass thumb) -->
   <Style Selector="Window.liquid-glass ToggleButton.monolith-toggle /template/ Border#Track">
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="Padding" Value="2" />
@@ -633,20 +709,12 @@
     <Setter Property="BoxShadow" Value="0 3 10 0 #34000000" />
   </Style>
 
-  <!-- Liquid Glass Clean Typography (NO blurry DropShadowEffect; subtle dark-mode tracking prevents Cyrillic halation!) -->
-  <Style Selector="Window.liquid-glass-dark TextBlock">
-    <Setter Property="LetterSpacing" Value="0.18" />
-  </Style>
-  <Style Selector="Window.liquid-glass-light TextBlock">
-    <Setter Property="LetterSpacing" Value="0.06" />
-  </Style>
-  <!-- High-visibility search/input watermarks on translucent glass -->
   <Style Selector="Window.liquid-glass TextBox /template/ TextBlock#PART_Watermark">
     <Setter Property="Foreground" Value="{DynamicResource InkMutedBrush}" />
-    <Setter Property="Opacity" Value="0.88" />
+    <Setter Property="Opacity" Value="0.90" />
   </Style>
 
-  <!-- Tactile Monolith / Liquid Glass Slider -->
+  <!-- Tactile Slider -->
   <Style Selector="Slider.monolith-slider">
     <Setter Property="Foreground" Value="{DynamicResource PrimaryButtonBgBrush}" />
     <Setter Property="Background" Value="{DynamicResource ToggleOffBrush}" />
