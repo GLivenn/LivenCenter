@@ -14,11 +14,15 @@ public sealed class TweakItemViewModel : INotifyPropertyChanged
 {
     private bool _isCurrentlyApplied;
     private bool _isSelected;
+    private bool _isExpanded;
     private bool _isEn;
     private readonly SystemEnvironmentInfo _env;
     private readonly bool _isSupported;
     private readonly string _unsupportedRu;
     private readonly string _unsupportedEn;
+
+    private static readonly Geometry ChevronRightGeom = Geometry.Parse("M9 6L15 12L9 18");
+    private static readonly Geometry ChevronDownGeom = Geometry.Parse("M6 9L12 15L18 9");
 
     public TweakDefinition Def { get; }
     public string Id => Def.Id;
@@ -30,12 +34,41 @@ public sealed class TweakItemViewModel : INotifyPropertyChanged
     public string Title => _isEn ? Def.TitleEn : Def.TitleRu;
     public string Description => _isEn ? Def.DescriptionEn : Def.DescriptionRu;
     public string WhatBreaks => _isEn ? Def.WhatBreaksEn : Def.WhatBreaksRu;
-    public string WhatBreaksLabel => _isEn ? "Side effects:" : "Что изменится / отключится:";
+    public string DescriptionHeaderLabel => _isEn ? "WHAT IT DOES" : "ЧТО ДЕЛАЕТ";
+    public string ConsequenceHeaderLabel => _isEn ? "SIDE EFFECTS & IMPACT" : "ЧТО ИЗМЕНИТСЯ / ПОСЛЕДСТВИЯ";
+    public string WhatBreaksLabel => _isEn ? "Side effects:" : "Что изменится:";
     public string SourceTag => Def.SourceTag;
+
+    public bool IsExpanded
+    {
+        get => _isExpanded;
+        set
+        {
+            if (_isExpanded != value)
+            {
+                _isExpanded = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(ChevronGeometry));
+                OnPropertyChanged(nameof(ExpandToggleTooltip));
+            }
+        }
+    }
+    public Geometry ChevronGeometry => _isExpanded ? ChevronDownGeom : ChevronRightGeom;
+    public string ExpandToggleTooltip => _isExpanded
+        ? (_isEn ? "Hide details" : "Свернуть описание")
+        : (_isEn ? "Show details" : "Показать описание");
+    public ICommand ToggleExpandCommand { get; }
+
+    public IBrush ConsequenceBarBrush => Risk switch
+    {
+        BoostRiskLevel.Safe => new SolidColorBrush(Color.Parse("#10B981")),
+        BoostRiskLevel.Moderate => new SolidColorBrush(Color.Parse("#F59E0B")),
+        _ => new SolidColorBrush(Color.Parse("#EF4444"))
+    };
 
     public bool IsSupportedOnThisPc => _isSupported;
     public bool ShowUnavailableBadge => !_isSupported;
-    public double ContentOpacity => _isSupported ? 1.0 : 0.68;
+    public double ContentOpacity => _isSupported ? 1.0 : 0.92;
     public string UnavailableBadgeText => _isEn ? "Unavailable" : "Недоступно";
     public string UnsupportedReason => _isSupported
         ? string.Empty
@@ -99,20 +132,40 @@ public sealed class TweakItemViewModel : INotifyPropertyChanged
     public string RebootBadgeText => _isEn ? "Reboot" : "Перезагрузка";
     public bool ShowRebootBadge => Def.RequiresReboot;
 
-    public string CurrentStatusText => !_isSupported
-        ? (_isEn ? "Locked" : "Заблокировано")
-        : _isCurrentlyApplied
-            ? (_isEn ? "✓ Applied" : "✓ Применено")
-            : (_isEn ? "Default" : "По умолчанию");
+    public string CurrentStatusText
+    {
+        get
+        {
+            if (!_isSupported)
+                return _isEn ? "Unavailable" : "Недоступно";
+            if (HasPendingChange)
+                return _isSelected
+                    ? (_isEn ? "+ Will apply" : "+ Включит")
+                    : (_isEn ? "− Will revert" : "− Отключит");
+            return _isCurrentlyApplied
+                ? (_isEn ? "✓ Applied" : "✓ Применено")
+                : (_isEn ? "Default" : "По умолчанию");
+        }
+    }
 
-    public IBrush CurrentStatusBrush => !_isSupported
-        ? new SolidColorBrush(Color.Parse("#F59E0B"))
-        : _isCurrentlyApplied
-            ? new SolidColorBrush(Color.Parse("#10B981"))
-            : new SolidColorBrush(Color.Parse("#94A3B8"));
+    public IBrush CurrentStatusBrush
+    {
+        get
+        {
+            if (!_isSupported)
+                return new SolidColorBrush(Color.Parse("#F59E0B"));
+            if (HasPendingChange)
+                return _isSelected
+                    ? new SolidColorBrush(Color.Parse("#3B82F6"))
+                    : new SolidColorBrush(Color.Parse("#F59E0B"));
+            return _isCurrentlyApplied
+                ? new SolidColorBrush(Color.Parse("#10B981"))
+                : new SolidColorBrush(Color.Parse("#8A93A6"));
+        }
+    }
 
-    public bool ShowAppliedBadge => _isSupported && _isCurrentlyApplied;
-    public string AppliedBadgeText => _isEn ? "✓ Already applied" : "✓ Уже применено";
+    public bool ShowAppliedBadge => false; // Status is shown cleanly once on the right under the switch (no duplicate!)
+    public string AppliedBadgeText => _isEn ? "✓ Applied" : "✓ Применено";
 
     public bool IsCurrentlyApplied
     {
@@ -145,6 +198,8 @@ public sealed class TweakItemViewModel : INotifyPropertyChanged
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(HasPendingChange));
                 OnPropertyChanged(nameof(PendingActionText));
+                OnPropertyChanged(nameof(CurrentStatusText));
+                OnPropertyChanged(nameof(CurrentStatusBrush));
                 SelectionChanged?.Invoke(this, EventArgs.Empty);
             }
         }
@@ -169,6 +224,16 @@ public sealed class TweakItemViewModel : INotifyPropertyChanged
         _isCurrentlyApplied = isSupported && applied;
         _isSelected = _isCurrentlyApplied;
         _isEn = isEn;
+        ToggleExpandCommand = new ItemRelayCommand(() => IsExpanded = !IsExpanded);
+    }
+
+    private sealed class ItemRelayCommand : ICommand
+    {
+        private readonly Action _run;
+        public ItemRelayCommand(Action run) => _run = run;
+        public bool CanExecute(object? parameter) => true;
+        public void Execute(object? parameter) => _run();
+        public event EventHandler? CanExecuteChanged { add { } remove { } }
     }
 
     public void SetSelectedSilent(bool val)
@@ -181,6 +246,8 @@ public sealed class TweakItemViewModel : INotifyPropertyChanged
             OnPropertyChanged(nameof(IsSelected));
             OnPropertyChanged(nameof(HasPendingChange));
             OnPropertyChanged(nameof(PendingActionText));
+            OnPropertyChanged(nameof(CurrentStatusText));
+            OnPropertyChanged(nameof(CurrentStatusBrush));
         }
     }
 
@@ -527,12 +594,51 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         : "Обнаружен ноутбук: твики с повышенным расходом батареи (Ultimate-схема, парковка ядер, гибернация) помечены предупреждением и исключены из безопасного пресета.";
 
     public int AppliedSafeCount => _allTweaks.Count(t => t.Def.InSafePreset && t.IsSupportedOnThisPc && t.IsCurrentlyApplied);
+    public int SelectedSafeCount => _allTweaks.Count(t => t.Def.InSafePreset && t.IsSupportedOnThisPc && t.IsSelected);
     public int TotalSafeCount => _allTweaks.Count(t => t.Def.InSafePreset && t.IsSupportedOnThisPc);
     public int OptimizationPercent => TotalSafeCount > 0 ? (int)Math.Round(100.0 * AppliedSafeCount / TotalSafeCount) : 0;
+    public int ProjectedOptimizationPercent => TotalSafeCount > 0 ? (int)Math.Round(100.0 * SelectedSafeCount / TotalSafeCount) : 0;
+    public bool HasProjectedDelta => ProjectedOptimizationPercent != OptimizationPercent || HasPendingChanges;
     public string OptimizationScoreText => $"{OptimizationPercent}%";
+    public string OptimizationDeltaText => HasProjectedDelta
+        ? (IsEn ? $"→ {ProjectedOptimizationPercent}% ({PendingChangesCount} pending)" : $"→ {ProjectedOptimizationPercent}% (изм.: {PendingChangesCount})")
+        : string.Empty;
     public string OptimizationSubText => IsEn
         ? $"{AppliedSafeCount} of {TotalSafeCount} safe optimizations active"
-        : $"Активно {AppliedSafeCount} из {TotalSafeCount} безопасных оптимизаций";
+        : $"Применено {AppliedSafeCount} из {TotalSafeCount} безопасных оптимизаций";
+
+    // Live Section Change-Tracking Progress Bar (BoosterX style!)
+    public int SectionSupportedCount => VisibleTweaks.Count(t => t.IsSupportedOnThisPc);
+    public int SectionAppliedCount => VisibleTweaks.Count(t => t.IsSupportedOnThisPc && t.IsCurrentlyApplied);
+    public int SectionSelectedCount => VisibleTweaks.Count(t => t.IsSupportedOnThisPc && t.IsSelected);
+    public int SectionPendingCount => VisibleTweaks.Count(t => t.HasPendingChange);
+    public int SectionAppliedPercent => SectionSupportedCount > 0 ? (int)Math.Round(100.0 * SectionAppliedCount / SectionSupportedCount) : 0;
+    public int SectionProjectedPercent => SectionSupportedCount > 0 ? (int)Math.Round(100.0 * SectionSelectedCount / SectionSupportedCount) : 0;
+    public string SectionProgressLabel
+    {
+        get
+        {
+            if (SectionSupportedCount == 0)
+                return IsEn ? "No configurable items in current filter" : "Нет доступных параметров в фильтре";
+            if (SectionPendingCount > 0)
+                return IsEn
+                    ? $"Section progress: {SectionAppliedCount} → {SectionSelectedCount} of {SectionSupportedCount} ({SectionAppliedPercent}% → {SectionProjectedPercent}%)"
+                    : $"Прогресс раздела: {SectionAppliedCount} → {SectionSelectedCount} из {SectionSupportedCount} ({SectionAppliedPercent}% → {SectionProjectedPercent}%)";
+            return IsEn
+                ? $"Section progress: {SectionAppliedCount} of {SectionSupportedCount} active ({SectionAppliedPercent}%)"
+                : $"Прогресс раздела: активно {SectionAppliedCount} из {SectionSupportedCount} ({SectionAppliedPercent}%)";
+        }
+    }
+    public string SectionPendingBadgeText => SectionPendingCount > 0
+        ? (IsEn ? $"{SectionPendingCount} pending" : $"Изменений: {SectionPendingCount}")
+        : (IsEn ? "Synced" : "Актуально");
+
+    // Select All / Deselect All visible supported tweaks in current filter (non-Expert only!)
+    public bool ShowSelectAllVisibleButton => !IsExpertActive && SectionSupportedCount > 0;
+    public bool AreAllVisibleSupportedSelected => SectionSupportedCount > 0 && VisibleTweaks.Where(t => t.IsSupportedOnThisPc).All(t => t.IsSelected);
+    public string SelectAllVisibleLabel => AreAllVisibleSupportedSelected
+        ? (IsEn ? "Deselect all" : "Снять все")
+        : (IsEn ? $"Select all ({SectionSupportedCount})" : $"Выбрать все ({SectionSupportedCount})");
 
     // Search & Filters
     public string SearchQuery
@@ -887,6 +993,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public ICommand AcceptModuleWarningCommand { get; }
     public ICommand UnlockExpertCommand { get; }
     public ICommand SetRiskFilterCommand { get; }
+    public ICommand ToggleSelectAllVisibleCommand { get; }
     public ICommand RescanAllCommand { get; }
     public ICommand OpenQuestionnaireCommand { get; }
     public ICommand CloseQuestionnaireCommand { get; }
@@ -930,6 +1037,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         });
         UnlockExpertCommand = new SimpleCommand(_ => IsExpertUnlocked = true);
         SetRiskFilterCommand = new SimpleCommand(p => RiskFilter = p?.ToString() ?? "all");
+        ToggleSelectAllVisibleCommand = new SimpleCommand(_ => ToggleSelectAllVisible());
         RescanAllCommand = new SimpleCommand(_ => _ = RefreshAllAsync());
         OpenQuestionnaireCommand = new SimpleCommand(_ => OpenWizardInitializedFromLiveState());
         CloseQuestionnaireCommand = new SimpleCommand(_ => IsQuestionnaireOpen = false);
@@ -1157,6 +1265,40 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
 
             VisibleTweaks.Add(item);
         }
+
+        NotifySectionProgress();
+    }
+
+    private void ToggleSelectAllVisible()
+    {
+        if (IsExpertActive) return;
+        var supported = VisibleTweaks.Where(t => t.IsSupportedOnThisPc).ToList();
+        if (supported.Count == 0) return;
+
+        var targetState = !supported.All(t => t.IsSelected);
+        foreach (var item in supported)
+        {
+            // Respect AMD Dual-CCD X3D protection on bulk select
+            if (targetState && _env.IsDualCcdRyzenX3d && item.Def.IsDualCcdX3dWarning)
+                continue;
+            item.SetSelectedSilent(targetState);
+        }
+        NotifyPendingCounts();
+    }
+
+    private void NotifySectionProgress()
+    {
+        OnPropertyChanged(nameof(SectionSupportedCount));
+        OnPropertyChanged(nameof(SectionAppliedCount));
+        OnPropertyChanged(nameof(SectionSelectedCount));
+        OnPropertyChanged(nameof(SectionPendingCount));
+        OnPropertyChanged(nameof(SectionAppliedPercent));
+        OnPropertyChanged(nameof(SectionProjectedPercent));
+        OnPropertyChanged(nameof(SectionProgressLabel));
+        OnPropertyChanged(nameof(SectionPendingBadgeText));
+        OnPropertyChanged(nameof(ShowSelectAllVisibleButton));
+        OnPropertyChanged(nameof(AreAllVisibleSupportedSelected));
+        OnPropertyChanged(nameof(SelectAllVisibleLabel));
     }
 
     private void RebuildVisibleStartup()
@@ -1646,10 +1788,15 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         OnPropertyChanged(nameof(HasPendingWin32Priority));
         OnPropertyChanged(nameof(ApplyBarLabel));
         OnPropertyChanged(nameof(AppliedSafeCount));
+        OnPropertyChanged(nameof(SelectedSafeCount));
         OnPropertyChanged(nameof(TotalSafeCount));
         OnPropertyChanged(nameof(OptimizationPercent));
+        OnPropertyChanged(nameof(ProjectedOptimizationPercent));
+        OnPropertyChanged(nameof(HasProjectedDelta));
         OnPropertyChanged(nameof(OptimizationScoreText));
+        OnPropertyChanged(nameof(OptimizationDeltaText));
         OnPropertyChanged(nameof(OptimizationSubText));
+        NotifySectionProgress();
     }
 
     private void NotifyEnvProperties()

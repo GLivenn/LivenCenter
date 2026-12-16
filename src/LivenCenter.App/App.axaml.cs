@@ -286,24 +286,50 @@ public partial class App : Application
                     settingsVm.GlassDensityPercent = 55;
                 }, logger);
 
-                // 9. Boost Overview in Dark
-                await CaptureAsync(Path.Combine(outDir, "09_boost_overview_dark.png"), () =>
+                // 9. Boost Overview with BOTH sidebars expanded (exact narrow-canvas stress test!)
+                await Dispatcher.UIThread.InvokeAsync(() =>
                 {
                     settingsVm.SetThemeCommand.Execute("Dark");
-                    settingsVm.SelectAccentCommand.Execute("prism");
+                    settingsVm.SelectAccentCommand.Execute("emerald");
+                    settingsVm.AccentIntensityPercent = 60;
                     mainVm.OpenModuleCommand.Execute("Boost");
+                    mainVm.IsSidebarExpanded = true;
+                });
+                await Task.Delay(1600);
+                await CaptureAsync(Path.Combine(outDir, "09_boost_both_sidebars_dark.png"), () => { }, logger);
+
+                // 10. Boost Gaming tweaks (compact + 1 expanded + live progress bar + Select All!)
+                await CaptureAsync(Path.Combine(outDir, "10_boost_gaming_tweaks.png"), () =>
+                {
+                    if (mainVm.ActiveModuleView is Avalonia.Controls.Control ctrl && ctrl.DataContext is object bvm)
+                    {
+                        var t = bvm.GetType();
+                        var setSec = t.GetProperty("SetSectionCommand")?.GetValue(bvm) as System.Windows.Input.ICommand;
+                        setSec?.Execute("gaming");
+                        if (t.GetProperty("VisibleTweaks")?.GetValue(bvm) is System.Collections.IEnumerable items)
+                        {
+                            var idx = 0;
+                            foreach (var item in items)
+                            {
+                                if (idx == 0)
+                                    item.GetType().GetProperty("IsExpanded")?.SetValue(item, true);
+                                idx++;
+                            }
+                        }
+                    }
                 }, logger);
 
-                // 10. SMDownloader in Dark
-                await CaptureAsync(Path.Combine(outDir, "10_smd_dark.png"), () =>
+                // 11. Boost Overview in Calm Light theme (verifies soft non-blinding light palette!)
+                await CaptureAsync(Path.Combine(outDir, "11_boost_calm_light.png"), () =>
                 {
-                    mainVm.OpenModuleCommand.Execute("SMDownloader");
-                }, logger);
-
-                // 11. MediaConverter in Dark
-                await CaptureAsync(Path.Combine(outDir, "11_converter_dark.png"), () =>
-                {
-                    mainVm.OpenModuleCommand.Execute("MediaConverter");
+                    settingsVm.SetThemeCommand.Execute("Light");
+                    settingsVm.SelectAccentCommand.Execute("blue");
+                    settingsVm.AccentIntensityPercent = 60;
+                    if (mainVm.ActiveModuleView is Avalonia.Controls.Control ctrl && ctrl.DataContext is object bvm)
+                    {
+                        var setSec = bvm.GetType().GetProperty("SetSectionCommand")?.GetValue(bvm) as System.Windows.Input.ICommand;
+                        setSec?.Execute("overview");
+                    }
                 }, logger);
             }
         }

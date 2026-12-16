@@ -243,13 +243,14 @@
   <!-- NAVIGATION & SEGMENTED TABS                                            -->
   <!-- ====================================================================== -->
   <Style Selector="Button.nav-item">
-    <Setter Property="Height" Value="40" />
+    <Setter Property="Height" Value="38" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
-    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="CornerRadius" Value="9" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="{DynamicResource InkSecondaryBrush}" />
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="11,0" />
     <Setter Property="HorizontalContentAlignment" Value="Left" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="FontWeight" Value="Normal" />
@@ -262,11 +263,13 @@
   </Style>
   <Style Selector="Button.nav-item.active">
     <Setter Property="Background" Value="{DynamicResource NavActiveBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NavActiveBorderBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource NavActiveFgBrush}" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="Button.nav-item.active:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource NavActiveBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NavActiveBorderBrush}" />
     <Setter Property="TextBlock.Foreground" Value="{DynamicResource NavActiveFgBrush}" />
   </Style>
 
@@ -276,7 +279,8 @@
     <Setter Property="CornerRadius" Value="8" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="Foreground" Value="{DynamicResource InkSecondaryBrush}" />
-    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
     <Setter Property="FontWeight" Value="Normal" />
     <Setter Property="FontSize" Value="13" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -289,11 +293,13 @@
   </Style>
   <Style Selector="Button.pill-tab.active">
     <Setter Property="Background" Value="{DynamicResource PillActiveBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource PillActiveFgBrush}" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="Button.pill-tab.active:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource PillActiveBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
     <Setter Property="TextBlock.Foreground" Value="{DynamicResource PillActiveFgBrush}" />
   </Style>
 
@@ -635,10 +641,10 @@
   </Style>
   <Style Selector="Window.liquid-glass Button.nav-item.active">
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="BorderBrush" Value="{DynamicResource PrimaryButtonBorderBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NavActiveBorderBrush}" />
   </Style>
   <Style Selector="Window.liquid-glass Button.nav-item.active:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource PrimaryButtonHoverBgBrush}" />
+    <Setter Property="Background" Value="{DynamicResource NavActiveBgBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
   </Style>
   <Style Selector="Window.liquid-glass Button.pill-tab">
@@ -652,10 +658,10 @@
   </Style>
   <Style Selector="Window.liquid-glass Button.pill-tab.active">
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="BorderBrush" Value="{DynamicResource PrimaryButtonBorderBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
   </Style>
   <Style Selector="Window.liquid-glass Button.pill-tab.active:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource PrimaryButtonHoverBgBrush}" />
+    <Setter Property="Background" Value="{DynamicResource PillActiveBgBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
   </Style>
 

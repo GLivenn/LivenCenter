@@ -57,6 +57,7 @@ public sealed class SettingsViewModel : ViewModelBase
     private AppThemeMode _themeMode;
     private LiquidGlassTone _glassTone;
     private double _glassDensityPercent;
+    private double _accentIntensityPercent;
     private string _language;
     private ProxyProtocol _proxyProtocol;
     private string _proxyHost;
@@ -120,6 +121,26 @@ public sealed class SettingsViewModel : ViewModelBase
     }
 
     public string GlassDensityDisplay => $"{(int)Math.Round(_glassDensityPercent)}%";
+
+    public double AccentIntensityPercent
+    {
+        get => _accentIntensityPercent;
+        set
+        {
+            var clamped = Math.Clamp(Math.Round(value), 0, 100);
+            if (Math.Abs(_accentIntensityPercent - clamped) > 0.01)
+            {
+                _accentIntensityPercent = clamped;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(AccentIntensityDisplay));
+                _store.Current.AccentIntensity = clamped / 100.0;
+                _store.Save();
+                _theme.Apply(_store.Current);
+            }
+        }
+    }
+
+    public string AccentIntensityDisplay => $"{(int)Math.Round(_accentIntensityPercent)}%";
 
     public bool IsLangRu => _language == "ru";
     public bool IsLangEn => _language == "en";
@@ -216,6 +237,7 @@ public sealed class SettingsViewModel : ViewModelBase
         _themeMode = s.ThemeMode;
         _glassTone = s.GlassTone;
         _glassDensityPercent = Math.Clamp(Math.Round(s.GlassDensity * 100.0), 0, 100);
+        _accentIntensityPercent = Math.Clamp(Math.Round(s.AccentIntensity * 100.0), 0, 100);
         _language = _loc.CurrentLanguage;
         _initialStartupLanguage = _language;
         _proxyProtocol = activeProxy.Protocol;

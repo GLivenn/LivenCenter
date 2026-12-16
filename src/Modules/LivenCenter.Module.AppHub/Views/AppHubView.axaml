@@ -7,11 +7,11 @@
   <Panel>
     <Grid ColumnDefinitions="Auto,*">
 
-      <!-- INNER APPHUB SIDEBAR -->
+      <!-- INNER APPHUB SIDEBAR (seamless soft tonal inset inside floating canvas) -->
       <Border Grid.Column="0"
               Width="{Binding InnerSidebarWidth}"
-              Background="{DynamicResource ShellRailBgBrush}"
-              BorderBrush="{DynamicResource VerticalDividerBrush}"
+              Background="{DynamicResource InnerRailBgBrush}"
+              BorderBrush="{DynamicResource DividerBrush}"
               BorderThickness="0,0,1,0"
               Padding="10,16"
               ClipToBounds="True">

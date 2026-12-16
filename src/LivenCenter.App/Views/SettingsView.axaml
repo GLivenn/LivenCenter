@@ -90,6 +90,29 @@
             </ItemsControl>
           </Grid>
 
+          <!-- Color Intensity Slider (Calm <-> Vivid across all themes!) -->
+          <StackPanel Spacing="6">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0"
+                         Text="{Binding Loc[AccentIntensityLabel]}"
+                         Classes="body"
+                         Foreground="{DynamicResource InkPrimaryBrush}" />
+              <TextBlock Grid.Column="1"
+                         Text="{Binding AccentIntensityDisplay}"
+                         Classes="mono"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource InkPrimaryBrush}" />
+            </Grid>
+            <Slider Classes="monolith-slider"
+                    Minimum="0"
+                    Maximum="100"
+                    Value="{Binding AccentIntensityPercent, Mode=TwoWay}" />
+            <Grid ColumnDefinitions="*,*">
+              <TextBlock Grid.Column="0" Text="{Binding Loc[AccentIntensityCalm]}" Classes="caption" />
+              <TextBlock Grid.Column="1" Text="{Binding Loc[AccentIntensityVivid]}" Classes="caption" HorizontalAlignment="Right" />
+            </Grid>
+          </StackPanel>
+
           <!-- Expanded Liquid Glass Settings -->
           <Border IsVisible="{Binding IsThemeLiquidGlass}"
                   Background="{DynamicResource GlassSubcardBgBrush}"

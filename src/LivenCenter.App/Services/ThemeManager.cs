@@ -33,11 +33,13 @@ public sealed class ThemeManager
 
     private AppThemeMode _mode = AppThemeMode.System;
     private string _accentId = AppSettings.DefaultAccentPrism;
+    private double _accentIntensity = 0.60;
     private LiquidGlassTone _glassTone = LiquidGlassTone.Dark;
     private double _glassDensity = 0.55;
 
     public AppThemeMode CurrentMode => _mode;
     public string CurrentAccentId => _accentId;
+    public double CurrentAccentIntensity => _accentIntensity;
     public LiquidGlassTone CurrentGlassTone => _glassTone;
     public double CurrentGlassDensity => _glassDensity;
 
@@ -45,17 +47,19 @@ public sealed class ThemeManager
 
     public void Apply(AppSettings settings)
     {
-        Apply(settings.ThemeMode, settings.AccentId, settings.GlassTone, settings.GlassDensity);
+        Apply(settings.ThemeMode, settings.AccentId, settings.GlassTone, settings.GlassDensity, settings.AccentIntensity);
     }
 
     public void Apply(
         AppThemeMode mode,
         string accentId,
         LiquidGlassTone glassTone = LiquidGlassTone.Dark,
-        double glassDensity = 0.55)
+        double glassDensity = 0.55,
+        double accentIntensity = 0.60)
     {
         _mode = mode;
         _accentId = string.IsNullOrWhiteSpace(accentId) ? AppSettings.DefaultAccentPrism : accentId;
+        _accentIntensity = Math.Clamp(accentIntensity, 0.0, 1.0);
         _glassTone = glassTone;
         _glassDensity = Math.Clamp(glassDensity, 0.0, 1.0);
 
@@ -110,30 +114,39 @@ public sealed class ThemeManager
 
         if (_mode == AppThemeMode.LiquidGlass)
         {
-            ApplyLiquidGlassBrushes(res, accent, _glassTone == LiquidGlassTone.Dark, _glassDensity);
+            ApplyLiquidGlassBrushes(res, accent, _glassTone == LiquidGlassTone.Dark, _glassDensity, _accentIntensity);
         }
         else
         {
             var isDark = app.ActualThemeVariant == ThemeVariant.Dark;
-            ApplyStandardBrushes(res, accent, isDark);
+            ApplyStandardBrushes(res, accent, isDark, _accentIntensity);
         }
 
         BackdropChanged?.Invoke(this, GetCurrentBackdropState());
     }
 
-    private static void ApplyStandardBrushes(IResourceDictionary res, AccentPalette accent, bool isDark)
+    private static void ApplyStandardBrushes(IResourceDictionary res, AccentPalette accent, bool isDark, double intensity)
     {
-        var accentColor = Color.Parse(isDark ? accent.DarkHex : accent.LightHex);
-        var accentFg = Color.Parse(isDark ? accent.DarkFgHex : accent.LightFgHex);
-        var accentSoft = WithAlpha(accentColor, isDark ? 0.17 : 0.13);
+        var rawAccent = Color.Parse(isDark ? accent.DarkHex : accent.LightHex);
+        var accentColor = accent.Id == "mono"
+            ? rawAccent
+            : ScaleAccentColor(rawAccent, isDark, intensity);
+        var accentFg = accent.Id == "mono"
+            ? Color.Parse(isDark ? accent.DarkFgHex : accent.LightFgHex)
+            : PickContrastForeground(accentColor);
+        var accentSoft = WithAlpha(accentColor, isDark ? Lerp(0.10, 0.20, intensity) : Lerp(0.08, 0.16, intensity));
 
         IBrush primaryFill = accent.IsGradient
-            ? (isDark ? CreateDarkPrismActionBrush() : new SolidColorBrush(Color.Parse("#0E1015")))
+            ? (isDark ? CreateDarkPrismActionBrush(intensity) : new SolidColorBrush(Color.Parse("#1F2430")))
             : new SolidColorBrush(accentColor);
-        var primaryFg = new SolidColorBrush(accentFg);
+        var primaryFg = accent.IsGradient
+            ? new SolidColorBrush(Colors.White)
+            : new SolidColorBrush(accentFg);
 
         res["AccentColor"] = accentColor;
-        res["AccentBrush"] = new SolidColorBrush(accent.IsGradient && !isDark ? Color.Parse("#7C82F8") : accentColor);
+        res["AccentBrush"] = new SolidColorBrush(accent.IsGradient
+            ? ScaleAccentColor(Color.Parse(isDark ? "#8B93F9" : "#5A62D6"), isDark, intensity)
+            : accentColor);
         res["AccentForegroundBrush"] = primaryFg;
         res["AccentSoftBrush"] = new SolidColorBrush(accentSoft);
 
@@ -141,10 +154,6 @@ public sealed class ThemeManager
         res["PrimaryButtonHoverBgBrush"] = primaryFill;
         res["PrimaryButtonFgBrush"] = primaryFg;
         res["PrimaryButtonBorderBrush"] = Brushes.Transparent;
-        res["PillActiveBgBrush"] = primaryFill;
-        res["PillActiveFgBrush"] = primaryFg;
-        res["NavActiveBgBrush"] = primaryFill;
-        res["NavActiveFgBrush"] = primaryFg;
         res["ToggleOnBrush"] = primaryFill;
         res["ToggleThumbOnBrush"] = primaryFg;
         res["ToggleThumbBgBrush"] = new SolidColorBrush(Colors.White);
@@ -153,80 +162,79 @@ public sealed class ThemeManager
         res["ProgressFillBrush"] = primaryFill;
         res["StatusUpdateBgBrush"] = primaryFill;
         res["StatusUpdateFgBrush"] = primaryFg;
+        res["TopPrismBrush"] = Brushes.Transparent;
 
         if (isDark)
         {
-            // Linear / Raycast inspired 4-step dark surface ladder with WCAG AA+ ink contrast
-            var stageBg = Color.Parse("#0C0D11");
-            var surface2 = new SolidColorBrush(Color.Parse("#1D202A"));
-            var surfaceHover = new SolidColorBrush(Color.Parse("#252936"));
-            var subtle = new SolidColorBrush(Color.Parse("#232734"));
-            var strong = new SolidColorBrush(Color.Parse("#363C4E"));
+            // Calm Linear / Arc dark floating workspace surfaces
+            var chromeBg = Color.Parse("#090A0E");
+            var stageBg = Color.Parse("#101218");
+            var surface2 = new SolidColorBrush(Color.Parse("#1D202B"));
+            var surfaceHover = new SolidColorBrush(Color.Parse("#252938"));
+            var subtle = new SolidColorBrush(Color.Parse("#222634"));
+            var strong = new SolidColorBrush(Color.Parse("#343A4E"));
 
-            res["WindowBackdropBrush"] = new SolidColorBrush(stageBg);
-            res["ShellRailBgBrush"] = new SolidColorBrush(Color.Parse("#101217"));
+            res["WindowBackdropBrush"] = new SolidColorBrush(chromeBg);
+            res["ShellRailBgBrush"] = new SolidColorBrush(chromeBg);
+            res["InnerRailBgBrush"] = new SolidColorBrush(Color.Parse("#0D0F14"));
             res["StageBgBrush"] = new SolidColorBrush(stageBg);
-            res["SurfaceBrush"] = new SolidColorBrush(Color.Parse("#15171F"));
+            res["SurfaceBrush"] = new SolidColorBrush(Color.Parse("#161821"));
             res["Surface2Brush"] = surface2;
             res["SurfaceHoverBrush"] = surfaceHover;
-            res["ModalSurfaceBrush"] = new SolidColorBrush(Color.Parse("#14161E"));
+            res["ModalSurfaceBrush"] = new SolidColorBrush(Color.Parse("#151720"));
             res["GlassSubcardBgBrush"] = surface2;
+
+            // Quiet Linear-style tinted navigation & pill tabs (NEVER screaming neon blocks!)
+            var tintColor = accent.IsGradient ? ScaleAccentColor(Color.Parse("#7D85F7"), true, intensity) : accentColor;
+            res["NavActiveBgBrush"] = new SolidColorBrush(Blend(Color.Parse("#1A1E29"), tintColor, Lerp(0.06, 0.20, intensity)));
+            res["NavActiveBorderBrush"] = new SolidColorBrush(WithAlpha(tintColor, Lerp(0.14, 0.38, intensity)));
+            res["NavActiveFgBrush"] = new SolidColorBrush(Color.Parse("#F4F6FA"));
+            res["PillActiveBgBrush"] = new SolidColorBrush(Blend(Color.Parse("#242937"), tintColor, Lerp(0.06, 0.22, intensity)));
+            res["PillActiveFgBrush"] = new SolidColorBrush(Color.Parse("#F5F7FB"));
 
             res["BorderSubtleBrush"] = subtle;
             res["BorderStrongBrush"] = strong;
             res["DividerBrush"] = subtle;
             res["VerticalDividerBrush"] = subtle;
 
-            res["PillTrackBgBrush"] = surface2;
+            res["PillTrackBgBrush"] = new SolidColorBrush(Color.Parse("#171A23"));
             res["PillTrackBorderBrush"] = subtle;
             res["GlassControlBgBrush"] = surface2;
             res["GlassControlHoverBgBrush"] = surfaceHover;
             res["GlassControlBorderBrush"] = subtle;
 
-            res["InkPrimaryBrush"] = new SolidColorBrush(Color.Parse("#F3F5F9"));
-            res["InkSecondaryBrush"] = new SolidColorBrush(Color.Parse("#B7BFCE"));
-            res["InkMutedBrush"] = new SolidColorBrush(Color.Parse("#8C95A8"));
-            res["ToggleOffBrush"] = new SolidColorBrush(Color.Parse("#2B303E"));
+            res["InkPrimaryBrush"] = new SolidColorBrush(Color.Parse("#F2F4F8"));
+            res["InkSecondaryBrush"] = new SolidColorBrush(Color.Parse("#B4BCCB"));
+            res["InkMutedBrush"] = new SolidColorBrush(Color.Parse("#8A93A6"));
+            res["ToggleOffBrush"] = new SolidColorBrush(Color.Parse("#2A2F3E"));
             res["StatusActiveBgBrush"] = new SolidColorBrush(accentSoft);
-            res["StatusActiveFgBrush"] = new SolidColorBrush(accent.IsGradient ? Color.Parse("#A4ACFF") : accentColor);
-            res["SuccessInkBrush"] = new SolidColorBrush(accent.IsGradient ? Color.Parse("#8CF0DF") : accentColor);
+            res["StatusActiveFgBrush"] = new SolidColorBrush(accent.IsGradient ? tintColor : accentColor);
+            res["SuccessInkBrush"] = new SolidColorBrush(Color.Parse("#34D399"));
 
             if (accent.IsGradient)
             {
-                res["TopPrismBrush"] = CreatePrismEdgeBrush(alpha: 0.90);
                 res["CardCoverPrimaryBrush"] = new LinearGradientBrush
                 {
                     StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
                     EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
                     GradientStops =
                     {
-                        new GradientStop(Color.Parse("#152527"), 0.0),
-                        new GradientStop(Color.Parse("#1B1C2E"), 0.52),
-                        new GradientStop(Color.Parse("#271A26"), 1.0)
+                        new GradientStop(Blend(Color.Parse("#151922"), Color.Parse("#1D3335"), 0.4 + 0.6 * intensity), 0.0),
+                        new GradientStop(Blend(Color.Parse("#161821"), Color.Parse("#20223A"), 0.4 + 0.6 * intensity), 0.52),
+                        new GradientStop(Blend(Color.Parse("#171822"), Color.Parse("#2F1E2E"), 0.4 + 0.6 * intensity), 1.0)
                     }
                 };
-                res["CardCoverAltBrush"] = new LinearGradientBrush
-                {
-                    StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-                    EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
-                    GradientStops =
-                    {
-                        new GradientStop(Color.Parse("#1A1B2C"), 0.0),
-                        new GradientStop(Color.Parse("#152426"), 1.0)
-                    }
-                };
+                res["CardCoverAltBrush"] = res["CardCoverPrimaryBrush"];
             }
             else if (accent.Id == "mono")
             {
-                res["TopPrismBrush"] = Brushes.Transparent;
-                res["CardCoverPrimaryBrush"] = new SolidColorBrush(Color.Parse("#1D1D24"));
-                res["CardCoverAltBrush"] = new SolidColorBrush(Color.Parse("#1B1B22"));
+                res["CardCoverPrimaryBrush"] = new SolidColorBrush(Color.Parse("#1C1E27"));
+                res["CardCoverAltBrush"] = new SolidColorBrush(Color.Parse("#1A1C24"));
             }
             else
             {
-                res["TopPrismBrush"] = CreateSolidAccentEdgeBrush(accentColor, alpha: 0.85);
-                var coverTint = Blend(Color.Parse("#17171E"), accentColor, 0.14);
-                var coverBase = Blend(Color.Parse("#15151B"), accentColor, 0.05);
+                var coverTint = Blend(Color.Parse("#171923"), accentColor, Lerp(0.05, 0.16, intensity));
+                var coverBase = Blend(Color.Parse("#151720"), accentColor, Lerp(0.02, 0.06, intensity));
                 res["CardCoverPrimaryBrush"] = new LinearGradientBrush
                 {
                     StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
@@ -240,86 +248,83 @@ public sealed class ThemeManager
                 res["CardCoverAltBrush"] = new SolidColorBrush(coverBase);
             }
 
-            res["CardTopSpecularBrush"] = new SolidColorBrush(Color.Parse("#14FFFFFF"));
+            res["CardTopSpecularBrush"] = new SolidColorBrush(Color.Parse("#12FFFFFF"));
             res["ModalBackdropBrush"] = new SolidColorBrush(Color.Parse("#88050608"));
         }
         else
         {
-            // Apple parchment light surface ladder with WCAG AA+ ink contrast
-            var stageBg = Color.Parse("#F4F5F8");
-            var surface2 = new SolidColorBrush(Color.Parse("#ECEEF3"));
-            var surfaceHover = new SolidColorBrush(Color.Parse("#E2E5EC"));
-            var subtle = new SolidColorBrush(Color.Parse("#E2E5EC"));
-            var strong = new SolidColorBrush(Color.Parse("#C7CDD9"));
+            // Calm eye-friendly Stone/Porcelain Light Theme (NO blinding pure #FFFFFF glare!)
+            var chromeBg = Color.Parse("#DCE0E8");
+            var stageBg = Color.Parse("#E5E8EF");
+            var surface2 = new SolidColorBrush(Color.Parse("#E0E4ED"));
+            var surfaceHover = new SolidColorBrush(Color.Parse("#D5DBE7"));
+            var subtle = new SolidColorBrush(Color.Parse("#CFD6E3"));
+            var strong = new SolidColorBrush(Color.Parse("#B5BFD1"));
 
-            res["WindowBackdropBrush"] = new SolidColorBrush(stageBg);
-            res["ShellRailBgBrush"] = new SolidColorBrush(Color.Parse("#FFFFFF"));
+            res["WindowBackdropBrush"] = new SolidColorBrush(chromeBg);
+            res["ShellRailBgBrush"] = new SolidColorBrush(chromeBg);
+            res["InnerRailBgBrush"] = new SolidColorBrush(Color.Parse("#DFE4EC"));
             res["StageBgBrush"] = new SolidColorBrush(stageBg);
-            res["SurfaceBrush"] = new SolidColorBrush(Color.Parse("#FFFFFF"));
+            res["SurfaceBrush"] = new SolidColorBrush(Color.Parse("#EFF1F6"));
             res["Surface2Brush"] = surface2;
             res["SurfaceHoverBrush"] = surfaceHover;
-            res["ModalSurfaceBrush"] = new SolidColorBrush(Color.Parse("#FFFFFF"));
+            res["ModalSurfaceBrush"] = new SolidColorBrush(Color.Parse("#F2F4F8"));
             res["GlassSubcardBgBrush"] = surface2;
+
+            var tintColor = accent.IsGradient ? ScaleAccentColor(Color.Parse("#5A62D6"), false, intensity) : accentColor;
+            res["NavActiveBgBrush"] = new SolidColorBrush(Blend(Color.Parse("#CFD6E4"), tintColor, Lerp(0.05, 0.18, intensity)));
+            res["NavActiveBorderBrush"] = new SolidColorBrush(WithAlpha(tintColor, Lerp(0.14, 0.34, intensity)));
+            res["NavActiveFgBrush"] = new SolidColorBrush(Color.Parse("#141822"));
+            res["PillActiveBgBrush"] = new SolidColorBrush(Color.Parse("#F3F5F9"));
+            res["PillActiveFgBrush"] = new SolidColorBrush(Color.Parse("#141822"));
 
             res["BorderSubtleBrush"] = subtle;
             res["BorderStrongBrush"] = strong;
             res["DividerBrush"] = subtle;
             res["VerticalDividerBrush"] = subtle;
 
-            res["PillTrackBgBrush"] = surface2;
+            res["PillTrackBgBrush"] = new SolidColorBrush(Color.Parse("#D9DFE9"));
             res["PillTrackBorderBrush"] = subtle;
             res["GlassControlBgBrush"] = surface2;
             res["GlassControlHoverBgBrush"] = surfaceHover;
             res["GlassControlBorderBrush"] = subtle;
 
-            res["InkPrimaryBrush"] = new SolidColorBrush(Color.Parse("#111318"));
-            res["InkSecondaryBrush"] = new SolidColorBrush(Color.Parse("#3E4554"));
-            res["InkMutedBrush"] = new SolidColorBrush(Color.Parse("#5C6578"));
-            res["ToggleOffBrush"] = new SolidColorBrush(Color.Parse("#CBD0DA"));
+            res["InkPrimaryBrush"] = new SolidColorBrush(Color.Parse("#161922"));
+            res["InkSecondaryBrush"] = new SolidColorBrush(Color.Parse("#3D4556"));
+            res["InkMutedBrush"] = new SolidColorBrush(Color.Parse("#5B6478"));
+            res["ToggleOffBrush"] = new SolidColorBrush(Color.Parse("#BDC5D4"));
             res["StatusActiveBgBrush"] = accent.IsGradient
-                ? new SolidColorBrush(Color.Parse("#E00E1015"))
+                ? new SolidColorBrush(Color.Parse("#DCE0EA"))
                 : new SolidColorBrush(accentSoft);
             res["StatusActiveFgBrush"] = accent.IsGradient
-                ? new SolidColorBrush(Color.Parse("#FFFFFF"))
+                ? new SolidColorBrush(Color.Parse("#1D2230"))
                 : new SolidColorBrush(accentColor);
-            res["SuccessInkBrush"] = new SolidColorBrush(accent.IsGradient ? Color.Parse("#0B0C10") : accentColor);
+            res["SuccessInkBrush"] = new SolidColorBrush(Color.Parse("#047857"));
 
             if (accent.IsGradient)
             {
-                res["TopPrismBrush"] = CreatePrismEdgeBrush(alpha: 1.0);
                 res["CardCoverPrimaryBrush"] = new LinearGradientBrush
                 {
                     StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
                     EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
                     GradientStops =
                     {
-                        new GradientStop(Color.Parse("#E8FAF6"), 0.0),
-                        new GradientStop(Color.Parse("#EEEDFF"), 0.52),
-                        new GradientStop(Color.Parse("#FCECF4"), 1.0)
+                        new GradientStop(Blend(Color.Parse("#E3E7EF"), Color.Parse("#D6ECE8"), 0.35 + 0.65 * intensity), 0.0),
+                        new GradientStop(Blend(Color.Parse("#E4E7F0"), Color.Parse("#DDDEEF"), 0.35 + 0.65 * intensity), 0.52),
+                        new GradientStop(Blend(Color.Parse("#E5E7EE"), Color.Parse("#ECDFEA"), 0.35 + 0.65 * intensity), 1.0)
                     }
                 };
-                res["CardCoverAltBrush"] = new LinearGradientBrush
-                {
-                    StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-                    EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
-                    GradientStops =
-                    {
-                        new GradientStop(Color.Parse("#EFF0FF"), 0.0),
-                        new GradientStop(Color.Parse("#E7F9F5"), 1.0)
-                    }
-                };
+                res["CardCoverAltBrush"] = res["CardCoverPrimaryBrush"];
             }
             else if (accent.Id == "mono")
             {
-                res["TopPrismBrush"] = Brushes.Transparent;
-                res["CardCoverPrimaryBrush"] = new SolidColorBrush(Color.Parse("#EFF1F5"));
-                res["CardCoverAltBrush"] = new SolidColorBrush(Color.Parse("#EAECEF"));
+                res["CardCoverPrimaryBrush"] = new SolidColorBrush(Color.Parse("#E4E7EF"));
+                res["CardCoverAltBrush"] = new SolidColorBrush(Color.Parse("#DFE3EC"));
             }
             else
             {
-                res["TopPrismBrush"] = CreateSolidAccentEdgeBrush(accentColor, alpha: 0.90);
-                var coverTint = Blend(Color.Parse("#F7F8FB"), accentColor, 0.12);
-                var coverSoft = Blend(Color.Parse("#F9FAFC"), accentColor, 0.04);
+                var coverTint = Blend(Color.Parse("#E6E9F0"), accentColor, Lerp(0.04, 0.14, intensity));
+                var coverSoft = Blend(Color.Parse("#E9ECF2"), accentColor, Lerp(0.02, 0.05, intensity));
                 res["CardCoverPrimaryBrush"] = new LinearGradientBrush
                 {
                     StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
@@ -333,7 +338,7 @@ public sealed class ThemeManager
                 res["CardCoverAltBrush"] = new SolidColorBrush(coverSoft);
             }
 
-            res["CardTopSpecularBrush"] = new SolidColorBrush(Color.Parse("#E6FFFFFF"));
+            res["CardTopSpecularBrush"] = new SolidColorBrush(Color.Parse("#80FFFFFF"));
             res["ModalBackdropBrush"] = new SolidColorBrush(Color.Parse("#70080A0F"));
         }
     }
@@ -342,33 +347,32 @@ public sealed class ThemeManager
         IResourceDictionary res,
         AccentPalette accent,
         bool isDarkGlass,
-        double density)
+        double density,
+        double intensity)
     {
         // Single unified Apple-style Liquid Glass curve:
-        // d = 0.0 -> crystal clear blown glass (crisp edge sheen, translucent dark/light veil for readability)
-        // d = 0.55 -> balanced rich Liquid Glass
-        // d = 1.0 -> deep obsidian / dense porcelain frosted glass (90-95% peak opacity for effortless contrast)
         var d = Math.Clamp(density, 0.0, 1.0);
-        // Gentle ease-in-out curve so mid-to-high slider positions deliver rich deep frosting without losing low-end clarity
         var frost = Math.Pow(d, 0.88);
         var sheen = Lerp(0.86, 0.42, d);
-        var tintMix = Lerp(0.04, 0.10, d);
+        var tintMix = Lerp(0.03, 0.09, d) * (0.35 + 0.65 * intensity);
 
-        var accentColor = Color.Parse(isDarkGlass ? accent.DarkHex : accent.LightHex);
-        var accentFg = Color.Parse(isDarkGlass ? accent.DarkFgHex : accent.LightFgHex);
-        var glassTintColor = accent.IsGradient ? Color.Parse("#9AA2FF") : accentColor;
+        var rawAccent = Color.Parse(isDarkGlass ? accent.DarkHex : accent.LightHex);
+        var accentColor = accent.Id == "mono" ? rawAccent : ScaleAccentColor(rawAccent, isDarkGlass, intensity);
+        var accentFg = accent.Id == "mono" ? Color.Parse(isDarkGlass ? accent.DarkFgHex : accent.LightFgHex) : PickContrastForeground(accentColor);
+        var glassTintColor = accent.IsGradient ? ScaleAccentColor(Color.Parse("#8A93F6"), isDarkGlass, intensity) : accentColor;
 
         // Window backdrop MUST stay transparent so real Windows DWM AcrylicBlur shows through cleanly
         res["WindowBackdropBrush"] = Brushes.Transparent;
+        res["TopPrismBrush"] = Brushes.Transparent;
 
         res["AccentColor"] = accentColor;
-        res["AccentBrush"] = new SolidColorBrush(accent.IsGradient ? Color.Parse(isDarkGlass ? "#A4ACFF" : "#6D74F6") : accentColor);
+        res["AccentBrush"] = new SolidColorBrush(accent.IsGradient ? ScaleAccentColor(Color.Parse(isDarkGlass ? "#9AA2FA" : "#5D65DC"), isDarkGlass, intensity) : accentColor);
         res["AccentForegroundBrush"] = new SolidColorBrush(accentFg);
-        res["AccentSoftBrush"] = new SolidColorBrush(WithAlpha(accentColor, isDarkGlass ? 0.26 : 0.18));
+        res["AccentSoftBrush"] = new SolidColorBrush(WithAlpha(accentColor, isDarkGlass ? Lerp(0.14, 0.26, intensity) : Lerp(0.10, 0.20, intensity)));
 
-        // Translucent glossy Liquid Glass primary capsules (soft top sheen -> velvety core -> delicate bounce)
-        var primaryFill = CreateGlassPrimaryBrush(accent, accentColor, isDarkGlass, frost, hover: false);
-        var primaryHoverFill = CreateGlassPrimaryBrush(accent, accentColor, isDarkGlass, frost, hover: true);
+        // Translucent glossy Liquid Glass primary capsules
+        var primaryFill = CreateGlassPrimaryBrush(accent, accentColor, isDarkGlass, frost, hover: false, intensity);
+        var primaryHoverFill = CreateGlassPrimaryBrush(accent, accentColor, isDarkGlass, frost, hover: true, intensity);
         var primaryFg = new SolidColorBrush(accent.IsGradient ? Colors.White : accentFg);
 
         res["PrimaryButtonBgBrush"] = primaryFill;
@@ -379,10 +383,14 @@ public sealed class ThemeManager
             mid: WithAlpha(Colors.White, isDarkGlass ? 0.05 : 0.18),
             bottomRight: WithAlpha(accent.IsGradient ? Color.Parse("#D0D4FF") : Colors.White, isDarkGlass ? 0.12 : 0.34));
 
-        res["PillActiveBgBrush"] = primaryFill;
-        res["PillActiveFgBrush"] = primaryFg;
-        res["NavActiveBgBrush"] = primaryFill;
-        res["NavActiveFgBrush"] = primaryFg;
+        // Calm tinted glass nav & pill active states (NO loud neon slabs over glass!)
+        res["NavActiveBgBrush"] = new SolidColorBrush(WithAlpha(Blend(isDarkGlass ? Color.Parse("#1F2636") : Color.Parse("#D8DFEC"), glassTintColor, Lerp(0.12, 0.32, intensity)), isDarkGlass ? 0.68 : 0.78));
+        res["NavActiveBorderBrush"] = new SolidColorBrush(WithAlpha(isDarkGlass ? Colors.White : glassTintColor, isDarkGlass ? 0.18 : 0.30));
+        res["NavActiveFgBrush"] = new SolidColorBrush(isDarkGlass ? Color.Parse("#F6F8FC") : Color.Parse("#0C101B"));
+        res["PillActiveBgBrush"] = new SolidColorBrush(WithAlpha(Blend(isDarkGlass ? Color.Parse("#242C40") : Colors.White, glassTintColor, Lerp(0.08, 0.24, intensity)), isDarkGlass ? 0.78 : 0.90));
+        res["PillActiveFgBrush"] = new SolidColorBrush(isDarkGlass ? Color.Parse("#F6F8FC") : Color.Parse("#0C101B"));
+        res["InnerRailBgBrush"] = new SolidColorBrush(WithAlpha(isDarkGlass ? Color.Parse("#0B0E15") : Color.Parse("#E9EEF7"), Lerp(0.18, 0.72, frost)));
+
         res["ToggleOnBrush"] = primaryFill;
         res["ToggleThumbOnBrush"] = CreateGlassThumbBrush(accent, isDarkGlass, isOn: true);
         res["ToggleThumbBgBrush"] = CreateGlassThumbBrush(accent, isDarkGlass, isOn: false);
@@ -691,7 +699,8 @@ public sealed class ThemeManager
         Color accentColor,
         bool isDarkGlass,
         double density,
-        bool hover)
+        bool hover,
+        double intensity)
     {
         var baseAlpha = Lerp(0.72, 0.90, density) + (hover ? 0.08 : 0.0);
         baseAlpha = Math.Clamp(baseAlpha, 0.0, 0.97);
@@ -700,9 +709,9 @@ public sealed class ThemeManager
         {
             if (isDarkGlass)
             {
-                var c1 = Blend(Color.Parse("#4F7BF5"), Colors.White, hover ? 0.22 : 0.12);
-                var c2 = Color.Parse("#846BF5");
-                var c3 = Blend(Color.Parse("#BF6AD4"), Colors.White, hover ? 0.14 : 0.04);
+                var c1 = ScaleAccentColor(Blend(Color.Parse("#4F7BF5"), Colors.White, hover ? 0.18 : 0.08), true, intensity);
+                var c2 = ScaleAccentColor(Color.Parse("#7B68EE"), true, intensity);
+                var c3 = ScaleAccentColor(Blend(Color.Parse("#B466CC"), Colors.White, hover ? 0.12 : 0.04), true, intensity);
                 return new LinearGradientBrush
                 {
                     StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
@@ -866,19 +875,44 @@ public sealed class ThemeManager
         };
     }
 
-    private static LinearGradientBrush CreateDarkPrismActionBrush()
+    private static LinearGradientBrush CreateDarkPrismActionBrush(double intensity)
     {
+        var c1 = ScaleAccentColor(Color.Parse("#4E6CE6"), true, intensity);
+        var c2 = ScaleAccentColor(Color.Parse("#7C65E8"), true, intensity);
+        var c3 = ScaleAccentColor(Color.Parse("#B262CA"), true, intensity);
         return new LinearGradientBrush
         {
             StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
             EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
             GradientStops =
             {
-                new GradientStop(Color.Parse("#5570F6"), 0.0),
-                new GradientStop(Color.Parse("#8B6FF7"), 0.55),
-                new GradientStop(Color.Parse("#C06CD6"), 1.0)
+                new GradientStop(c1, 0.0),
+                new GradientStop(c2, 0.55),
+                new GradientStop(c3, 1.0)
             }
         };
+    }
+
+    private static Color ScaleAccentColor(Color raw, bool isDark, double intensity)
+    {
+        var t = Math.Clamp(intensity, 0.0, 1.0);
+        // Calm slate anchor at 0%, refined muted hue at 60% default, full palette at 100%
+        var neutral = isDark ? Color.Parse("#424A5C") : Color.Parse("#3B4354");
+        var mix = Lerp(0.18, 1.0, t);
+        var scaled = Blend(neutral, raw, mix);
+        // Also gently tame excessive luminance at lower intensities so buttons never glow harshly on dark chrome
+        if (isDark && t < 0.85)
+        {
+            var calmDark = Blend(scaled, Color.Parse("#141822"), (0.85 - t) * 0.16);
+            return calmDark;
+        }
+        return scaled;
+    }
+
+    private static Color PickContrastForeground(Color bg)
+    {
+        var lum = (0.299 * bg.R + 0.587 * bg.G + 0.114 * bg.B) / 255.0;
+        return lum > 0.62 ? Color.Parse("#0B0D12") : Colors.White;
     }
 
     private static LinearGradientBrush CreateGlassRimBrush(Color topLeft, Color mid, Color bottomRight)

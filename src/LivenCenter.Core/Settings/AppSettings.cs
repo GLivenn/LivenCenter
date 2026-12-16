@@ -37,6 +37,12 @@ public sealed class AppSettings
     public string AccentId { get; set; } = "prism";
 
     /// <summary>
+    /// Accent color saturation/intensity from 0.0 (calm muted neutral) to 1.0 (vivid full saturation).
+    /// Defaults to 0.60 for comfortable, eye-friendly desktop contrast.
+    /// </summary>
+    public double AccentIntensity { get; set; } = 0.60;
+
+    /// <summary>
     /// Light or Dark glass variant when ThemeMode == LiquidGlass.
     /// </summary>
     public LiquidGlassTone GlassTone { get; set; } = LiquidGlassTone.Dark;
