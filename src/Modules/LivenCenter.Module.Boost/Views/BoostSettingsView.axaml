@@ -49,24 +49,5 @@
       </StackPanel>
     </Border>
 
-    <!-- Windows Update Pause Duration -->
-    <Border Classes="settings-card">
-      <StackPanel Spacing="14">
-        <TextBlock Text="Пауза обновлений Windows" Classes="h2" />
-        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
-          <TextBlock Grid.Column="0"
-                     Text="Срок официальной паузы (дней, от 7 до 365)"
-                     Classes="body"
-                     Foreground="{DynamicResource InkPrimaryBrush}"
-                     VerticalAlignment="Center"
-                     Margin="0,0,16,0" />
-          <NumericUpDown Grid.Column="1"
-                         Minimum="7" Maximum="365" Increment="30"
-                         Value="{Binding WindowsUpdatePauseDays, Mode=TwoWay}"
-                         Width="124" />
-        </Grid>
-      </StackPanel>
-    </Border>
-
   </StackPanel>
 </UserControl>

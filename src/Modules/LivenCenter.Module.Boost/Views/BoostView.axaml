@@ -63,6 +63,34 @@
             </StackPanel>
           </Grid>
 
+          <!-- Inline Windows Update Pause Duration, Remaining Days & 1-Click Renew -->
+          <WrapPanel IsVisible="{Binding IsWindowsUpdatePauseTweak}" Orientation="Horizontal" Margin="38,2,0,0" VerticalAlignment="Center">
+            <Border IsVisible="{Binding HasWuPauseRemainingBadge}" Background="{Binding WuPauseRemainingBgBrush}"
+                    CornerRadius="7" Padding="10,5" Margin="0,2,10,2" VerticalAlignment="Center">
+              <TextBlock Text="{Binding WuPauseRemainingText}" FontSize="12" FontWeight="SemiBold"
+                         Foreground="{Binding WuPauseRemainingFgBrush}" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2,10,2" VerticalAlignment="Center">
+              <TextBlock Text="{Binding WuPauseDurationLabel}" Classes="caption" VerticalAlignment="Center" />
+              <ComboBox Classes="monolith-combo"
+                        ItemsSource="{Binding #BoostRoot.DataContext.WuPauseDurationOptions}"
+                        SelectedItem="{Binding #BoostRoot.DataContext.SelectedWuPauseDuration, Mode=TwoWay}"
+                        IsEnabled="{Binding IsSupportedOnThisPc}"
+                        Height="30" MinWidth="112" Padding="10,0" FontSize="12" VerticalAlignment="Center">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:WuPauseDurationOption">
+                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <Button IsVisible="{Binding ShowWuPauseRenewButton}"
+                    Classes="secondary" Height="30" Padding="12,0" FontSize="12" Margin="0,2,0,2" VerticalAlignment="Center"
+                    Command="{Binding #BoostRoot.DataContext.RenewWindowsUpdatePauseCommand}"
+                    IsEnabled="{Binding #BoostRoot.DataContext.CanInteract}"
+                    Content="{Binding WuPauseRenewLabel}" />
+          </WrapPanel>
+
           <!-- Clean Borderless Red Hardware Risk Text (AMD X3D / Laptop) -->
           <Grid IsVisible="{Binding HasHardwareNotice}" ColumnDefinitions="Auto,*" Margin="38,0,0,0">
             <Path Grid.Column="0" Data="M12 3L21 19H3L12 3ZM12 9V13M12 16.5V16.6"
@@ -140,6 +168,34 @@
               <TextBlock Text="{Binding CurrentStatusText}" Foreground="{Binding CurrentStatusBrush}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" />
             </StackPanel>
           </Grid>
+
+          <!-- Inline Windows Update Pause controls inside Global Search results too -->
+          <WrapPanel IsVisible="{Binding IsWindowsUpdatePauseTweak}" Orientation="Horizontal" Margin="38,2,0,0" VerticalAlignment="Center">
+            <Border IsVisible="{Binding HasWuPauseRemainingBadge}" Background="{Binding WuPauseRemainingBgBrush}"
+                    CornerRadius="7" Padding="10,5" Margin="0,2,10,2" VerticalAlignment="Center">
+              <TextBlock Text="{Binding WuPauseRemainingText}" FontSize="12" FontWeight="SemiBold"
+                         Foreground="{Binding WuPauseRemainingFgBrush}" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2,10,2" VerticalAlignment="Center">
+              <TextBlock Text="{Binding WuPauseDurationLabel}" Classes="caption" VerticalAlignment="Center" />
+              <ComboBox Classes="monolith-combo"
+                        ItemsSource="{Binding #BoostRoot.DataContext.WuPauseDurationOptions}"
+                        SelectedItem="{Binding #BoostRoot.DataContext.SelectedWuPauseDuration, Mode=TwoWay}"
+                        IsEnabled="{Binding IsSupportedOnThisPc}"
+                        Height="30" MinWidth="112" Padding="10,0" FontSize="12" VerticalAlignment="Center">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:WuPauseDurationOption">
+                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+            <Button IsVisible="{Binding ShowWuPauseRenewButton}"
+                    Classes="secondary" Height="30" Padding="12,0" FontSize="12" Margin="0,2,0,2" VerticalAlignment="Center"
+                    Command="{Binding #BoostRoot.DataContext.RenewWindowsUpdatePauseCommand}"
+                    IsEnabled="{Binding #BoostRoot.DataContext.CanInteract}"
+                    Content="{Binding WuPauseRenewLabel}" />
+          </WrapPanel>
 
           <StackPanel IsVisible="{Binding IsExpanded}" Spacing="10" Margin="38,2,0,2">
             <Border Classes="glass-divider-h" Opacity="0.6" />

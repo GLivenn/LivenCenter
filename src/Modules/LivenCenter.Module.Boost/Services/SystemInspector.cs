@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Text.RegularExpressions;
@@ -373,10 +374,18 @@ public sealed partial class SystemInspector
         info.IsPcieUsbPowerSavingDisabled = pcieVal == 0 && usbVal == 0;
 
         // Real probe for Windows Update Pause (future expiry date OR AUOptions == 2)
-        var pauseExpiryRaw = ReadRegistryString("HKLM", @"SOFTWARE\Microsoft\WindowsUpdate\UX\Settings", "PauseUpdatesExpiryTime");
+        var pauseExpiryRaw = ReadRegistryString("HKLM", @"SOFTWARE\Microsoft\WindowsUpdate\UX\Settings", "PauseUpdatesExpiryTime")
+            ?? ReadRegistryString("HKLM", @"SOFTWARE\Microsoft\WindowsUpdate\UX\Settings", "PauseQualityUpdatesEndTime")
+            ?? ReadRegistryString("HKLM", @"SOFTWARE\Microsoft\WindowsUpdate\UX\Settings", "PauseFeatureUpdatesEndTime");
         var auOpts = ReadRegistryDWord("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "AUOptions");
+        if (!string.IsNullOrWhiteSpace(pauseExpiryRaw) &&
+            DateTimeOffset.TryParse(pauseExpiryRaw, CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var parsedExp))
+        {
+            info.WindowsUpdatePauseExpiryUtc = parsedExp.UtcDateTime;
+        }
         info.IsWindowsUpdatePaused =
-            (DateTime.TryParse(pauseExpiryRaw, out var expUtc) && expUtc.ToUniversalTime() > DateTime.UtcNow) ||
+            (info.WindowsUpdatePauseExpiryUtc.HasValue && info.WindowsUpdatePauseExpiryUtc.Value > DateTime.UtcNow) ||
             auOpts == 2;
 
         // Real probe for Windows Defender availability & Quiet tuning

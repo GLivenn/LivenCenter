@@ -11,6 +11,11 @@ using LivenCenter.SDK;
 
 namespace LivenCenter.Module.Boost.ViewModels;
 
+public sealed record WuPauseDurationOption(int Days, string Label)
+{
+    public override string ToString() => Label;
+}
+
 public sealed class TweakItemViewModel : INotifyPropertyChanged
 {
     private bool _isCurrentlyApplied;
@@ -233,6 +238,41 @@ public sealed class TweakItemViewModel : INotifyPropertyChanged
         }
     }
 
+    public bool IsWindowsUpdatePauseTweak => Def.Id == "pause-windows-updates";
+    public bool ShowWuPauseRenewButton => IsWindowsUpdatePauseTweak && _isSupported && _isCurrentlyApplied;
+    public bool HasWuPauseRemainingBadge => IsWindowsUpdatePauseTweak && _isCurrentlyApplied;
+    public bool IsWuPauseActiveWithDate => _env.WindowsUpdatePauseExpiryUtc.HasValue && _env.WindowsUpdatePauseExpiryUtc.Value > DateTime.UtcNow;
+
+    public string WuPauseRemainingText
+    {
+        get
+        {
+            if (IsWuPauseActiveWithDate)
+            {
+                var expUtc = _env.WindowsUpdatePauseExpiryUtc!.Value;
+                var expLocal = expUtc.ToLocalTime();
+                var daysLeft = Math.Max(1, (int)Math.Ceiling((expUtc - DateTime.UtcNow).TotalDays));
+                return _isEn
+                    ? $"{daysLeft} d left (until {expLocal:yyyy-MM-dd})"
+                    : $"Осталось: {daysLeft} дн. (до {expLocal:dd.MM.yyyy})";
+            }
+            return _isEn
+                ? "Pause date expired — renew below"
+                : "Срок паузы истёк — можно продлить";
+        }
+    }
+
+    public IBrush WuPauseRemainingBgBrush => IsWuPauseActiveWithDate
+        ? new SolidColorBrush(Color.Parse("#1A10B981"))
+        : new SolidColorBrush(Color.Parse("#1FF59E0B"));
+
+    public IBrush WuPauseRemainingFgBrush => IsWuPauseActiveWithDate
+        ? new SolidColorBrush(Color.Parse("#10B981"))
+        : new SolidColorBrush(Color.Parse("#F59E0B"));
+
+    public string WuPauseDurationLabel => _isEn ? "Pause duration:" : "Срок паузы:";
+    public string WuPauseRenewLabel => _isEn ? "Renew" : "Продлить";
+
     public bool ShowAppliedBadge => false; // Status is shown cleanly once on the right under the switch (no duplicate!)
     public string AppliedBadgeText => _isEn ? "✓ Applied" : "✓ Применено";
 
@@ -250,6 +290,11 @@ public sealed class TweakItemViewModel : INotifyPropertyChanged
                 OnPropertyChanged(nameof(ShowAppliedBadge));
                 OnPropertyChanged(nameof(HasPendingChange));
                 OnPropertyChanged(nameof(PendingActionText));
+                OnPropertyChanged(nameof(ShowWuPauseRenewButton));
+                OnPropertyChanged(nameof(HasWuPauseRemainingBadge));
+                OnPropertyChanged(nameof(WuPauseRemainingText));
+                OnPropertyChanged(nameof(WuPauseRemainingBgBrush));
+                OnPropertyChanged(nameof(WuPauseRemainingFgBrush));
             }
         }
     }
@@ -1330,7 +1375,44 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public int WindowsUpdatePauseDays
     {
         get => _configStore.Config.WindowsUpdatePauseDays;
-        set { var c = Math.Clamp(value, 7, 365); if (_configStore.Config.WindowsUpdatePauseDays != c) { _configStore.Config.WindowsUpdatePauseDays = c; _configStore.SaveConfig(); OnPropertyChanged(); } }
+        set
+        {
+            var c = Math.Clamp(value, 7, 365);
+            if (_configStore.Config.WindowsUpdatePauseDays != c)
+            {
+                _configStore.Config.WindowsUpdatePauseDays = c;
+                _configStore.SaveConfig();
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(SelectedWuPauseDuration));
+            }
+        }
+    }
+
+    public ObservableCollection<WuPauseDurationOption> WuPauseDurationOptions { get; } = new();
+
+    public WuPauseDurationOption? SelectedWuPauseDuration
+    {
+        get => WuPauseDurationOptions.FirstOrDefault(o => o.Days == WindowsUpdatePauseDays)
+               ?? WuPauseDurationOptions.LastOrDefault();
+        set
+        {
+            if (value != null && value.Days != WindowsUpdatePauseDays)
+            {
+                WindowsUpdatePauseDays = value.Days;
+            }
+        }
+    }
+
+    private void RebuildWuPauseOptions()
+    {
+        WuPauseDurationOptions.Clear();
+        WuPauseDurationOptions.Add(new WuPauseDurationOption(30, IsEn ? "30 days" : "30 дней"));
+        WuPauseDurationOptions.Add(new WuPauseDurationOption(90, IsEn ? "90 days" : "90 дней"));
+        WuPauseDurationOptions.Add(new WuPauseDurationOption(180, IsEn ? "180 days" : "180 дней"));
+        WuPauseDurationOptions.Add(new WuPauseDurationOption(365, IsEn ? "365 days" : "365 дней"));
+        if (!WuPauseDurationOptions.Any(o => o.Days == WindowsUpdatePauseDays))
+            _configStore.Config.WindowsUpdatePauseDays = 365;
+        OnPropertyChanged(nameof(SelectedWuPauseDuration));
     }
 
     // Sidebar Section Group Eyebrows (Hick's Law grouping: 9 items -> 3 clear mental buckets)
@@ -1491,6 +1573,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public ICommand SelectOptimalAppxCommand { get; }
     public ICommand RemoveSelectedAppxCommand { get; }
     public ICommand RunFixCommand { get; }
+    public ICommand RenewWindowsUpdatePauseCommand { get; }
     public ICommand CreateRestorePointCommand { get; }
     public ICommand RollbackSnapshotCommand { get; }
     public ICommand DeleteSnapshotCommand { get; }
@@ -1562,13 +1645,15 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         SelectOptimalAppxCommand = new SimpleCommand(_ => SelectOptimalAppx());
         RemoveSelectedAppxCommand = new SimpleCommand(_ => _ = RemoveSelectedAppxAsync());
         RunFixCommand = new SimpleCommand(p => { if (p is string fixId) _ = RunFixAsync(fixId); });
+        RenewWindowsUpdatePauseCommand = new SimpleCommand(_ => _ = RenewWindowsUpdatePauseAsync());
         CreateRestorePointCommand = new SimpleCommand(_ => _ = CreateRestorePointNowAsync());
         RollbackSnapshotCommand = new SimpleCommand(p => { if (p is SnapshotItemViewModel snapVm) _ = RollbackSnapshotAsync(snapVm); });
         DeleteSnapshotCommand = new SimpleCommand(p => { if (p is SnapshotItemViewModel snapVm) { _configStore.DeleteSnapshot(snapVm.Id); ReloadSnapshots(); } });
         OpenModuleSettingsCommand = new SimpleCommand(_ => _host.RequestOpenModuleSettings());
 
-        _host.LanguageChanged += (_, _) => Dispatcher.UIThread.Post(RefreshLocalization);
+        _host.LanguageChanged += (_, _) => Dispatcher.UIThread.Post(() => { RebuildWuPauseOptions(); RefreshLocalization(); });
 
+        RebuildWuPauseOptions();
         foreach (var f in TweakCatalog.AllFixes)
             _allFixes.Add(new FixItemViewModel(f, IsEn));
         RebuildVisibleFixes();
@@ -2659,6 +2744,91 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
                     ApplyHasErrors = true;
                     ApplyLogLines.Add($"[{DateTime.Now:HH:mm:ss}]  ! {res.Message}");
                     ApplyOverlayTitle = IsEn ? "Repair warning" : "Ошибка выполнения";
+                    ApplyOverlaySubtitle = res.Message;
+                    SetStatus(res.Message, isError: true);
+                }
+                IsApplyFinished = true;
+                OnPropertyChanged(nameof(CanRevertLastApply));
+            });
+        }
+        finally
+        {
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                IsApplyInProgress = false;
+                IsBusy = false;
+            });
+        }
+    }
+
+    private async Task RenewWindowsUpdatePauseAsync()
+    {
+        if (IsBusy) return;
+        var pauseDef = TweakCatalog.All.FirstOrDefault(t => t.Id == "pause-windows-updates");
+        if (pauseDef == null) return;
+
+        IsBusy = true;
+        _lastAppliedSnapshot = null;
+        _lastApplyReverted = false;
+        ApplyLogLines.Clear();
+        ApplyHasErrors = false;
+        IsApplyFinished = false;
+        IsApplyInProgress = true;
+        ApplyOverlayProgress = 10;
+        var days = WindowsUpdatePauseDays;
+        ApplyOverlayTitle = IsEn ? "Renewing Windows Update pause..." : "Продление паузы обновлений Windows...";
+        ApplyOverlaySubtitle = IsEn ? $"Extending official pause for {days} days" : $"Обновление срока официальной паузы на {days} дн.";
+        IsApplyOverlayOpen = true;
+        AppendApplyLog(12, ApplyOverlaySubtitle);
+
+        try
+        {
+            var (res, _) = await _engine.ApplyChangesAsync(
+                new[] { (pauseDef, true) },
+                _env,
+                newWin32PrioritySeparation: null,
+                createRestorePoint: false,
+                saveRollbackSnapshot: false,
+                wuPauseDays: days,
+                isEn: IsEn,
+                onProgress: AppendApplyLog).ConfigureAwait(false);
+
+            if (res.WasCancelledByUser)
+            {
+                await Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    IsApplyInProgress = false;
+                    IsApplyOverlayOpen = false;
+                    SetStatus(IsEn ? "Cancelled (UAC declined)." : "Отменено (UAC отклонён).", isError: false);
+                });
+                return;
+            }
+
+            await RefreshAllAsync(manageBusy: false).ConfigureAwait(false);
+
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                ApplyOverlayProgress = 100;
+                IsApplyInProgress = false;
+                if (res.Success)
+                {
+                    ApplyHasErrors = false;
+                    var expText = _env.WindowsUpdatePauseExpiryUtc.HasValue
+                        ? _env.WindowsUpdatePauseExpiryUtc.Value.ToLocalTime().ToString(IsEn ? "yyyy-MM-dd" : "dd.MM.yyyy")
+                        : $"+{days}d";
+                    var okMsg = IsEn
+                        ? $"Windows Update pause renewed until {expText}"
+                        : $"Пауза обновлений продлена до {expText}";
+                    ApplyLogLines.Add($"[{DateTime.Now:HH:mm:ss}]  ✓ {okMsg}");
+                    ApplyOverlayTitle = IsEn ? "Applied" : "Применено";
+                    ApplyOverlaySubtitle = okMsg;
+                    SetStatus(okMsg, isError: false);
+                }
+                else
+                {
+                    ApplyHasErrors = true;
+                    ApplyLogLines.Add($"[{DateTime.Now:HH:mm:ss}]  ! {res.Message}");
+                    ApplyOverlayTitle = IsEn ? "Completed with warnings" : "Выполнено с замечаниями";
                     ApplyOverlaySubtitle = res.Message;
                     SetStatus(res.Message, isError: true);
                 }

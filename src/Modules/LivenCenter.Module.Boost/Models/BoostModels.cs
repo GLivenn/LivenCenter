@@ -179,6 +179,7 @@ public sealed class SystemEnvironmentInfo
     public bool IsPcieUsbPowerSavingDisabled { get; set; }
     public bool IsHibernationEnabled { get; set; }
     public bool IsWindowsUpdatePaused { get; set; }
+    public DateTime? WindowsUpdatePauseExpiryUtc { get; set; }
     public bool IsDefenderServicePresent { get; set; }
     public bool IsDefenderQuietApplied { get; set; }
     public bool HasPhysicalNicPowerSavingProps { get; set; }
