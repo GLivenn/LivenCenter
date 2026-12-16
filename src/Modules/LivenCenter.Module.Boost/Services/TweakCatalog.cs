@@ -303,28 +303,6 @@ public static class TweakCatalog
             },
             new()
             {
-                Id = "disable-transparency",
-                Group = BoostSectionGroup.GamingInput,
-                IconKey = "layers",
-                SubGroupRu = "Мышь, ввод и интерфейс",
-                SubGroupEn = "Mouse, Input & Interface",
-                TitleRu = "Отключить системную прозрачность (Acrylic / Mica)",
-                TitleEn = "Disable Windows Transparency Effects (Acrylic / Mica)",
-                DescriptionRu = "Отключает фоновое размытие панели задач, меню «Пуск» и системных окон Windows, снижая нагрузку на композитор DWM и GPU.",
-                DescriptionEn = "Turns off background blur on the taskbar, Start menu, and Windows panels to reduce DWM compositor GPU overhead.",
-                WhatBreaksRu = "Панель задач и меню «Пуск» станут непрозрачными без эффекта размытия.",
-                WhatBreaksEn = "Taskbar and Start menu become solid without blur effects.",
-                Impact = BoostImpactLevel.Low,
-                ImpactTagRu = "GPU / UI",
-                ImpactTagEn = "GPU / UI",
-                Risk = BoostRiskLevel.Safe,
-                Operations = new[]
-                {
-                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize", "EnableTransparency", 0, 1)
-                }
-            },
-            new()
-            {
                 Id = "disable-notifications",
                 Group = BoostSectionGroup.GamingInput,
                 IconKey = "bell-off",
@@ -353,10 +331,10 @@ public static class TweakCatalog
                 IconKey = "zap",
                 SubGroupRu = "Рабочий стол и окна",
                 SubGroupEn = "Desktop & Windows",
-                TitleRu = "Убрать задержку раскрытия меню",
-                TitleEn = "Remove Menu Show Delay",
-                DescriptionRu = "Уменьшает стандартную искусственную задержку раскрытия подменю Windows с 400 мс до 20 мс.",
-                DescriptionEn = "Reduces artificial Windows submenu delay from 400ms to 20ms for instant navigation.",
+                TitleRu = "Убрать задержку классических меню (Win32)",
+                TitleEn = "Remove Classic Menu Show Delay (Win32)",
+                DescriptionRu = "Уменьшает стандартную задержку раскрытия подменю в классическом контекстном меню и Win32-приложениях с 400 мс до 20 мс.",
+                DescriptionEn = "Reduces submenu popup delay in the classic right-click context menu and Win32 apps from 400ms to 20ms.",
                 WhatBreaksRu = "Ничего.",
                 WhatBreaksEn = "Nothing.",
                 Impact = BoostImpactLevel.Low,
@@ -1623,100 +1601,54 @@ public static class TweakCatalog
                 Risk = BoostRiskLevel.Safe,
                 Operations = new[]
                 {
-                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarGlomLevel", 2, 0)
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarGlomLevel", 2, 0),
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "MMTaskbarGlomLevel", 2, 0)
                 }
             },
             new()
             {
-                Id = "ui-start-more-pins",
+                Id = "ui-taskbar-hide-copilot",
                 Group = BoostSectionGroup.Interface,
-                IconKey = "menu",
-                SubGroupRu = "Меню Пуск",
-                SubGroupEn = "Start Menu",
-                TitleRu = "Режим «Больше закреплений» в меню «Пуск»",
-                TitleEn = "Start Menu Layout: More Pins",
-                DescriptionRu = "Увеличивает область закреплённых приложений в меню «Пуск» Windows 11 и сжимает блок рекомендаций.",
-                DescriptionEn = "Expands the pinned apps area in Windows 11 Start Menu and shrinks the recommendations area.",
-                WhatBreaksRu = "Ничего — штатный режим компоновки меню «Пуск».",
-                WhatBreaksEn = "Nothing — standard Windows 11 Start layout option.",
+                IconKey = "bot",
+                SubGroupRu = "Панель задач",
+                SubGroupEn = "Taskbar",
+                TitleRu = "Скрыть кнопку Copilot на панели задач",
+                TitleEn = "Hide Copilot Button on Taskbar",
+                DescriptionRu = "Убирает системную кнопку Windows Copilot с панели задач.",
+                DescriptionEn = "Removes the Windows Copilot button from the taskbar.",
+                WhatBreaksRu = "Исчезнет кнопка Copilot на панели задач.",
+                WhatBreaksEn = "Hides the Copilot button on the taskbar.",
                 Impact = BoostImpactLevel.Low,
-                ImpactTagRu = "Меню Пуск",
-                ImpactTagEn = "Start Menu",
+                ImpactTagRu = "Панель задач",
+                ImpactTagEn = "Taskbar",
+                Risk = BoostRiskLevel.Safe,
+                MinBuild = 22621,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowCopilotButton", 0, 1)
+                }
+            },
+            new()
+            {
+                Id = "ui-taskbar-hide-showdesktop",
+                Group = BoostSectionGroup.Interface,
+                IconKey = "layout",
+                SubGroupRu = "Панель задач",
+                SubGroupEn = "Taskbar",
+                TitleRu = "Отключить «Свернуть все окна» в углу панели задач",
+                TitleEn = "Disable 'Show Desktop' Far-Corner Click",
+                DescriptionRu = "Отключает случайное сворачивание всех окон при клике в самый правый край панели задач (Win+D продолжает работать).",
+                DescriptionEn = "Prevents accidental minimizing of all windows when clicking the far-right taskbar corner (Win+D still works).",
+                WhatBreaksRu = "Клик по крайнему правому углу панели задач перестанет сворачивать окна.",
+                WhatBreaksEn = "Clicking the far-right corner of the taskbar will no longer show the desktop.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Панель задач",
+                ImpactTagEn = "Taskbar",
                 Risk = BoostRiskLevel.Safe,
                 MinBuild = 22000,
                 Operations = new[]
                 {
-                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_Layout", 1, 0)
-                }
-            },
-            new()
-            {
-                Id = "ui-start-hide-recent",
-                Group = BoostSectionGroup.Interface,
-                IconKey = "menu",
-                SubGroupRu = "Меню Пуск",
-                SubGroupEn = "Start Menu",
-                TitleRu = "Скрыть недавние файлы и рекомендации в «Пуске»",
-                TitleEn = "Hide Recent Files & Recommendations in Start",
-                DescriptionRu = "Отключает отображение недавно открытых документов, списков переходов и рекламных рекомендаций в меню «Пуск».",
-                DescriptionEn = "Disables recently opened documents, jump list history, and recommendations in the Start Menu.",
-                WhatBreaksRu = "В меню «Пуск» перестанут появляться недавно открытые файлы и часто запускаемые программы.",
-                WhatBreaksEn = "Recently opened files and frequent apps will no longer appear in Start.",
-                Impact = BoostImpactLevel.Low,
-                ImpactTagRu = "Меню Пуск",
-                ImpactTagEn = "Start Menu",
-                Risk = BoostRiskLevel.Safe,
-                Operations = new[]
-                {
-                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_TrackDocs", 0, 1),
-                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_TrackProgs", 0, 1),
-                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_IrisRecommendations", 0, 1)
-                }
-            },
-            new()
-            {
-                Id = "ui-start-hide-account-tips",
-                Group = BoostSectionGroup.Interface,
-                IconKey = "bell-off",
-                SubGroupRu = "Меню Пуск",
-                SubGroupEn = "Start Menu",
-                TitleRu = "Убрать бейджи и уведомления аккаунта в «Пуске»",
-                TitleEn = "Hide Account Badges & Tips in Start Menu",
-                DescriptionRu = "Убирает навязчивые точки-напоминания «Войдите в Microsoft / включите OneDrive» на иконке профиля в меню «Пуск».",
-                DescriptionEn = "Removes account nag badges ('Sign in to Microsoft / Back up with OneDrive') on the Start profile icon.",
-                WhatBreaksRu = "Ничего.",
-                WhatBreaksEn = "Nothing.",
-                Impact = BoostImpactLevel.Low,
-                ImpactTagRu = "Меню Пуск",
-                ImpactTagEn = "Start Menu",
-                Risk = BoostRiskLevel.Safe,
-                MinBuild = 22000,
-                Operations = new[]
-                {
-                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_AccountNotifications", 0, 1),
-                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-338388Enabled", 0, 1)
-                }
-            },
-            new()
-            {
-                Id = "ui-start-search-highlights",
-                Group = BoostSectionGroup.Interface,
-                IconKey = "menu",
-                SubGroupRu = "Меню Пуск",
-                SubGroupEn = "Start Menu",
-                TitleRu = "Отключить «Главное в поиске» (картинки и тренды)",
-                TitleEn = "Disable Search Highlights (Daily Images & Trends)",
-                DescriptionRu = "Убирает ежедневные иллюстрации, новости и тренды из панели поиска Windows, делая окно поиска чистым и быстрым.",
-                DescriptionEn = "Removes daily illustrations, news cards, and trends from the Windows Search flyout.",
-                WhatBreaksRu = "Ничего — локальный поиск файлов и приложений продолжает работать.",
-                WhatBreaksEn = "Nothing — local file and app search works normally.",
-                Impact = BoostImpactLevel.Low,
-                ImpactTagRu = "Меню Пуск",
-                ImpactTagEn = "Start Menu",
-                Risk = BoostRiskLevel.Safe,
-                Operations = new[]
-                {
-                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\SearchSettings", "IsDynamicSearchBoxEnabled", 0, 1)
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarSd", 0, 1)
                 }
             },
             new()
@@ -1833,47 +1765,24 @@ public static class TweakCatalog
             },
             new()
             {
-                Id = "ui-dark-mode",
+                Id = "ui-explorer-hide-sync-ads",
                 Group = BoostSectionGroup.Interface,
-                IconKey = "sparkles",
-                SubGroupRu = "Рабочий стол и окна",
-                SubGroupEn = "Desktop & Windows",
-                TitleRu = "Тёмная тема Windows (Система + Приложения)",
-                TitleEn = "Windows Dark Mode (System + Apps)",
-                DescriptionRu = "Включает тёмную тему одновременно для интерфейса Windows (панель задач, Пуск, Проводник) и поддерживаемых приложений.",
-                DescriptionEn = "Enables Dark Mode for both Windows shell (taskbar, Start, Explorer) and supported applications.",
-                WhatBreaksRu = "Снятие тумблера переключит Windows обратно в светлую тему.",
-                WhatBreaksEn = "Toggling this off switches Windows back to Light Mode.",
+                IconKey = "folder",
+                SubGroupRu = "Проводник",
+                SubGroupEn = "File Explorer",
+                TitleRu = "Убрать рекламу и баннеры OneDrive в Проводнике",
+                TitleEn = "Hide OneDrive Sync Banners in File Explorer",
+                DescriptionRu = "Отключает рекламные уведомления поставщика синхронизации (OneDrive / Microsoft 365) внутри окон Проводника.",
+                DescriptionEn = "Disables OneDrive and Microsoft 365 sync provider promotional banners inside File Explorer.",
+                WhatBreaksRu = "Ничего — сама синхронизация файлов OneDrive (если используется) продолжает работать.",
+                WhatBreaksEn = "Nothing — OneDrive file sync (if used) continues working normally.",
                 Impact = BoostImpactLevel.Low,
-                ImpactTagRu = "Оформление",
-                ImpactTagEn = "Appearance",
+                ImpactTagRu = "Проводник",
+                ImpactTagEn = "Explorer",
                 Risk = BoostRiskLevel.Safe,
                 Operations = new[]
                 {
-                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 0, 1),
-                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "SystemUsesLightTheme", 0, 1)
-                }
-            },
-            new()
-            {
-                Id = "ui-accent-titlebars",
-                Group = BoostSectionGroup.Interface,
-                IconKey = "sparkles",
-                SubGroupRu = "Рабочий стол и окна",
-                SubGroupEn = "Desktop & Windows",
-                TitleRu = "Цвет акцента на заголовках и рамках окон",
-                TitleEn = "Show Accent Color on Title Bars & Borders",
-                DescriptionRu = "Окрашивает верхнюю полоску и рамку активного окна в выбранный цвет акцента Windows — проще мгновенно видеть активное окно.",
-                DescriptionEn = "Applies your Windows accent color to active window title bars and borders for instant visual focus.",
-                WhatBreaksRu = "Ничего — чисто декоративный параметр DWM.",
-                WhatBreaksEn = "Nothing — pure DWM appearance setting.",
-                Impact = BoostImpactLevel.Low,
-                ImpactTagRu = "Оформление",
-                ImpactTagEn = "Appearance",
-                Risk = BoostRiskLevel.Safe,
-                Operations = new[]
-                {
-                    RegDword("HKCU", @"Software\Microsoft\Windows\DWM", "ColorPrevalence", 1, 0)
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowSyncProviderNotifications", 0, 1)
                 }
             },
             new()
@@ -1896,6 +1805,50 @@ public static class TweakCatalog
                 Operations = new[]
                 {
                     RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel", "{20D04FE0-3AEA-1069-A2D8-08002B30309D}", 0, 1)
+                }
+            },
+            new()
+            {
+                Id = "ui-desktop-recycle-bin",
+                Group = BoostSectionGroup.Interface,
+                IconKey = "monitor",
+                SubGroupRu = "Рабочий стол и окна",
+                SubGroupEn = "Desktop & Windows",
+                TitleRu = "Показать значок «Корзина» на рабочем столе",
+                TitleEn = "Show 'Recycle Bin' Icon on Desktop",
+                DescriptionRu = "Управляет отображением системного значка «Корзина» на рабочем столе (можно убрать для минималистичного стола).",
+                DescriptionEn = "Controls visibility of the system 'Recycle Bin' icon on your desktop (turn off for a clean desktop).",
+                WhatBreaksRu = "При выключении значок «Корзина» скроется с рабочего стола (доступна через Проводник).",
+                WhatBreaksEn = "Turning this off hides the Recycle Bin from the desktop (still accessible in Explorer).",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Рабочий стол",
+                ImpactTagEn = "Desktop",
+                Risk = BoostRiskLevel.Safe,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel", "{645FF040-5081-101B-9F08-00AA002F954E}", 0, 1)
+                }
+            },
+            new()
+            {
+                Id = "ui-snap-assist-off",
+                Group = BoostSectionGroup.Interface,
+                IconKey = "layout",
+                SubGroupRu = "Рабочий стол и окна",
+                SubGroupEn = "Desktop & Windows",
+                TitleRu = "Отключить подсказку второго окна при прикреплении (Snap Assist)",
+                TitleEn = "Disable Snap Assist Suggestions",
+                DescriptionRu = "При перетаскивании окна к краю экрана Windows больше не будет предлагать эскизы других окон на второй половине экрана.",
+                DescriptionEn = "Stops Windows from suggesting other windows to fill the opposite half when snapping a window to screen edges.",
+                WhatBreaksRu = "Само примагничивание окон к краям экрана остаётся — исчезает только всплывающая подсказка второго окна.",
+                WhatBreaksEn = "Window edge snapping still works — only the secondary window suggestion overlay is disabled.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Окна",
+                ImpactTagEn = "Windows",
+                Risk = BoostRiskLevel.Safe,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "SnapAssist", 0, 1)
                 }
             },
             new()

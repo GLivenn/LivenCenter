@@ -978,8 +978,283 @@
                   </StackPanel>
                 </Grid>
 
+                <!-- Dedicated Category Tabs for Interface section (Colors / Taskbar / Start / Explorer / Desktop) -->
+                <Border IsVisible="{Binding IsInterfaceActive}" Classes="pill-track stage-pill" HorizontalAlignment="Left">
+                  <StackPanel Orientation="Horizontal" Spacing="3">
+                    <Button Classes="pill-tab" Classes.active="{Binding IsUiTabColors}" Command="{Binding SetInterfaceTabCommand}" CommandParameter="colors" Content="{Binding UiTabColorsLabel}" />
+                    <Button Classes="pill-tab" Classes.active="{Binding IsUiTabTaskbar}" Command="{Binding SetInterfaceTabCommand}" CommandParameter="taskbar" Content="{Binding UiTabTaskbarLabel}" />
+                    <Button Classes="pill-tab" Classes.active="{Binding IsUiTabStart}" Command="{Binding SetInterfaceTabCommand}" CommandParameter="start" Content="{Binding UiTabStartLabel}" />
+                    <Button Classes="pill-tab" Classes.active="{Binding IsUiTabExplorer}" Command="{Binding SetInterfaceTabCommand}" CommandParameter="explorer" Content="{Binding UiTabExplorerLabel}" />
+                    <Button Classes="pill-tab" Classes.active="{Binding IsUiTabDesktop}" Command="{Binding SetInterfaceTabCommand}" CommandParameter="desktop" Content="{Binding UiTabDesktopLabel}" />
+                  </StackPanel>
+                </Border>
+
+                <!-- INTERFACE TAB 1: WINDOWS COLORS (Settings -> Personalization -> Colors, instant live HKCU!) -->
+                <StackPanel IsVisible="{Binding ShowInterfaceColorsPanel}" Spacing="14">
+                  <Border Classes="settings-card" Padding="20,18">
+                    <StackPanel Spacing="16">
+                      <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="0" Spacing="3" Margin="0,0,16,0">
+                          <TextBlock Text="Режим оформления Windows" Classes="h2" />
+                          <TextBlock Text="Переключает системную тему (панель задач, Пуск) и тему приложений мгновенно без перезагрузки." Classes="body-sm" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Classes="pill-track" VerticalAlignment="Center">
+                          <StackPanel Orientation="Horizontal" Spacing="3">
+                            <Button Classes="pill-tab" Classes.active="{Binding IsWinModeDark}" Command="{Binding SetWinColorModeCommand}" CommandParameter="dark" Content="Тёмный" />
+                            <Button Classes="pill-tab" Classes.active="{Binding IsWinModeLight}" Command="{Binding SetWinColorModeCommand}" CommandParameter="light" Content="Светлый" />
+                            <Button Classes="pill-tab" Classes.active="{Binding IsWinModeCustom}" Command="{Binding SetWinColorModeCommand}" CommandParameter="custom" Content="Настраиваемый" />
+                          </StackPanel>
+                        </Border>
+                      </Grid>
+
+                      <Border Classes="glass-divider-h" Opacity="0.6" />
+
+                      <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="0" Spacing="2">
+                          <TextBlock Text="Режим Windows по умолчанию" Classes="h3" />
+                          <TextBlock Text="Панель задач, меню «Пуск», Центр уведомлений и системные окна." Classes="caption" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Classes="pill-track">
+                          <StackPanel Orientation="Horizontal" Spacing="3">
+                            <Button Classes="pill-tab" Classes.active="{Binding IsWinSystemDark}" Command="{Binding SetWinSystemModeCommand}" CommandParameter="dark" Content="Тёмный" />
+                            <Button Classes="pill-tab" Classes.active="{Binding IsWinSystemLight}" Command="{Binding SetWinSystemModeCommand}" CommandParameter="light" Content="Светлый" />
+                          </StackPanel>
+                        </Border>
+                      </Grid>
+
+                      <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="0" Spacing="2">
+                          <TextBlock Text="Режим приложений по умолчанию" Classes="h3" />
+                          <TextBlock Text="Проводник, Параметры Windows и поддерживаемые программы." Classes="caption" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Classes="pill-track">
+                          <StackPanel Orientation="Horizontal" Spacing="3">
+                            <Button Classes="pill-tab" Classes.active="{Binding IsWinAppsDark}" Command="{Binding SetWinAppsModeCommand}" CommandParameter="dark" Content="Тёмный" />
+                            <Button Classes="pill-tab" Classes.active="{Binding IsWinAppsLight}" Command="{Binding SetWinAppsModeCommand}" CommandParameter="light" Content="Светлый" />
+                          </StackPanel>
+                        </Border>
+                      </Grid>
+                    </StackPanel>
+                  </Border>
+
+                  <Border Classes="settings-card" Padding="20,18">
+                    <StackPanel Spacing="16">
+                      <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,16,0">
+                          <TextBlock Text="Эффекты прозрачности (Mica / Acrylic)" Classes="h3" />
+                          <TextBlock Text="Включает или выключает фоновое размытие окон, панели задач и меню «Пуск»." Classes="caption" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleButton Grid.Column="1" Classes="monolith-toggle" IsChecked="{Binding WinTransparencyEnabled, Mode=TwoWay}" />
+                      </Grid>
+
+                      <Border Classes="glass-divider-h" Opacity="0.6" />
+
+                      <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <TextBlock Text="Цвет акцента Windows" Classes="h3" VerticalAlignment="Center" />
+                            <Border Background="{DynamicResource Surface2Brush}" CornerRadius="7" Padding="8,3" VerticalAlignment="Center">
+                              <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <Border Width="11" Height="11" CornerRadius="3" Background="{Binding WinAccentPreviewBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding WinAccentHexDisplay}" Classes="mono" FontSize="11" Foreground="{DynamicResource InkSecondaryBrush}" VerticalAlignment="Center" />
+                              </StackPanel>
+                            </Border>
+                          </StackPanel>
+                          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <TextBlock Text="Авто из обоев" Classes="caption" VerticalAlignment="Center" />
+                            <ToggleButton Classes="monolith-toggle" IsChecked="{Binding WinAutoAccentFromWallpaper, Mode=TwoWay}" />
+                          </StackPanel>
+                        </Grid>
+
+                        <ItemsControl ItemsSource="{Binding WinAccentSwatches}">
+                          <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                              <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                          </ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:WinAccentSwatchViewModel">
+                              <Button Padding="0" Margin="0,0,8,8" Width="34" Height="34" CornerRadius="9"
+                                      Background="{Binding SwatchBrush}"
+                                      BorderBrush="{DynamicResource InkPrimaryBrush}"
+                                      BorderThickness="{Binding BorderThickness}"
+                                      ToolTip.Tip="{Binding Name}"
+                                      Command="{Binding #BoostRoot.DataContext.SelectWinAccentCommand}"
+                                      CommandParameter="{Binding Hex}">
+                                <Path IsVisible="{Binding IsSelected}" Data="M5 13L9 17L19 7"
+                                      Stroke="#FFFFFF" StrokeThickness="2.4" StrokeLineCap="Round" StrokeJoin="Round"
+                                      Width="14" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                              </Button>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+
+                      <Border Classes="glass-divider-h" Opacity="0.6" />
+
+                      <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,16,0">
+                          <TextBlock Text="Показывать цвет акцента в «Пуске» и на панели задач" Classes="h3" />
+                          <TextBlock Text="Доступно в Windows 11 только при выбранном тёмном режиме Windows." Classes="caption" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleButton Grid.Column="1" Classes="monolith-toggle"
+                                      IsEnabled="{Binding CanToggleAccentOnTaskbar}"
+                                      IsChecked="{Binding WinAccentOnStartAndTaskbar, Mode=TwoWay}" />
+                      </Grid>
+
+                      <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,16,0">
+                          <TextBlock Text="Показывать цвет акцента в заголовках и границах окон" Classes="h3" />
+                          <TextBlock Text="Окрашивает рамку и верхнюю полосу активного окна в выбранный цвет акцента." Classes="caption" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleButton Grid.Column="1" Classes="monolith-toggle" IsChecked="{Binding WinAccentOnTitleBars, Mode=TwoWay}" />
+                      </Grid>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+
+                <!-- INTERFACE TAB 3: COMPLETE WINDOWS 11 START MENU (Settings -> Personalization -> Start) -->
+                <StackPanel IsVisible="{Binding ShowInterfaceStartPanel}" Spacing="14">
+                  <Border IsVisible="{Binding IsWin11ForStart}" Classes="settings-card" Padding="20,18">
+                    <StackPanel Spacing="12">
+                      <StackPanel Spacing="3">
+                        <TextBlock Text="Макет меню «Пуск»" Classes="h2" />
+                        <TextBlock Text="Соотношение области закреплённых приложений и блока рекомендаций." Classes="body-sm" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <Border Classes="pill-track" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal" Spacing="3">
+                          <Button Classes="pill-tab" Classes.active="{Binding IsStartLayoutMorePins}" Command="{Binding SetStartLayoutCommand}" CommandParameter="1" Content="Больше закреплений" />
+                          <Button Classes="pill-tab" Classes.active="{Binding IsStartLayoutDefault}" Command="{Binding SetStartLayoutCommand}" CommandParameter="0" Content="По умолчанию" />
+                          <Button Classes="pill-tab" Classes.active="{Binding IsStartLayoutMoreRecs}" Command="{Binding SetStartLayoutCommand}" CommandParameter="2" Content="Больше рекомендаций" />
+                        </StackPanel>
+                      </Border>
+                    </StackPanel>
+                  </Border>
+
+                  <Border Classes="settings-card" Padding="20,18">
+                    <StackPanel Spacing="14">
+                      <TextBlock Text="Параметры меню «Пуск»" Classes="h2" />
+
+                      <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,16,0">
+                          <TextBlock Text="Показывать наиболее часто используемые приложения" Classes="h3" />
+                          <TextBlock Text="Список часто запускаемых программ в верхней части меню «Пуск»." Classes="caption" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleButton Grid.Column="1" Classes="monolith-toggle" IsChecked="{Binding StartShowMostUsedApps, Mode=TwoWay}" />
+                      </Grid>
+
+                      <Border Classes="glass-divider-h" Opacity="0.55" />
+
+                      <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,16,0">
+                          <TextBlock Text="Показывать недавно открытые файлы в «Пуске», Проводнике и списках переходов" Classes="h3" TextWrapping="Wrap" />
+                          <TextBlock Text="Выключите для чистого меню «Пуск» без истории открытых документов." Classes="caption" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleButton Grid.Column="1" Classes="monolith-toggle" IsChecked="{Binding StartShowRecentItems, Mode=TwoWay}" />
+                      </Grid>
+
+                      <Border Classes="glass-divider-h" Opacity="0.55" />
+
+                      <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,16,0">
+                          <TextBlock Text="Показывать рекомендации (советы, сочетания клавиш, новые приложения)" Classes="h3" TextWrapping="Wrap" />
+                          <TextBlock Text="Подсказки Microsoft и рекламные карточки в разделе рекомендаций." Classes="caption" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleButton Grid.Column="1" Classes="monolith-toggle" IsChecked="{Binding StartShowRecommendations, Mode=TwoWay}" />
+                      </Grid>
+
+                      <Border Classes="glass-divider-h" Opacity="0.55" />
+
+                      <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,16,0">
+                          <TextBlock Text="Показывать уведомления, связанные с учётной записью" Classes="h3" TextWrapping="Wrap" />
+                          <TextBlock Text="Точки-напоминания «Войдите в Microsoft / резервная копия OneDrive» на профиле." Classes="caption" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleButton Grid.Column="1" Classes="monolith-toggle" IsChecked="{Binding StartShowAccountNotifications, Mode=TwoWay}" />
+                      </Grid>
+
+                      <Border Classes="glass-divider-h" Opacity="0.55" />
+
+                      <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,16,0">
+                          <TextBlock Text="Показывать «Главное в поиске» (картинки и тренды)" Classes="h3" TextWrapping="Wrap" />
+                          <TextBlock Text="Ежедневные иллюстрации и новостные карточки в окне поиска Windows." Classes="caption" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleButton Grid.Column="1" Classes="monolith-toggle" IsChecked="{Binding StartShowSearchHighlights, Mode=TwoWay}" />
+                      </Grid>
+                    </StackPanel>
+                  </Border>
+
+                  <Border IsVisible="{Binding IsWin11ForStart}" Classes="settings-card" Padding="20,18">
+                    <StackPanel Spacing="12">
+                      <StackPanel Spacing="2">
+                        <TextBlock Text="Папки рядом с кнопкой питания" Classes="h2" />
+                        <TextBlock Text="Быстрые значки в правом нижнем углу меню «Пуск» — применяются мгновенно." Classes="caption" />
+                      </StackPanel>
+                      <ItemsControl ItemsSource="{Binding StartFolders}">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <UniformGrid Columns="3" />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:StartFolderItemViewModel">
+                            <Border Background="{DynamicResource Surface2Brush}" CornerRadius="10" Padding="12,10" Margin="0,0,8,8">
+                              <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                                <TextBlock Grid.Column="0" Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <ToggleButton Grid.Column="1" Classes="monolith-toggle" IsChecked="{Binding IsEnabled, Mode=TwoWay}" />
+                              </Grid>
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+
+                <!-- INTERFACE TAB 2 BONUS: LIVE WINDOWS 11 SYSTEM TRAY ICONS MANAGER -->
+                <Border IsVisible="{Binding ShowInterfaceTrayCard}" Classes="settings-card" Padding="20,16">
+                  <StackPanel Spacing="12">
+                    <StackPanel Spacing="10">
+                      <StackPanel Spacing="2">
+                        <TextBlock Text="Значки области уведомлений (Трей)" Classes="h2" />
+                        <TextBlock Text="{Binding TraySummaryText}" Classes="caption" />
+                      </StackPanel>
+                      <WrapPanel Orientation="Horizontal">
+                        <Button Classes="secondary" Height="32" Padding="14,0" FontSize="12" Margin="0,0,8,4"
+                                Command="{Binding SetAllTrayIconsCommand}" CommandParameter="show" Content="Показать все" />
+                        <Button Classes="secondary" Height="32" Padding="14,0" FontSize="12" Margin="0,0,8,4"
+                                Command="{Binding SetAllTrayIconsCommand}" CommandParameter="hide" Content="Скрыть все в «^»" />
+                        <Button Classes="ghost" Height="32" Padding="12,0" FontSize="12" Margin="0,0,0,4"
+                                Command="{Binding ToggleTrayListExpandedCommand}" Content="{Binding TrayToggleExpandLabel}" />
+                      </WrapPanel>
+                    </StackPanel>
+
+                    <ItemsControl IsVisible="{Binding IsTrayListExpanded}" ItemsSource="{Binding TrayIcons}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <UniformGrid Columns="2" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TrayIconItemViewModel">
+                          <Border Background="{DynamicResource Surface2Brush}" CornerRadius="9" Padding="12,8" Margin="0,0,8,8" ToolTip.Tip="{Binding FullPath}">
+                            <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                              <StackPanel Grid.Column="0" Spacing="1" Margin="0,0,10,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding DisplayName}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding FileName}" Classes="caption" FontSize="11" TextTrimming="CharacterEllipsis" />
+                              </StackPanel>
+                              <ToggleButton Grid.Column="1" Classes="monolith-toggle" IsChecked="{Binding IsPromoted, Mode=TwoWay}" />
+                            </Grid>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Border>
+
                 <!-- Live Change-Tracking Progress Bar -->
-                <Border Classes="settings-card" Padding="18,14">
+                <Border IsVisible="{Binding ShowStandardTweakControls}" Classes="settings-card" Padding="18,14">
                   <StackPanel Spacing="8">
                     <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
                       <TextBlock Grid.Column="0" Text="{Binding SectionProgressLabel}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource InkPrimaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,0,10,0" />
@@ -996,7 +1271,7 @@
                   </StackPanel>
                 </Border>
 
-                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <WrapPanel IsVisible="{Binding ShowStandardTweakControls}" Orientation="Horizontal" VerticalAlignment="Center">
                   <Border Classes="search-pill" Width="240" Height="38" Padding="12,0" Margin="0,0,10,8">
                     <TextBox Classes="bare-input" Text="{Binding SearchQuery, Mode=TwoWay}" Watermark="{Binding SearchTweaksWatermark}" />
                   </Border>
@@ -1009,17 +1284,6 @@
                     </StackPanel>
                   </Border>
 
-                  <!-- Dedicated Category Tabs for Interface section (Taskbar / Start / Explorer / Desktop) -->
-                  <Border IsVisible="{Binding IsInterfaceActive}" Classes="pill-track stage-pill" Margin="0,0,10,8">
-                    <StackPanel Orientation="Horizontal" Spacing="3">
-                      <Button Classes="pill-tab" Classes.active="{Binding IsUiTabAll}" Command="{Binding SetInterfaceTabCommand}" CommandParameter="all" Content="{Binding UiTabAllLabel}" />
-                      <Button Classes="pill-tab" Classes.active="{Binding IsUiTabTaskbar}" Command="{Binding SetInterfaceTabCommand}" CommandParameter="taskbar" Content="{Binding UiTabTaskbarLabel}" />
-                      <Button Classes="pill-tab" Classes.active="{Binding IsUiTabStart}" Command="{Binding SetInterfaceTabCommand}" CommandParameter="start" Content="{Binding UiTabStartLabel}" />
-                      <Button Classes="pill-tab" Classes.active="{Binding IsUiTabExplorer}" Command="{Binding SetInterfaceTabCommand}" CommandParameter="explorer" Content="{Binding UiTabExplorerLabel}" />
-                      <Button Classes="pill-tab" Classes.active="{Binding IsUiTabDesktop}" Command="{Binding SetInterfaceTabCommand}" CommandParameter="desktop" Content="{Binding UiTabDesktopLabel}" />
-                    </StackPanel>
-                  </Border>
-
                   <Button IsVisible="{Binding ShowSelectAllVisibleButton}" Classes="secondary" Height="38" Padding="14,0" Margin="0,0,0,8"
                           Command="{Binding ToggleSelectAllVisibleCommand}" Content="{Binding SelectAllVisibleLabel}" />
                 </WrapPanel>
@@ -1028,7 +1292,7 @@
                   <TextBlock Text="{Binding StatusBanner}" Classes="body-sm" Foreground="{DynamicResource InkPrimaryBrush}" TextWrapping="Wrap" />
                 </Border>
 
-                <ItemsControl ItemsSource="{Binding VisibleTweaks}" ItemTemplate="{StaticResource BoostTweakCardTemplate}" />
+                <ItemsControl IsVisible="{Binding ShowStandardTweakControls}" ItemsSource="{Binding VisibleTweaks}" ItemTemplate="{StaticResource BoostTweakCardTemplate}" />
 
                 <!-- Win32PrioritySeparation Card (Expert section) -->
                 <Border IsVisible="{Binding ShowExpertContent}" Classes="settings-card" Padding="20,16">

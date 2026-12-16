@@ -1029,11 +1029,27 @@ public sealed class SecurityAndModuleTests
     public void Boost_ZeroStubs_All20FixesHandled_LiveRamAndPowerPlanClean_NoPersonalCopy()
     {
         // 1. Every tweak in catalog has at least one real system operation (zero stubs!)
-        Assert.True(TweakCatalog.All.Count >= 73, $"Expected >=73 tweaks, got {TweakCatalog.All.Count}");
-        Assert.Equal(22, TweakCatalog.All.Count(t => t.Group == BoostSectionGroup.Interface));
+        Assert.True(TweakCatalog.All.Count >= 71, $"Expected >=71 tweaks, got {TweakCatalog.All.Count}");
+        Assert.Equal(21, TweakCatalog.All.Count(t => t.Group == BoostSectionGroup.Interface));
         foreach (var t in TweakCatalog.All)
         {
             Assert.True(t.Operations.Count > 0, $"Tweak '{t.Id}' has no operations (stub!)");
+        }
+
+        // 1b. Verify live Windows Personalization service reads real Colors, Start & Tray states cleanly
+        if (OperatingSystem.IsWindows())
+        {
+            var colors = WindowsPersonalizationService.ReadColorsState();
+            Assert.StartsWith("#", colors.AccentHex);
+            Assert.Equal(7, colors.AccentHex.Length);
+            Assert.Equal(12, WindowsPersonalizationService.AccentSwatches.Count);
+
+            var start = WindowsPersonalizationService.ReadStartMenuState();
+            Assert.InRange(start.Layout, 0, 2);
+            Assert.Equal(9, WindowsPersonalizationService.StartFolders.Count);
+
+            var tray = WindowsPersonalizationService.ReadTrayIconGroups();
+            Assert.NotNull(tray);
         }
 
         // 2. Every fix in AllFixes (all 20) + memory purge + reg_del_key actions are implemented in native BoostWorkerExecutor (zero stubs!)

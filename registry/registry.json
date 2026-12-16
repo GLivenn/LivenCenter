@@ -107,7 +107,7 @@
                                           ],
                         "githubBranch":  "module/boost",
                         "downloadUrl":  "https://github.com/GLivenn/LivenCenter/releases/download/mod-Boost-v1.0.0/Boost-1.0.0.zip",
-                        "sha256":  "48462dac6c4147c9618a45e6ab73b592c6c769184a467885ea7bf014f4e6ac21",
+                        "sha256":  "dc0ae22ec51138ef0fb76172b4d5b4a2fbfbfc0738e7f44ea11b6af98113bd9d",
                         "minHostVersion":  "1.1.0"
                     }
                 ],

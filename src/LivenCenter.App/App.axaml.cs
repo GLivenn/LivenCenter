@@ -429,14 +429,36 @@ public partial class App : Application
                     }
                 }, logger);
 
-                // 19. Boost Interface section (Taskbar / Start / Explorer / Desktop tabs!)
-                await CaptureAsync(Path.Combine(outDir, "19_boost_interface.png"), () =>
+                // 19. Boost Interface -> Colors tab (Settings -> Personalization -> Colors!)
+                await CaptureAsync(Path.Combine(outDir, "19_boost_interface_colors.png"), () =>
                 {
                     if (mainVm.ActiveModuleView is Avalonia.Controls.Control ctrl && ctrl.DataContext is object bvm)
                     {
                         var t = bvm.GetType();
                         var setSec = t.GetProperty("SetSectionCommand")?.GetValue(bvm) as System.Windows.Input.ICommand;
                         setSec?.Execute("interface");
+                        var setTab = t.GetProperty("SetInterfaceTabCommand")?.GetValue(bvm) as System.Windows.Input.ICommand;
+                        setTab?.Execute("colors");
+                    }
+                }, logger);
+
+                // 20. Boost Interface -> Taskbar tab (with Live System Tray Icons Manager!)
+                await CaptureAsync(Path.Combine(outDir, "20_boost_interface_taskbar.png"), () =>
+                {
+                    if (mainVm.ActiveModuleView is Avalonia.Controls.Control ctrl && ctrl.DataContext is object bvm)
+                    {
+                        var setTab = bvm.GetType().GetProperty("SetInterfaceTabCommand")?.GetValue(bvm) as System.Windows.Input.ICommand;
+                        setTab?.Execute("taskbar");
+                    }
+                }, logger);
+
+                // 21. Boost Interface -> Start Menu tab (complete Win11 Start settings + 9 folders!)
+                await CaptureAsync(Path.Combine(outDir, "21_boost_interface_start.png"), () =>
+                {
+                    if (mainVm.ActiveModuleView is Avalonia.Controls.Control ctrl && ctrl.DataContext is object bvm)
+                    {
+                        var setTab = bvm.GetType().GetProperty("SetInterfaceTabCommand")?.GetValue(bvm) as System.Windows.Input.ICommand;
+                        setTab?.Execute("start");
                     }
                 }, logger);
             }

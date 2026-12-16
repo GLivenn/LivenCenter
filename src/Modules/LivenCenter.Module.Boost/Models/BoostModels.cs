@@ -233,6 +233,24 @@ public sealed class RollbackSnapshot
     public bool? OriginalHibernationEnabled { get; set; }
 }
 
+public sealed class BoostPersonalizationPreset
+{
+    public bool SystemDark { get; set; } = true;
+    public bool AppsDark { get; set; } = true;
+    public bool TransparencyEnabled { get; set; } = true;
+    public bool AutoAccentFromWallpaper { get; set; }
+    public string AccentHex { get; set; } = "#0078D4";
+    public bool AccentOnStartAndTaskbar { get; set; }
+    public bool AccentOnTitleBarsAndBorders { get; set; }
+    public int StartLayout { get; set; }
+    public bool StartShowMostUsedApps { get; set; }
+    public bool StartShowRecentItems { get; set; }
+    public bool StartShowRecommendations { get; set; }
+    public bool StartShowAccountNotifications { get; set; }
+    public bool StartShowSearchHighlights { get; set; }
+    public List<Guid> StartVisibleFolders { get; set; } = new();
+}
+
 public sealed class BoostPresetFile
 {
     public string Format { get; set; } = "LivenCenter.BoostPreset.v1";
@@ -240,6 +258,7 @@ public sealed class BoostPresetFile
     public DateTime ExportedAtUtc { get; set; } = DateTime.UtcNow;
     public List<string> EnabledTweakIds { get; set; } = new();
     public int? Win32PrioritySeparation { get; set; }
+    public BoostPersonalizationPreset? Personalization { get; set; }
 }
 
 public sealed class BoostConfig

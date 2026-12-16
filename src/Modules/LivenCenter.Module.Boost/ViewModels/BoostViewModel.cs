@@ -16,6 +16,133 @@ public sealed record WuPauseDurationOption(int Days, string Label)
     public override string ToString() => Label;
 }
 
+public sealed class WinAccentSwatchViewModel : INotifyPropertyChanged
+{
+    private bool _isSelected;
+    private readonly bool _isEn;
+    public WindowsAccentSwatch Swatch { get; }
+    public string Hex => Swatch.Hex;
+    public string Name => _isEn ? Swatch.NameEn : Swatch.NameRu;
+    public IBrush SwatchBrush { get; }
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (_isSelected != value)
+            {
+                _isSelected = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(BorderThickness)));
+            }
+        }
+    }
+    public Avalonia.Thickness BorderThickness => _isSelected ? new Avalonia.Thickness(2.5) : new Avalonia.Thickness(1);
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public WinAccentSwatchViewModel(WindowsAccentSwatch swatch, bool selected, bool isEn)
+    {
+        Swatch = swatch;
+        _isSelected = selected;
+        _isEn = isEn;
+        SwatchBrush = new SolidColorBrush(Color.Parse(swatch.Hex));
+    }
+}
+
+public sealed class StartFolderItemViewModel : INotifyPropertyChanged
+{
+    private bool _isEnabled;
+    private bool _suppress;
+    private readonly Action _onChanged;
+    private bool _isEn;
+
+    public StartFolderDefinition Def { get; }
+    public Guid FolderGuid => Def.FolderGuid;
+    public string Title => _isEn ? Def.TitleEn : Def.TitleRu;
+
+    public bool IsEnabled
+    {
+        get => _isEnabled;
+        set
+        {
+            if (_isEnabled != value)
+            {
+                _isEnabled = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsEnabled)));
+                if (!_suppress) _onChanged();
+            }
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public StartFolderItemViewModel(StartFolderDefinition def, bool enabled, bool isEn, Action onChanged)
+    {
+        Def = def;
+        _isEnabled = enabled;
+        _isEn = isEn;
+        _onChanged = onChanged;
+    }
+
+    public void SetSilent(bool val)
+    {
+        _suppress = true;
+        _isEnabled = val;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsEnabled)));
+        _suppress = false;
+    }
+
+    public void SetLanguage(bool isEn)
+    {
+        _isEn = isEn;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Title)));
+    }
+}
+
+public sealed class TrayIconItemViewModel : INotifyPropertyChanged
+{
+    private bool _isPromoted;
+    private bool _suppress;
+    private readonly Action<TrayIconItemViewModel, bool> _onToggle;
+
+    public TrayIconGroupInfo Info { get; }
+    public string DisplayName => Info.DisplayName;
+    public string FileName => Path.GetFileName(Info.ExecutablePath);
+    public string FullPath => Info.ExecutablePath;
+    public List<string> SubKeys => Info.RegistrySubKeys;
+
+    public bool IsPromoted
+    {
+        get => _isPromoted;
+        set
+        {
+            if (_isPromoted != value)
+            {
+                _isPromoted = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsPromoted)));
+                if (!_suppress) _onToggle(this, value);
+            }
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public TrayIconItemViewModel(TrayIconGroupInfo info, Action<TrayIconItemViewModel, bool> onToggle)
+    {
+        Info = info;
+        _isPromoted = info.IsPromoted;
+        _onToggle = onToggle;
+    }
+
+    public void SetSilent(bool val)
+    {
+        _suppress = true;
+        _isPromoted = val;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsPromoted)));
+        _suppress = false;
+    }
+}
+
 public sealed class TweakItemViewModel : INotifyPropertyChanged
 {
     private bool _isCurrentlyApplied;
@@ -647,8 +774,12 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     private string _globalSearchQuery = string.Empty;
     private string _searchQuery = string.Empty;
     private string _riskFilter = "all";
-    private string _interfaceTab = "all";
+    private string _interfaceTab = "colors";
     private string _activeFixCategory = "all";
+    private WindowsColorsState _winColors = new();
+    private WindowsStartState _winStart = new();
+    private bool _suppressPersonalizationEvents;
+    private bool _isTrayListExpanded;
     private string _fixSearchQuery = string.Empty;
     private bool _isBusy;
     private string _statusBanner = string.Empty;
@@ -695,6 +826,9 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public ObservableCollection<AppxItemViewModel> VisibleAppxItems { get; } = new();
     public ObservableCollection<string> DefenderExclusions { get; } = new();
     public ObservableCollection<SnapshotItemViewModel> Snapshots { get; } = new();
+    public ObservableCollection<WinAccentSwatchViewModel> WinAccentSwatches { get; } = new();
+    public ObservableCollection<StartFolderItemViewModel> StartFolders { get; } = new();
+    public ObservableCollection<TrayIconItemViewModel> TrayIcons { get; } = new();
 
     private bool IsEn => string.Equals(_host.CurrentLanguage, "en", StringComparison.OrdinalIgnoreCase);
 
@@ -795,7 +929,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public bool IsTweakListSection => _activeSection is "gaming" or "system" or "interface" or "telemetry" or "services" or "expert";
     public bool ShowRiskFilterPill => !IsExpertActive && !IsInterfaceActive;
 
-    // Interface Category Sub-Tabs (Taskbar / Start Menu / Explorer / Desktop)
+    // Interface Category Sub-Tabs (Colors / Taskbar / Start Menu / Explorer / Desktop)
     public string ActiveInterfaceTab
     {
         get => _interfaceTab;
@@ -805,26 +939,212 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
             {
                 _interfaceTab = value;
                 OnPropertyChanged();
-                OnPropertyChanged(nameof(IsUiTabAll));
+                OnPropertyChanged(nameof(IsUiTabColors));
                 OnPropertyChanged(nameof(IsUiTabTaskbar));
                 OnPropertyChanged(nameof(IsUiTabStart));
                 OnPropertyChanged(nameof(IsUiTabExplorer));
                 OnPropertyChanged(nameof(IsUiTabDesktop));
+                OnPropertyChanged(nameof(ShowInterfaceColorsPanel));
+                OnPropertyChanged(nameof(ShowInterfaceStartPanel));
+                OnPropertyChanged(nameof(ShowInterfaceTrayCard));
+                OnPropertyChanged(nameof(ShowStandardTweakControls));
                 RebuildVisibleTweaks();
             }
         }
     }
-    public bool IsUiTabAll => _interfaceTab == "all";
+    public bool IsUiTabColors => _interfaceTab == "colors";
     public bool IsUiTabTaskbar => _interfaceTab == "taskbar";
     public bool IsUiTabStart => _interfaceTab == "start";
     public bool IsUiTabExplorer => _interfaceTab == "explorer";
     public bool IsUiTabDesktop => _interfaceTab == "desktop";
-    public string UiTabAllLabel => IsEn ? "All" : "Все";
+
+    public bool ShowInterfaceColorsPanel => IsInterfaceActive && IsUiTabColors;
+    public bool ShowInterfaceStartPanel => IsInterfaceActive && IsUiTabStart;
+    public bool ShowInterfaceTrayCard => IsInterfaceActive && IsUiTabTaskbar;
+    public bool ShowStandardTweakControls => !IsInterfaceActive || IsUiTabTaskbar || IsUiTabExplorer || IsUiTabDesktop;
+
+    public string UiTabColorsLabel => IsEn ? "Colors" : "Цвета";
     public string UiTabTaskbarLabel => IsEn ? "Taskbar" : "Панель задач";
     public string UiTabStartLabel => IsEn ? "Start Menu" : "Меню Пуск";
     public string UiTabExplorerLabel => IsEn ? "Explorer" : "Проводник";
-    public string UiTabDesktopLabel => IsEn ? "Desktop" : "Рабочий стол";
+    public string UiTabDesktopLabel => IsEn ? "Desktop & Windows" : "Окна и стол";
     public string RestartExplorerBtnLabel => IsEn ? "Restart Explorer" : "Перезапустить Проводник";
+
+    // Live Windows Colors (Settings -> Personalization -> Colors)
+    public bool IsWinModeDark => _winColors.SystemDark && _winColors.AppsDark;
+    public bool IsWinModeLight => !_winColors.SystemDark && !_winColors.AppsDark;
+    public bool IsWinModeCustom => _winColors.SystemDark != _winColors.AppsDark;
+    public bool IsWinSystemDark => _winColors.SystemDark;
+    public bool IsWinSystemLight => !_winColors.SystemDark;
+    public bool IsWinAppsDark => _winColors.AppsDark;
+    public bool IsWinAppsLight => !_winColors.AppsDark;
+    public string WinAccentHexDisplay => _winColors.AccentHex;
+    public IBrush WinAccentPreviewBrush
+    {
+        get
+        {
+            try { return new SolidColorBrush(Color.Parse(_winColors.AccentHex)); }
+            catch { return new SolidColorBrush(Color.Parse("#0078D4")); }
+        }
+    }
+
+    public bool WinTransparencyEnabled
+    {
+        get => _winColors.TransparencyEnabled;
+        set
+        {
+            if (_winColors.TransparencyEnabled != value)
+            {
+                _winColors.TransparencyEnabled = value;
+                OnPropertyChanged();
+                if (!_suppressPersonalizationEvents && OperatingSystem.IsWindows())
+                    WindowsPersonalizationService.ApplyTransparency(value);
+            }
+        }
+    }
+
+    public bool WinAutoAccentFromWallpaper
+    {
+        get => _winColors.AutoAccentFromWallpaper;
+        set
+        {
+            if (_winColors.AutoAccentFromWallpaper != value)
+            {
+                _winColors.AutoAccentFromWallpaper = value;
+                OnPropertyChanged();
+                if (!_suppressPersonalizationEvents && OperatingSystem.IsWindows())
+                    WindowsPersonalizationService.ApplyAutoColorization(value);
+            }
+        }
+    }
+
+    public bool CanToggleAccentOnTaskbar => _winColors.SystemDark;
+    public bool WinAccentOnStartAndTaskbar
+    {
+        get => _winColors.AccentOnStartAndTaskbar;
+        set
+        {
+            if (!_winColors.SystemDark && value) return;
+            if (_winColors.AccentOnStartAndTaskbar != value)
+            {
+                _winColors.AccentOnStartAndTaskbar = value;
+                OnPropertyChanged();
+                if (!_suppressPersonalizationEvents && OperatingSystem.IsWindows())
+                    WindowsPersonalizationService.ApplyColorPrevalence(value, _winColors.AccentOnTitleBarsAndBorders);
+            }
+        }
+    }
+
+    public bool WinAccentOnTitleBars
+    {
+        get => _winColors.AccentOnTitleBarsAndBorders;
+        set
+        {
+            if (_winColors.AccentOnTitleBarsAndBorders != value)
+            {
+                _winColors.AccentOnTitleBarsAndBorders = value;
+                OnPropertyChanged();
+                if (!_suppressPersonalizationEvents && OperatingSystem.IsWindows())
+                    WindowsPersonalizationService.ApplyColorPrevalence(_winColors.AccentOnStartAndTaskbar, value);
+            }
+        }
+    }
+
+    // Live Windows Start Menu (Settings -> Personalization -> Start)
+    public bool IsStartLayoutMorePins => _winStart.Layout == 1;
+    public bool IsStartLayoutDefault => _winStart.Layout == 0;
+    public bool IsStartLayoutMoreRecs => _winStart.Layout == 2;
+    public bool IsWin11ForStart => _env.BuildNumber == 0 || _env.IsWindows11;
+
+    public bool StartShowMostUsedApps
+    {
+        get => _winStart.ShowMostUsedApps;
+        set
+        {
+            if (_winStart.ShowMostUsedApps != value)
+            {
+                _winStart.ShowMostUsedApps = value;
+                OnPropertyChanged();
+                if (!_suppressPersonalizationEvents && OperatingSystem.IsWindows())
+                    WindowsPersonalizationService.ApplyStartToggle("most_used", value);
+            }
+        }
+    }
+
+    public bool StartShowRecentItems
+    {
+        get => _winStart.ShowRecentItems;
+        set
+        {
+            if (_winStart.ShowRecentItems != value)
+            {
+                _winStart.ShowRecentItems = value;
+                OnPropertyChanged();
+                if (!_suppressPersonalizationEvents && OperatingSystem.IsWindows())
+                    WindowsPersonalizationService.ApplyStartToggle("recent_items", value);
+            }
+        }
+    }
+
+    public bool StartShowRecommendations
+    {
+        get => _winStart.ShowRecommendations;
+        set
+        {
+            if (_winStart.ShowRecommendations != value)
+            {
+                _winStart.ShowRecommendations = value;
+                OnPropertyChanged();
+                if (!_suppressPersonalizationEvents && OperatingSystem.IsWindows())
+                    WindowsPersonalizationService.ApplyStartToggle("recommendations", value);
+            }
+        }
+    }
+
+    public bool StartShowAccountNotifications
+    {
+        get => _winStart.ShowAccountNotifications;
+        set
+        {
+            if (_winStart.ShowAccountNotifications != value)
+            {
+                _winStart.ShowAccountNotifications = value;
+                OnPropertyChanged();
+                if (!_suppressPersonalizationEvents && OperatingSystem.IsWindows())
+                    WindowsPersonalizationService.ApplyStartToggle("account_notifications", value);
+            }
+        }
+    }
+
+    public bool StartShowSearchHighlights
+    {
+        get => _winStart.ShowSearchHighlights;
+        set
+        {
+            if (_winStart.ShowSearchHighlights != value)
+            {
+                _winStart.ShowSearchHighlights = value;
+                OnPropertyChanged();
+                if (!_suppressPersonalizationEvents && OperatingSystem.IsWindows())
+                    WindowsPersonalizationService.ApplyStartToggle("search_highlights", value);
+            }
+        }
+    }
+
+    // Live Windows 11 System Tray Icons Manager
+    public bool IsTrayListExpanded
+    {
+        get => _isTrayListExpanded;
+        set { if (_isTrayListExpanded != value) { _isTrayListExpanded = value; OnPropertyChanged(); OnPropertyChanged(nameof(TrayToggleExpandLabel)); } }
+    }
+    public bool HasTrayIcons => TrayIcons.Count > 0;
+    public int PromotedTrayCount => TrayIcons.Count(x => x.IsPromoted);
+    public string TraySummaryText => IsEn
+        ? $"Pinned in taskbar tray: {PromotedTrayCount} of {TrayIcons.Count}"
+        : $"Закреплено в трее: {PromotedTrayCount} из {TrayIcons.Count}";
+    public string TrayToggleExpandLabel => _isTrayListExpanded
+        ? (IsEn ? "Hide app list" : "Свернуть список")
+        : (IsEn ? $"Manage apps ({TrayIcons.Count})" : $"Настроить по программам ({TrayIcons.Count})");
 
     // Effective stage panel visibility (hidden cleanly while Global Search results are displayed!)
     public bool ShowOverviewPanel => !IsGlobalSearchActive && IsOverviewActive;
@@ -1597,6 +1917,13 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public ICommand UnlockExpertCommand { get; }
     public ICommand SetRiskFilterCommand { get; }
     public ICommand SetInterfaceTabCommand { get; }
+    public ICommand SetWinColorModeCommand { get; }
+    public ICommand SetWinSystemModeCommand { get; }
+    public ICommand SetWinAppsModeCommand { get; }
+    public ICommand SelectWinAccentCommand { get; }
+    public ICommand SetStartLayoutCommand { get; }
+    public ICommand SetAllTrayIconsCommand { get; }
+    public ICommand ToggleTrayListExpandedCommand { get; }
     public ICommand ToggleSelectAllVisibleCommand { get; }
     public ICommand RescanAllCommand { get; }
     public ICommand OpenQuestionnaireCommand { get; }
@@ -1655,7 +1982,18 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         });
         UnlockExpertCommand = new SimpleCommand(_ => IsExpertUnlocked = true);
         SetRiskFilterCommand = new SimpleCommand(p => RiskFilter = p?.ToString() ?? "all");
-        SetInterfaceTabCommand = new SimpleCommand(p => ActiveInterfaceTab = p?.ToString() ?? "all");
+        SetInterfaceTabCommand = new SimpleCommand(p => ActiveInterfaceTab = p?.ToString() ?? "colors");
+        SetWinColorModeCommand = new SimpleCommand(p => ApplyWinColorPresetMode(p?.ToString() ?? "dark"));
+        SetWinSystemModeCommand = new SimpleCommand(p => ApplyWinSplitMode(systemDark: p?.ToString() == "dark", appsDark: _winColors.AppsDark));
+        SetWinAppsModeCommand = new SimpleCommand(p => ApplyWinSplitMode(systemDark: _winColors.SystemDark, appsDark: p?.ToString() == "dark"));
+        SelectWinAccentCommand = new SimpleCommand(p => ApplyWinAccentSwatch(p?.ToString()));
+        SetStartLayoutCommand = new SimpleCommand(p =>
+        {
+            if (int.TryParse(p?.ToString(), out var layout) && layout is 0 or 1 or 2)
+                ApplyStartLayoutChoice(layout);
+        });
+        SetAllTrayIconsCommand = new SimpleCommand(p => SetAllTrayIcons(p?.ToString() == "show"));
+        ToggleTrayListExpandedCommand = new SimpleCommand(_ => IsTrayListExpanded = !IsTrayListExpanded);
         ToggleSelectAllVisibleCommand = new SimpleCommand(_ => ToggleSelectAllVisible());
         RescanAllCommand = new SimpleCommand(_ => _ = RefreshAllAsync());
         OpenQuestionnaireCommand = new SimpleCommand(_ => OpenWizardInitializedFromLiveState());
@@ -1858,6 +2196,8 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
                     DefenderExclusions.Add(ex);
                 OnPropertyChanged(nameof(HasDefenderExclusions));
 
+                LoadPersonalizationLiveState();
+
                 ReloadSnapshots();
                 NotifyEnvProperties();
                 UpdateLiveMemory();
@@ -1920,6 +2260,10 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         OnPropertyChanged(nameof(IsRollbackActive));
         OnPropertyChanged(nameof(IsTweakListSection));
         OnPropertyChanged(nameof(ShowRiskFilterPill));
+        OnPropertyChanged(nameof(ShowInterfaceColorsPanel));
+        OnPropertyChanged(nameof(ShowInterfaceStartPanel));
+        OnPropertyChanged(nameof(ShowInterfaceTrayCard));
+        OnPropertyChanged(nameof(ShowStandardTweakControls));
         OnPropertyChanged(nameof(ShowOverviewPanel));
         OnPropertyChanged(nameof(ShowTweakListPanel));
         OnPropertyChanged(nameof(ShowDefenderPanel));
@@ -1972,10 +2316,9 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
                 var tabMatch = _interfaceTab switch
                 {
                     "taskbar" => item.Def.SubGroupEn.Equals("Taskbar", StringComparison.OrdinalIgnoreCase),
-                    "start" => item.Def.SubGroupEn.Equals("Start Menu", StringComparison.OrdinalIgnoreCase),
                     "explorer" => item.Def.SubGroupEn.Equals("File Explorer", StringComparison.OrdinalIgnoreCase),
                     "desktop" => item.Def.SubGroupEn.Equals("Desktop & Windows", StringComparison.OrdinalIgnoreCase),
-                    _ => true
+                    _ => false
                 };
                 if (!tabMatch) continue;
             }
@@ -2952,16 +3295,172 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         finally { Dispatcher.UIThread.Post(() => IsBusy = false); }
     }
 
+    private void LoadPersonalizationLiveState()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+
+        _suppressPersonalizationEvents = true;
+        try
+        {
+            _winColors = WindowsPersonalizationService.ReadColorsState();
+            _winStart = WindowsPersonalizationService.ReadStartMenuState();
+
+            WinAccentSwatches.Clear();
+            foreach (var sw in WindowsPersonalizationService.AccentSwatches)
+                WinAccentSwatches.Add(new WinAccentSwatchViewModel(sw, sw.Hex.Equals(_winColors.AccentHex, StringComparison.OrdinalIgnoreCase), IsEn));
+
+            StartFolders.Clear();
+            foreach (var folder in WindowsPersonalizationService.StartFolders)
+                StartFolders.Add(new StartFolderItemViewModel(folder, _winStart.VisibleFolders.Contains(folder.FolderGuid), IsEn, SaveStartVisibleFolders));
+
+            TrayIcons.Clear();
+            foreach (var tr in WindowsPersonalizationService.ReadTrayIconGroups())
+                TrayIcons.Add(new TrayIconItemViewModel(tr, OnTrayIconToggled));
+
+            NotifyPersonalizationProperties();
+        }
+        finally
+        {
+            _suppressPersonalizationEvents = false;
+        }
+    }
+
+    private void NotifyPersonalizationProperties()
+    {
+        OnPropertyChanged(nameof(IsWinModeDark));
+        OnPropertyChanged(nameof(IsWinModeLight));
+        OnPropertyChanged(nameof(IsWinModeCustom));
+        OnPropertyChanged(nameof(IsWinSystemDark));
+        OnPropertyChanged(nameof(IsWinSystemLight));
+        OnPropertyChanged(nameof(IsWinAppsDark));
+        OnPropertyChanged(nameof(IsWinAppsLight));
+        OnPropertyChanged(nameof(WinAccentHexDisplay));
+        OnPropertyChanged(nameof(WinAccentPreviewBrush));
+        OnPropertyChanged(nameof(WinTransparencyEnabled));
+        OnPropertyChanged(nameof(WinAutoAccentFromWallpaper));
+        OnPropertyChanged(nameof(CanToggleAccentOnTaskbar));
+        OnPropertyChanged(nameof(WinAccentOnStartAndTaskbar));
+        OnPropertyChanged(nameof(WinAccentOnTitleBars));
+        OnPropertyChanged(nameof(IsStartLayoutMorePins));
+        OnPropertyChanged(nameof(IsStartLayoutDefault));
+        OnPropertyChanged(nameof(IsStartLayoutMoreRecs));
+        OnPropertyChanged(nameof(IsWin11ForStart));
+        OnPropertyChanged(nameof(StartShowMostUsedApps));
+        OnPropertyChanged(nameof(StartShowRecentItems));
+        OnPropertyChanged(nameof(StartShowRecommendations));
+        OnPropertyChanged(nameof(StartShowAccountNotifications));
+        OnPropertyChanged(nameof(StartShowSearchHighlights));
+        OnPropertyChanged(nameof(HasTrayIcons));
+        OnPropertyChanged(nameof(PromotedTrayCount));
+        OnPropertyChanged(nameof(TraySummaryText));
+        OnPropertyChanged(nameof(TrayToggleExpandLabel));
+    }
+
+    private void ApplyWinColorPresetMode(string mode)
+    {
+        if (mode == "dark")
+            ApplyWinSplitMode(systemDark: true, appsDark: true);
+        else if (mode == "light")
+            ApplyWinSplitMode(systemDark: false, appsDark: false);
+        else
+            ApplyWinSplitMode(systemDark: true, appsDark: false); // Custom default: Dark shell + Light apps
+    }
+
+    private void ApplyWinSplitMode(bool systemDark, bool appsDark)
+    {
+        _winColors.SystemDark = systemDark;
+        _winColors.AppsDark = appsDark;
+        if (!systemDark)
+            _winColors.AccentOnStartAndTaskbar = false;
+
+        if (OperatingSystem.IsWindows())
+            WindowsPersonalizationService.ApplyThemeModes(systemDark, appsDark);
+
+        NotifyPersonalizationProperties();
+    }
+
+    private void ApplyWinAccentSwatch(string? hex)
+    {
+        if (string.IsNullOrWhiteSpace(hex)) return;
+        _winColors.AccentHex = hex;
+        _winColors.AutoAccentFromWallpaper = false;
+        foreach (var sw in WinAccentSwatches)
+            sw.IsSelected = sw.Hex.Equals(hex, StringComparison.OrdinalIgnoreCase);
+
+        if (OperatingSystem.IsWindows())
+            WindowsPersonalizationService.ApplyAccentColorHex(hex);
+
+        NotifyPersonalizationProperties();
+    }
+
+    private void ApplyStartLayoutChoice(int layout)
+    {
+        _winStart.Layout = layout;
+        if (OperatingSystem.IsWindows())
+            WindowsPersonalizationService.ApplyStartLayout(layout);
+        OnPropertyChanged(nameof(IsStartLayoutMorePins));
+        OnPropertyChanged(nameof(IsStartLayoutDefault));
+        OnPropertyChanged(nameof(IsStartLayoutMoreRecs));
+    }
+
+    private void SaveStartVisibleFolders()
+    {
+        if (_suppressPersonalizationEvents || !OperatingSystem.IsWindows()) return;
+        var enabled = StartFolders.Where(f => f.IsEnabled).Select(f => f.FolderGuid).ToList();
+        _winStart.VisibleFolders = enabled.ToHashSet();
+        WindowsPersonalizationService.SetStartVisibleFolders(enabled);
+    }
+
+    private void OnTrayIconToggled(TrayIconItemViewModel item, bool promoted)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        WindowsPersonalizationService.SetTrayIconPromoted(item.SubKeys, promoted);
+        OnPropertyChanged(nameof(PromotedTrayCount));
+        OnPropertyChanged(nameof(TraySummaryText));
+    }
+
+    private void SetAllTrayIcons(bool showAll)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        WindowsPersonalizationService.SetAllTrayIconsPromoted(showAll);
+        foreach (var item in TrayIcons)
+            item.SetSilent(showAll);
+        OnPropertyChanged(nameof(PromotedTrayCount));
+        OnPropertyChanged(nameof(TraySummaryText));
+        SetStatus(showAll
+            ? (IsEn ? "All system tray icons pinned to taskbar." : "Все значки трея закреплены на панели задач.")
+            : (IsEn ? "All system tray icons moved to overflow menu (^)." : "Все значки трея скрыты в выпадающее меню «^»."),
+            isError: false);
+    }
+
     public void ExportCurrentPreset(string filePath)
     {
         var preset = new BoostPresetFile
         {
             Name = $"LivenBoost_{DateTime.Now:yyyyMMdd}",
             EnabledTweakIds = _allTweaks.Where(t => t.IsSupportedOnThisPc && t.IsSelected).Select(t => t.Id).ToList(),
-            Win32PrioritySeparation = _selectedWin32Priority
+            Win32PrioritySeparation = _selectedWin32Priority,
+            Personalization = new BoostPersonalizationPreset
+            {
+                SystemDark = _winColors.SystemDark,
+                AppsDark = _winColors.AppsDark,
+                TransparencyEnabled = _winColors.TransparencyEnabled,
+                AutoAccentFromWallpaper = _winColors.AutoAccentFromWallpaper,
+                AccentHex = _winColors.AccentHex,
+                AccentOnStartAndTaskbar = _winColors.AccentOnStartAndTaskbar,
+                AccentOnTitleBarsAndBorders = _winColors.AccentOnTitleBarsAndBorders,
+                StartLayout = _winStart.Layout,
+                StartShowMostUsedApps = _winStart.ShowMostUsedApps,
+                StartShowRecentItems = _winStart.ShowRecentItems,
+                StartShowRecommendations = _winStart.ShowRecommendations,
+                StartShowAccountNotifications = _winStart.ShowAccountNotifications,
+                StartShowSearchHighlights = _winStart.ShowSearchHighlights,
+                StartVisibleFolders = _winStart.VisibleFolders.ToList()
+            }
         };
         BoostConfigStore.ExportPreset(filePath, preset);
-        SetStatus(IsEn ? $"Exported preset ({preset.EnabledTweakIds.Count} tweaks)." : $"Пресет сохранён (твиков: {preset.EnabledTweakIds.Count}).", isError: false);
+        SetStatus(IsEn ? $"Exported preset ({preset.EnabledTweakIds.Count} tweaks + Windows UI)." : $"Пресет сохранён (твиков: {preset.EnabledTweakIds.Count} + оформление Windows).", isError: false);
     }
 
     public void ImportPresetFile(string filePath)
@@ -2969,6 +3468,26 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         try
         {
             var preset = BoostConfigStore.ImportPreset(filePath);
+            if (preset.Personalization != null && OperatingSystem.IsWindows())
+            {
+                var p = preset.Personalization;
+                WindowsPersonalizationService.ApplyThemeModes(p.SystemDark, p.AppsDark);
+                WindowsPersonalizationService.ApplyTransparency(p.TransparencyEnabled);
+                if (p.AutoAccentFromWallpaper)
+                    WindowsPersonalizationService.ApplyAutoColorization(true);
+                else
+                    WindowsPersonalizationService.ApplyAccentColorHex(p.AccentHex);
+                WindowsPersonalizationService.ApplyColorPrevalence(p.SystemDark && p.AccentOnStartAndTaskbar, p.AccentOnTitleBarsAndBorders);
+                WindowsPersonalizationService.ApplyStartLayout(p.StartLayout);
+                WindowsPersonalizationService.ApplyStartToggle("most_used", p.StartShowMostUsedApps);
+                WindowsPersonalizationService.ApplyStartToggle("recent_items", p.StartShowRecentItems);
+                WindowsPersonalizationService.ApplyStartToggle("recommendations", p.StartShowRecommendations);
+                WindowsPersonalizationService.ApplyStartToggle("account_notifications", p.StartShowAccountNotifications);
+                WindowsPersonalizationService.ApplyStartToggle("search_highlights", p.StartShowSearchHighlights);
+                WindowsPersonalizationService.SetStartVisibleFolders(p.StartVisibleFolders);
+                LoadPersonalizationLiveState();
+            }
+
             var set = preset.EnabledTweakIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
             foreach (var t in _allTweaks)
             {
@@ -2987,7 +3506,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
             if (HasPendingChanges)
                 OpenSummaryModal();
             else
-                SetStatus(IsEn ? $"Imported '{preset.Name}': all settings already match." : $"Пресет «{preset.Name}» уже совпадает с текущими настройками.", isError: false);
+                SetStatus(IsEn ? $"Imported '{preset.Name}': Windows UI & settings applied." : $"Пресет «{preset.Name}» применён.", isError: false);
         }
         catch (Exception ex) { SetStatus(ex.Message, isError: true); }
     }
