@@ -428,6 +428,17 @@ public partial class App : Application
                         if (sv != null) sv.Offset = new Vector(0, 600);
                     }
                 }, logger);
+
+                // 19. Boost Interface section (Taskbar / Start / Explorer / Desktop tabs!)
+                await CaptureAsync(Path.Combine(outDir, "19_boost_interface.png"), () =>
+                {
+                    if (mainVm.ActiveModuleView is Avalonia.Controls.Control ctrl && ctrl.DataContext is object bvm)
+                    {
+                        var t = bvm.GetType();
+                        var setSec = t.GetProperty("SetSectionCommand")?.GetValue(bvm) as System.Windows.Input.ICommand;
+                        setSec?.Execute("interface");
+                    }
+                }, logger);
             }
         }
         catch (Exception ex)

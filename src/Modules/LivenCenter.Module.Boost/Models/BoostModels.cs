@@ -23,7 +23,8 @@ public enum BoostSectionGroup
     Telemetry = 2,      // Telemetry, WER, Location, Cloud Sync, Edge BG, Bing, Widgets, Ads, Copilot/Recall
     ServicesNetwork = 3,// Services, FTH, Network
     Defender = 4,       // Windows Defender quiet mode (+ dedicated Exclusions & Manual Disable Guide)
-    Expert = 5          // VBS, GPU MSI Mode, MPO, UAC Secure Desktop, Win32PrioritySeparation
+    Expert = 5,         // VBS, GPU MSI Mode, MPO, UAC Secure Desktop, Win32PrioritySeparation
+    Interface = 6       // Windows UI customization: Taskbar, Start Menu, File Explorer, Desktop & Windows
 }
 
 public enum BoostRegValueKind
@@ -62,6 +63,7 @@ public sealed class TweakOperation
     public string? ApplyValue { get; init; }    // string representation (int for DWord, hex bytes for Binary, text for String)
     public string? RevertValue { get; init; }   // null => delete value on revert when no snapshot existed
     public bool RevertDeleteValue { get; init; }
+    public string? RevertDeleteSubKey { get; init; }
 
     // For ServiceStartType
     public string? ServiceName { get; init; }

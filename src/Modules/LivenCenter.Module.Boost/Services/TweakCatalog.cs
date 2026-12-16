@@ -349,10 +349,10 @@ public static class TweakCatalog
             new()
             {
                 Id = "fast-menu-delay",
-                Group = BoostSectionGroup.GamingInput,
+                Group = BoostSectionGroup.Interface,
                 IconKey = "zap",
-                SubGroupRu = "Мышь, ввод и интерфейс",
-                SubGroupEn = "Mouse, Input & Interface",
+                SubGroupRu = "Рабочий стол и окна",
+                SubGroupEn = "Desktop & Windows",
                 TitleRu = "Убрать задержку раскрытия меню",
                 TitleEn = "Remove Menu Show Delay",
                 DescriptionRu = "Уменьшает стандартную искусственную задержку раскрытия подменю Windows с 400 мс до 20 мс.",
@@ -364,7 +364,7 @@ public static class TweakCatalog
                 ImpactTagEn = "UI Speed",
                 Risk = BoostRiskLevel.Safe,
                 InSafePreset = true,
-                SourceTag = "BoosterX",
+                SourceTag = "Boost",
                 Operations = new[]
                 {
                     RegString("HKCU", @"Control Panel\Desktop", "MenuShowDelay", "20", "400")
@@ -373,25 +373,34 @@ public static class TweakCatalog
             new()
             {
                 Id = "classic-context-menu",
-                Group = BoostSectionGroup.SystemPower,
+                Group = BoostSectionGroup.Interface,
                 IconKey = "menu",
-                SubGroupRu = "Интерфейс и удобство",
-                SubGroupEn = "UI & Usability",
-                TitleRu = "Классическое контекстное меню (Win11)",
+                SubGroupRu = "Проводник",
+                SubGroupEn = "File Explorer",
+                TitleRu = "Классическое контекстное меню ПКМ (Win11)",
                 TitleEn = "Classic Right-Click Context Menu (Win11)",
                 DescriptionRu = "Возвращает полное классическое меню по правой кнопке мыши на Windows 11 без лишнего клика «Показать дополнительные параметры».",
                 DescriptionEn = "Restores the full classic right-click context menu on Windows 11 without clicking 'Show more options'.",
                 WhatBreaksRu = "Скрывается компактное современное меню Win11 (возвращается в 1 клик после перезапуска Проводника).",
                 WhatBreaksEn = "Hides the compact Win11 menu (reverts cleanly in 1 click after Explorer restart).",
                 Impact = BoostImpactLevel.Medium,
-                ImpactTagRu = "Комфорт",
-                ImpactTagEn = "Comfort",
+                ImpactTagRu = "Проводник",
+                ImpactTagEn = "Explorer",
                 Risk = BoostRiskLevel.Safe,
                 MinBuild = 22000,
-                SourceTag = "BoosterX + LLC",
+                SourceTag = "Boost",
                 Operations = new[]
                 {
-                    RegString("HKCU", @"SOFTWARE\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32", "", "", null, revertDelete: true)
+                    new TweakOperation
+                    {
+                        Kind = BoostOperationKind.RegistrySet,
+                        Hive = "HKCU",
+                        SubKey = @"SOFTWARE\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32",
+                        ValueName = "",
+                        ValueKind = BoostRegValueKind.String,
+                        ApplyValue = "",
+                        RevertDeleteSubKey = @"SOFTWARE\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}"
+                    }
                 }
             },
             new()
@@ -1477,6 +1486,460 @@ public static class TweakCatalog
                 Operations = new[]
                 {
                     RegDword("HKLM", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "PromptOnSecureDesktop", 0, 1)
+                }
+            },
+
+            // =====================================================================
+            // SECTION: INTERFACE & PERSONALIZATION (Taskbar, Start, Explorer, Desktop)
+            // =====================================================================
+            new()
+            {
+                Id = "ui-taskbar-align-left",
+                Group = BoostSectionGroup.Interface,
+                IconKey = "layout",
+                SubGroupRu = "Панель задач",
+                SubGroupEn = "Taskbar",
+                TitleRu = "Выравнивание панели задач по левому краю",
+                TitleEn = "Align Taskbar Icons to the Left",
+                DescriptionRu = "Смещает кнопку «Пуск» и значки панели задач Windows 11 в привычный левый угол экрана вместо выравнивания по центру.",
+                DescriptionEn = "Moves the Start button and taskbar icons to the classic left edge instead of centered.",
+                WhatBreaksRu = "Ничего — чисто визуальное положение значков на панели задач.",
+                WhatBreaksEn = "Nothing — pure visual taskbar alignment.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Панель задач",
+                ImpactTagEn = "Taskbar",
+                Risk = BoostRiskLevel.Safe,
+                MinBuild = 22000,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarAl", 0, 1)
+                }
+            },
+            new()
+            {
+                Id = "ui-taskbar-hide-search",
+                Group = BoostSectionGroup.Interface,
+                IconKey = "layout",
+                SubGroupRu = "Панель задач",
+                SubGroupEn = "Taskbar",
+                TitleRu = "Скрыть кнопку Поиска на панели задач",
+                TitleEn = "Hide Search Box / Button on Taskbar",
+                DescriptionRu = "Убирает поле или значок Поиска с панели задач, освобождая место для закреплённых программ. Сам поиск по-прежнему мгновенно открывается по Win+S или при вводе в «Пуске».",
+                DescriptionEn = "Removes the Search bar/icon from the taskbar while keeping Win+S and typing in Start fully working.",
+                WhatBreaksRu = "Исчезнет отдельная кнопка поиска на панели задач (горячая клавиша Win+S продолжает работать).",
+                WhatBreaksEn = "Removes the dedicated search button on the taskbar (Win+S still works).",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Панель задач",
+                ImpactTagEn = "Taskbar",
+                Risk = BoostRiskLevel.Safe,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Search", "SearchboxTaskbarMode", 0, 1)
+                }
+            },
+            new()
+            {
+                Id = "ui-taskbar-hide-taskview",
+                Group = BoostSectionGroup.Interface,
+                IconKey = "layout",
+                SubGroupRu = "Панель задач",
+                SubGroupEn = "Taskbar",
+                TitleRu = "Скрыть кнопку «Представление задач»",
+                TitleEn = "Hide Task View Button on Taskbar",
+                DescriptionRu = "Убирает иконку виртуальных рабочих столов с панели задач. Переключение по Win+Tab продолжает работать в штатном режиме.",
+                DescriptionEn = "Hides the Task View icon from the taskbar. Win+Tab shortcut remains fully functional.",
+                WhatBreaksRu = "Исчезнет иконка «Представление задач» на панели задач (доступно по Win+Tab).",
+                WhatBreaksEn = "Hides the Task View icon on the taskbar (still accessible via Win+Tab).",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Панель задач",
+                ImpactTagEn = "Taskbar",
+                Risk = BoostRiskLevel.Safe,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowTaskViewButton", 0, 1)
+                }
+            },
+            new()
+            {
+                Id = "ui-taskbar-clock-seconds",
+                Group = BoostSectionGroup.Interface,
+                IconKey = "clock",
+                SubGroupRu = "Панель задач",
+                SubGroupEn = "Taskbar",
+                TitleRu = "Показывать секунды в часах на панели задач",
+                TitleEn = "Show Seconds in System Tray Clock",
+                DescriptionRu = "Включает отображение секунд в системных часах в правом нижнем углу экрана.",
+                DescriptionEn = "Displays seconds in the taskbar clock in the bottom-right corner.",
+                WhatBreaksRu = "Ничего (на ноутбуках может незначительно увеличить частоту пробуждения отрисовки трея).",
+                WhatBreaksEn = "Nothing (negligible wake frequency increase on laptops).",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Панель задач",
+                ImpactTagEn = "Taskbar",
+                Risk = BoostRiskLevel.Safe,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowSecondsInSystemClock", 1, 0)
+                }
+            },
+            new()
+            {
+                Id = "ui-taskbar-end-task",
+                Group = BoostSectionGroup.Interface,
+                IconKey = "zap",
+                SubGroupRu = "Панель задач",
+                SubGroupEn = "Taskbar",
+                TitleRu = "Кнопка «Завершить задачу» по ПКМ на панели задач",
+                TitleEn = "Add 'End Task' to Taskbar Right-Click Menu",
+                DescriptionRu = "Добавляет пункт «Завершить задачу» прямо в контекстное меню любой программы на панели задач — позволяет принудительно закрыть зависшее приложение без открытия Диспетчера задач.",
+                DescriptionEn = "Adds an 'End task' option when right-clicking apps on the taskbar to kill frozen apps without opening Task Manager.",
+                WhatBreaksRu = "Ничего — официальная встроенная функция Windows 11.",
+                WhatBreaksEn = "Nothing — official built-in Windows 11 developer option.",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "Удобство",
+                ImpactTagEn = "Usability",
+                Risk = BoostRiskLevel.Safe,
+                MinBuild = 22621,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings", "TaskbarEndTask", 1, 0)
+                }
+            },
+            new()
+            {
+                Id = "ui-taskbar-never-combine",
+                Group = BoostSectionGroup.Interface,
+                IconKey = "layout",
+                SubGroupRu = "Панель задач",
+                SubGroupEn = "Taskbar",
+                TitleRu = "Не объединять кнопки окон на панели задач",
+                TitleEn = "Never Combine Taskbar Buttons (Show Labels)",
+                DescriptionRu = "Отображает каждое открытое окно отдельной кнопкой с текстовым заголовком вместо группировки под одной иконкой.",
+                DescriptionEn = "Shows each open window as a separate taskbar button with its title label instead of grouping icons.",
+                WhatBreaksRu = "При большом количестве открытых окон панель задач заполняется быстрее.",
+                WhatBreaksEn = "Taskbar fills up faster when many windows are open.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Панель задач",
+                ImpactTagEn = "Taskbar",
+                Risk = BoostRiskLevel.Safe,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarGlomLevel", 2, 0)
+                }
+            },
+            new()
+            {
+                Id = "ui-start-more-pins",
+                Group = BoostSectionGroup.Interface,
+                IconKey = "menu",
+                SubGroupRu = "Меню Пуск",
+                SubGroupEn = "Start Menu",
+                TitleRu = "Режим «Больше закреплений» в меню «Пуск»",
+                TitleEn = "Start Menu Layout: More Pins",
+                DescriptionRu = "Увеличивает область закреплённых приложений в меню «Пуск» Windows 11 и сжимает блок рекомендаций.",
+                DescriptionEn = "Expands the pinned apps area in Windows 11 Start Menu and shrinks the recommendations area.",
+                WhatBreaksRu = "Ничего — штатный режим компоновки меню «Пуск».",
+                WhatBreaksEn = "Nothing — standard Windows 11 Start layout option.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Меню Пуск",
+                ImpactTagEn = "Start Menu",
+                Risk = BoostRiskLevel.Safe,
+                MinBuild = 22000,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_Layout", 1, 0)
+                }
+            },
+            new()
+            {
+                Id = "ui-start-hide-recent",
+                Group = BoostSectionGroup.Interface,
+                IconKey = "menu",
+                SubGroupRu = "Меню Пуск",
+                SubGroupEn = "Start Menu",
+                TitleRu = "Скрыть недавние файлы и рекомендации в «Пуске»",
+                TitleEn = "Hide Recent Files & Recommendations in Start",
+                DescriptionRu = "Отключает отображение недавно открытых документов, списков переходов и рекламных рекомендаций в меню «Пуск».",
+                DescriptionEn = "Disables recently opened documents, jump list history, and recommendations in the Start Menu.",
+                WhatBreaksRu = "В меню «Пуск» перестанут появляться недавно открытые файлы и часто запускаемые программы.",
+                WhatBreaksEn = "Recently opened files and frequent apps will no longer appear in Start.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Меню Пуск",
+                ImpactTagEn = "Start Menu",
+                Risk = BoostRiskLevel.Safe,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_TrackDocs", 0, 1),
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_TrackProgs", 0, 1),
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_IrisRecommendations", 0, 1)
+                }
+            },
+            new()
+            {
+                Id = "ui-start-hide-account-tips",
+                Group = BoostSectionGroup.Interface,
+                IconKey = "bell-off",
+                SubGroupRu = "Меню Пуск",
+                SubGroupEn = "Start Menu",
+                TitleRu = "Убрать бейджи и уведомления аккаунта в «Пуске»",
+                TitleEn = "Hide Account Badges & Tips in Start Menu",
+                DescriptionRu = "Убирает навязчивые точки-напоминания «Войдите в Microsoft / включите OneDrive» на иконке профиля в меню «Пуск».",
+                DescriptionEn = "Removes account nag badges ('Sign in to Microsoft / Back up with OneDrive') on the Start profile icon.",
+                WhatBreaksRu = "Ничего.",
+                WhatBreaksEn = "Nothing.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Меню Пуск",
+                ImpactTagEn = "Start Menu",
+                Risk = BoostRiskLevel.Safe,
+                MinBuild = 22000,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_AccountNotifications", 0, 1),
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-338388Enabled", 0, 1)
+                }
+            },
+            new()
+            {
+                Id = "ui-start-search-highlights",
+                Group = BoostSectionGroup.Interface,
+                IconKey = "menu",
+                SubGroupRu = "Меню Пуск",
+                SubGroupEn = "Start Menu",
+                TitleRu = "Отключить «Главное в поиске» (картинки и тренды)",
+                TitleEn = "Disable Search Highlights (Daily Images & Trends)",
+                DescriptionRu = "Убирает ежедневные иллюстрации, новости и тренды из панели поиска Windows, делая окно поиска чистым и быстрым.",
+                DescriptionEn = "Removes daily illustrations, news cards, and trends from the Windows Search flyout.",
+                WhatBreaksRu = "Ничего — локальный поиск файлов и приложений продолжает работать.",
+                WhatBreaksEn = "Nothing — local file and app search works normally.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Меню Пуск",
+                ImpactTagEn = "Start Menu",
+                Risk = BoostRiskLevel.Safe,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\SearchSettings", "IsDynamicSearchBoxEnabled", 0, 1)
+                }
+            },
+            new()
+            {
+                Id = "ui-explorer-file-extensions",
+                Group = BoostSectionGroup.Interface,
+                IconKey = "folder",
+                SubGroupRu = "Проводник",
+                SubGroupEn = "File Explorer",
+                TitleRu = "Показывать расширения имён файлов",
+                TitleEn = "Show File Name Extensions",
+                DescriptionRu = "Показывает полные расширения файлов (.exe, .zip, .png, .pdf) в Проводнике — удобно для работы и помогает сразу отличать настоящие файлы от замаскированных .exe.",
+                DescriptionEn = "Shows file extensions (.exe, .zip, .png) in File Explorer — useful for daily work and spotting disguised executables.",
+                WhatBreaksRu = "Ничего (при переименовании файла нужно оставлять его расширение).",
+                WhatBreaksEn = "Nothing (keep the extension intact when renaming files).",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "Проводник",
+                ImpactTagEn = "Explorer",
+                Risk = BoostRiskLevel.Safe,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "HideFileExt", 0, 1)
+                }
+            },
+            new()
+            {
+                Id = "ui-explorer-hidden-files",
+                Group = BoostSectionGroup.Interface,
+                IconKey = "folder",
+                SubGroupRu = "Проводник",
+                SubGroupEn = "File Explorer",
+                TitleRu = "Показывать скрытые файлы и папки",
+                TitleEn = "Show Hidden Files and Folders",
+                DescriptionRu = "Отображает скрытые каталоги вроде AppData, ProgramData и конфигурационных файлов прямо в Проводнике.",
+                DescriptionEn = "Makes hidden folders like AppData, ProgramData, and config files visible in File Explorer.",
+                WhatBreaksRu = "В папках станут видны полупрозрачные служебные файлы (например desktop.ini).",
+                WhatBreaksEn = "Translucent hidden files (such as desktop.ini) will become visible.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Проводник",
+                ImpactTagEn = "Explorer",
+                Risk = BoostRiskLevel.Safe,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Hidden", 1, 2)
+                }
+            },
+            new()
+            {
+                Id = "ui-explorer-open-this-pc",
+                Group = BoostSectionGroup.Interface,
+                IconKey = "folder",
+                SubGroupRu = "Проводник",
+                SubGroupEn = "File Explorer",
+                TitleRu = "Открывать Проводник сразу на «Этот компьютер»",
+                TitleEn = "Open File Explorer to 'This PC'",
+                DescriptionRu = "При открытии Проводника (Win+E) сразу показывает ваши диски и основные папки вместо вкладки «Главная» с недавними файлами.",
+                DescriptionEn = "Opens File Explorer (Win+E) directly to 'This PC' drives view instead of Home / Quick Access.",
+                WhatBreaksRu = "Ничего — вкладка «Главная» по-прежнему доступна в левом меню.",
+                WhatBreaksEn = "Nothing — Home remains accessible in the left navigation pane.",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "Проводник",
+                ImpactTagEn = "Explorer",
+                Risk = BoostRiskLevel.Safe,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "LaunchTo", 1, 2)
+                }
+            },
+            new()
+            {
+                Id = "ui-explorer-compact-mode",
+                Group = BoostSectionGroup.Interface,
+                IconKey = "folder",
+                SubGroupRu = "Проводник",
+                SubGroupEn = "File Explorer",
+                TitleRu = "Компактный режим Проводника",
+                TitleEn = "Compact Mode in File Explorer",
+                DescriptionRu = "Уменьшает широкие сенсорные отступы между строками в Проводнике Windows 11, позволяя видеть больше файлов на одном экране.",
+                DescriptionEn = "Tightens vertical row spacing in Windows 11 File Explorer so more files fit on screen.",
+                WhatBreaksRu = "Ничего — стандартный компактный режим Проводника.",
+                WhatBreaksEn = "Nothing — built-in File Explorer compact view.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Проводник",
+                ImpactTagEn = "Explorer",
+                Risk = BoostRiskLevel.Safe,
+                MinBuild = 22000,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "UseCompactMode", 1, 0)
+                }
+            },
+            new()
+            {
+                Id = "ui-explorer-hide-recent",
+                Group = BoostSectionGroup.Interface,
+                IconKey = "folder",
+                SubGroupRu = "Проводник",
+                SubGroupEn = "File Explorer",
+                TitleRu = "Скрыть недавние и частые файлы в Проводнике",
+                TitleEn = "Hide Recent & Frequent Items in Explorer",
+                DescriptionRu = "Убирает автоматические списки недавно открытых файлов и часто посещаемых папок из Проводника для приватности и чистоты.",
+                DescriptionEn = "Disables automatic recently used files and frequently visited folders in File Explorer.",
+                WhatBreaksRu = "В быстром доступе останутся только папки, которые вы закрепили вручную.",
+                WhatBreaksEn = "Quick Access will only show folders you pinned manually.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Проводник",
+                ImpactTagEn = "Explorer",
+                Risk = BoostRiskLevel.Safe,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer", "ShowRecent", 0, 1),
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer", "ShowFrequent", 0, 1)
+                }
+            },
+            new()
+            {
+                Id = "ui-dark-mode",
+                Group = BoostSectionGroup.Interface,
+                IconKey = "sparkles",
+                SubGroupRu = "Рабочий стол и окна",
+                SubGroupEn = "Desktop & Windows",
+                TitleRu = "Тёмная тема Windows (Система + Приложения)",
+                TitleEn = "Windows Dark Mode (System + Apps)",
+                DescriptionRu = "Включает тёмную тему одновременно для интерфейса Windows (панель задач, Пуск, Проводник) и поддерживаемых приложений.",
+                DescriptionEn = "Enables Dark Mode for both Windows shell (taskbar, Start, Explorer) and supported applications.",
+                WhatBreaksRu = "Снятие тумблера переключит Windows обратно в светлую тему.",
+                WhatBreaksEn = "Toggling this off switches Windows back to Light Mode.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Оформление",
+                ImpactTagEn = "Appearance",
+                Risk = BoostRiskLevel.Safe,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 0, 1),
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "SystemUsesLightTheme", 0, 1)
+                }
+            },
+            new()
+            {
+                Id = "ui-accent-titlebars",
+                Group = BoostSectionGroup.Interface,
+                IconKey = "sparkles",
+                SubGroupRu = "Рабочий стол и окна",
+                SubGroupEn = "Desktop & Windows",
+                TitleRu = "Цвет акцента на заголовках и рамках окон",
+                TitleEn = "Show Accent Color on Title Bars & Borders",
+                DescriptionRu = "Окрашивает верхнюю полоску и рамку активного окна в выбранный цвет акцента Windows — проще мгновенно видеть активное окно.",
+                DescriptionEn = "Applies your Windows accent color to active window title bars and borders for instant visual focus.",
+                WhatBreaksRu = "Ничего — чисто декоративный параметр DWM.",
+                WhatBreaksEn = "Nothing — pure DWM appearance setting.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Оформление",
+                ImpactTagEn = "Appearance",
+                Risk = BoostRiskLevel.Safe,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"Software\Microsoft\Windows\DWM", "ColorPrevalence", 1, 0)
+                }
+            },
+            new()
+            {
+                Id = "ui-desktop-this-pc",
+                Group = BoostSectionGroup.Interface,
+                IconKey = "monitor",
+                SubGroupRu = "Рабочий стол и окна",
+                SubGroupEn = "Desktop & Windows",
+                TitleRu = "Показать значок «Этот компьютер» на рабочем столе",
+                TitleEn = "Show 'This PC' Icon on Desktop",
+                DescriptionRu = "Возвращает системный ярлык «Этот компьютер» на рабочий стол (как на классической Windows).",
+                DescriptionEn = "Restores the classic 'This PC' system icon on your desktop.",
+                WhatBreaksRu = "Ничего.",
+                WhatBreaksEn = "Nothing.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Рабочий стол",
+                ImpactTagEn = "Desktop",
+                Risk = BoostRiskLevel.Safe,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel", "{20D04FE0-3AEA-1069-A2D8-08002B30309D}", 0, 1)
+                }
+            },
+            new()
+            {
+                Id = "ui-alttab-windows-only",
+                Group = BoostSectionGroup.Interface,
+                IconKey = "monitor",
+                SubGroupRu = "Рабочий стол и окна",
+                SubGroupEn = "Desktop & Windows",
+                TitleRu = "Alt+Tab — только открытые окна (без вкладок Edge)",
+                TitleEn = "Alt+Tab: Open Windows Only (No Browser Tabs)",
+                DescriptionRu = "Запрещает Windows захламлять переключатель Alt+Tab десятками вкладок браузера Microsoft Edge — показываются только реальные окна программ.",
+                DescriptionEn = "Stops Windows from cluttering Alt+Tab with Microsoft Edge tabs — shows only actual application windows.",
+                WhatBreaksRu = "Вкладки Edge больше не будут отображаться отдельными карточками в Alt+Tab.",
+                WhatBreaksEn = "Individual Edge tabs will no longer appear inside Alt+Tab.",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "Окна / Alt+Tab",
+                ImpactTagEn = "Windows",
+                Risk = BoostRiskLevel.Safe,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "MultiTaskingAltTabFilter", 3, 0)
+                }
+            },
+            new()
+            {
+                Id = "ui-disable-aero-shake",
+                Group = BoostSectionGroup.Interface,
+                IconKey = "monitor",
+                SubGroupRu = "Рабочий стол и окна",
+                SubGroupEn = "Desktop & Windows",
+                TitleRu = "Отключить Aero Shake (сворачивание при встряхивании)",
+                TitleEn = "Disable Aero Shake (Title Bar Window Shake)",
+                DescriptionRu = "Отключает случайное сворачивание всех фоновых окон, если резко перетащить окно мышью за заголовок.",
+                DescriptionEn = "Prevents Windows from minimizing all other windows when dragging a title bar back and forth.",
+                WhatBreaksRu = "Ничего.",
+                WhatBreaksEn = "Nothing.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Окна",
+                ImpactTagEn = "Windows",
+                Risk = BoostRiskLevel.Safe,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "DisallowShaking", 1, 0)
                 }
             }
         };

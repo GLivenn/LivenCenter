@@ -72,6 +72,9 @@ public sealed class TweakItemViewModel : INotifyPropertyChanged
         ["wifi"] = Geometry.Parse("M5 12.5A10 10 0 0 1 19 12.5M8.5 16A5 5 0 0 1 15.5 16M2 9A14.5 14.5 0 0 1 22 9M12 19.5H12.01"),
         ["lock"] = Geometry.Parse("M6 11H18V20H6V11ZM8 11V7A4 4 0 0 1 16 7V11"),
         ["bell-off"] = Geometry.Parse("M8.7 3A6 6 0 0 1 18 8C18 11.5 19.3 13.7 20 15H18M6.3 6.3A6 6 0 0 0 6 8C6 12 4 14 3 15H15M10 19A2 2 0 0 0 14 19M3 3L21 21"),
+        ["layout"] = Geometry.Parse("M3 5A2 2 0 0 1 5 3H19A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5ZM3 15H21M9 15V21"),
+        ["clock"] = Geometry.Parse("M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3ZM12 7V12L15.5 14"),
+        ["folder"] = Geometry.Parse("M3 7A2 2 0 0 1 5 5H9.5L11.5 7H19A2 2 0 0 1 21 9V17A2 2 0 0 1 19 19H5A2 2 0 0 1 3 17V7Z"),
         ["alert"] = Geometry.Parse("M12 3L21 19H3L12 3ZM12 9V13M12 16.5V16.6"),
         ["sliders"] = Geometry.Parse("M4 7H20M4 12H20M4 17H20M9 5V9M15 10V14M10 15V19")
     };
@@ -89,6 +92,7 @@ public sealed class TweakItemViewModel : INotifyPropertyChanged
     {
         BoostSectionGroup.GamingInput => "gaming",
         BoostSectionGroup.SystemPower => "system",
+        BoostSectionGroup.Interface => "interface",
         BoostSectionGroup.Telemetry => "telemetry",
         BoostSectionGroup.ServicesNetwork => "services",
         BoostSectionGroup.Defender => "defender",
@@ -98,6 +102,7 @@ public sealed class TweakItemViewModel : INotifyPropertyChanged
     {
         BoostSectionGroup.GamingInput => _isEn ? "Gaming & Input" : "Игры и ввод",
         BoostSectionGroup.SystemPower => _isEn ? "System & Power" : "Система и питание",
+        BoostSectionGroup.Interface => _isEn ? "Interface" : "Интерфейс",
         BoostSectionGroup.Telemetry => _isEn ? "Telemetry" : "Телеметрия",
         BoostSectionGroup.ServicesNetwork => _isEn ? "Services & Net" : "Службы и сеть",
         BoostSectionGroup.Defender => "Windows Defender",
@@ -642,6 +647,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     private string _globalSearchQuery = string.Empty;
     private string _searchQuery = string.Empty;
     private string _riskFilter = "all";
+    private string _interfaceTab = "all";
     private string _activeFixCategory = "all";
     private string _fixSearchQuery = string.Empty;
     private bool _isBusy;
@@ -706,6 +712,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
                 OnPropertyChanged(nameof(ShowUnavailableBadgeExpanded));
                 OnPropertyChanged(nameof(HasMatchGaming));
                 OnPropertyChanged(nameof(HasMatchSystem));
+                OnPropertyChanged(nameof(HasMatchInterface));
                 OnPropertyChanged(nameof(HasMatchTelemetry));
                 OnPropertyChanged(nameof(HasMatchServices));
                 OnPropertyChanged(nameof(HasMatchDefender));
@@ -750,6 +757,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     // Live Sidebar Match Badges during Global Search
     public int MatchGaming { get; private set; }
     public int MatchSystem { get; private set; }
+    public int MatchInterface { get; private set; }
     public int MatchTelemetry { get; private set; }
     public int MatchServices { get; private set; }
     public int MatchDefender { get; private set; }
@@ -760,6 +768,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public int MatchUnavailable { get; private set; }
     public bool HasMatchGaming => _isInnerSidebarExpanded && IsGlobalSearchActive && MatchGaming > 0;
     public bool HasMatchSystem => _isInnerSidebarExpanded && IsGlobalSearchActive && MatchSystem > 0;
+    public bool HasMatchInterface => _isInnerSidebarExpanded && IsGlobalSearchActive && MatchInterface > 0;
     public bool HasMatchTelemetry => _isInnerSidebarExpanded && IsGlobalSearchActive && MatchTelemetry > 0;
     public bool HasMatchServices => _isInnerSidebarExpanded && IsGlobalSearchActive && MatchServices > 0;
     public bool HasMatchDefender => _isInnerSidebarExpanded && IsGlobalSearchActive && MatchDefender > 0;
@@ -773,6 +782,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public bool IsOverviewActive => _activeSection == "overview";
     public bool IsGamingActive => _activeSection == "gaming";
     public bool IsSystemActive => _activeSection == "system";
+    public bool IsInterfaceActive => _activeSection == "interface";
     public bool IsTelemetryActive => _activeSection == "telemetry";
     public bool IsServicesActive => _activeSection == "services";
     public bool IsDefenderActive => _activeSection == "defender";
@@ -782,7 +792,39 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public bool IsExpertActive => _activeSection == "expert";
     public bool IsUnavailableActive => _activeSection == "unavailable";
     public bool IsRollbackActive => _activeSection == "rollback";
-    public bool IsTweakListSection => _activeSection is "gaming" or "system" or "telemetry" or "services" or "expert";
+    public bool IsTweakListSection => _activeSection is "gaming" or "system" or "interface" or "telemetry" or "services" or "expert";
+    public bool ShowRiskFilterPill => !IsExpertActive && !IsInterfaceActive;
+
+    // Interface Category Sub-Tabs (Taskbar / Start Menu / Explorer / Desktop)
+    public string ActiveInterfaceTab
+    {
+        get => _interfaceTab;
+        set
+        {
+            if (_interfaceTab != value)
+            {
+                _interfaceTab = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsUiTabAll));
+                OnPropertyChanged(nameof(IsUiTabTaskbar));
+                OnPropertyChanged(nameof(IsUiTabStart));
+                OnPropertyChanged(nameof(IsUiTabExplorer));
+                OnPropertyChanged(nameof(IsUiTabDesktop));
+                RebuildVisibleTweaks();
+            }
+        }
+    }
+    public bool IsUiTabAll => _interfaceTab == "all";
+    public bool IsUiTabTaskbar => _interfaceTab == "taskbar";
+    public bool IsUiTabStart => _interfaceTab == "start";
+    public bool IsUiTabExplorer => _interfaceTab == "explorer";
+    public bool IsUiTabDesktop => _interfaceTab == "desktop";
+    public string UiTabAllLabel => IsEn ? "All" : "Все";
+    public string UiTabTaskbarLabel => IsEn ? "Taskbar" : "Панель задач";
+    public string UiTabStartLabel => IsEn ? "Start Menu" : "Меню Пуск";
+    public string UiTabExplorerLabel => IsEn ? "Explorer" : "Проводник";
+    public string UiTabDesktopLabel => IsEn ? "Desktop" : "Рабочий стол";
+    public string RestartExplorerBtnLabel => IsEn ? "Restart Explorer" : "Перезапустить Проводник";
 
     // Effective stage panel visibility (hidden cleanly while Global Search results are displayed!)
     public bool ShowOverviewPanel => !IsGlobalSearchActive && IsOverviewActive;
@@ -1424,6 +1466,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     {
         "gaming" => NavGamingLabel,
         "system" => NavSystemLabel,
+        "interface" => NavInterfaceLabel,
         "telemetry" => NavTelemetryLabel,
         "services" => NavServicesLabel,
         "defender" => NavDefenderLabel,
@@ -1439,6 +1482,9 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         "system" => IsEn
             ? "Power plans, SSD health, Windows Update pause, Microsoft Store and background apps."
             : "Питание, ресурс SSD, безопасная пауза обновлений Windows, Store и фоновые приложения.",
+        "interface" => IsEn
+            ? "Clean native Windows appearance: Taskbar, Start Menu, File Explorer, context menu and desktop."
+            : "Базовая настройка интерфейса Windows: панель задач, меню «Пуск», Проводник, контекстное меню и рабочий стол.",
         "telemetry" => IsEn
             ? "Diagnostics, advertising ID, location, Bing search, widgets, ads, Copilot and Recall."
             : "Диагностика Microsoft, рекламный ID, геолокация, поиск Bing, виджеты, реклама, Copilot и Recall.",
@@ -1458,6 +1504,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public string NavOverviewLabel => IsEn ? "Overview" : "Обзор";
     public string NavGamingLabel => IsEn ? "Gaming & Input" : "Игры и ввод";
     public string NavSystemLabel => IsEn ? "System & Power" : "Система и питание";
+    public string NavInterfaceLabel => IsEn ? "Interface" : "Интерфейс";
     public string NavTelemetryLabel => IsEn ? "Telemetry" : "Телеметрия";
     public string NavServicesLabel => IsEn ? "Services & Net" : "Службы и сеть";
     public string NavDefenderLabel => "Windows Defender";
@@ -1549,6 +1596,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public ICommand AcceptModuleWarningCommand { get; }
     public ICommand UnlockExpertCommand { get; }
     public ICommand SetRiskFilterCommand { get; }
+    public ICommand SetInterfaceTabCommand { get; }
     public ICommand ToggleSelectAllVisibleCommand { get; }
     public ICommand RescanAllCommand { get; }
     public ICommand OpenQuestionnaireCommand { get; }
@@ -1607,6 +1655,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         });
         UnlockExpertCommand = new SimpleCommand(_ => IsExpertUnlocked = true);
         SetRiskFilterCommand = new SimpleCommand(p => RiskFilter = p?.ToString() ?? "all");
+        SetInterfaceTabCommand = new SimpleCommand(p => ActiveInterfaceTab = p?.ToString() ?? "all");
         ToggleSelectAllVisibleCommand = new SimpleCommand(_ => ToggleSelectAllVisible());
         RescanAllCommand = new SimpleCommand(_ => _ = RefreshAllAsync());
         OpenQuestionnaireCommand = new SimpleCommand(_ => OpenWizardInitializedFromLiveState());
@@ -1859,6 +1908,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         OnPropertyChanged(nameof(IsOverviewActive));
         OnPropertyChanged(nameof(IsGamingActive));
         OnPropertyChanged(nameof(IsSystemActive));
+        OnPropertyChanged(nameof(IsInterfaceActive));
         OnPropertyChanged(nameof(IsTelemetryActive));
         OnPropertyChanged(nameof(IsServicesActive));
         OnPropertyChanged(nameof(IsDefenderActive));
@@ -1869,6 +1919,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         OnPropertyChanged(nameof(IsUnavailableActive));
         OnPropertyChanged(nameof(IsRollbackActive));
         OnPropertyChanged(nameof(IsTweakListSection));
+        OnPropertyChanged(nameof(ShowRiskFilterPill));
         OnPropertyChanged(nameof(ShowOverviewPanel));
         OnPropertyChanged(nameof(ShowTweakListPanel));
         OnPropertyChanged(nameof(ShowDefenderPanel));
@@ -1906,6 +1957,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         {
             "gaming" => BoostSectionGroup.GamingInput,
             "system" => BoostSectionGroup.SystemPower,
+            "interface" => BoostSectionGroup.Interface,
             "telemetry" => BoostSectionGroup.Telemetry,
             "services" => BoostSectionGroup.ServicesNetwork,
             _ => BoostSectionGroup.Expert
@@ -1915,7 +1967,19 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         // Unsupported tweaks live cleanly in the dedicated "Недоступные" section!
         foreach (var item in _allTweaks.Where(t => t.Group == targetGroup && t.IsSupportedOnThisPc))
         {
-            if (_activeSection != "expert")
+            if (_activeSection == "interface")
+            {
+                var tabMatch = _interfaceTab switch
+                {
+                    "taskbar" => item.Def.SubGroupEn.Equals("Taskbar", StringComparison.OrdinalIgnoreCase),
+                    "start" => item.Def.SubGroupEn.Equals("Start Menu", StringComparison.OrdinalIgnoreCase),
+                    "explorer" => item.Def.SubGroupEn.Equals("File Explorer", StringComparison.OrdinalIgnoreCase),
+                    "desktop" => item.Def.SubGroupEn.Equals("Desktop & Windows", StringComparison.OrdinalIgnoreCase),
+                    _ => true
+                };
+                if (!tabMatch) continue;
+            }
+            else if (_activeSection != "expert")
             {
                 if (_riskFilter == "safe" && item.Risk != BoostRiskLevel.Safe) continue;
                 if (_riskFilter == "moderate" && item.Risk != BoostRiskLevel.Moderate) continue;
@@ -1970,7 +2034,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         GlobalSearchUnavailable.Clear();
         GlobalSearchShortcuts.Clear();
 
-        MatchGaming = MatchSystem = MatchTelemetry = MatchServices = MatchDefender =
+        MatchGaming = MatchSystem = MatchInterface = MatchTelemetry = MatchServices = MatchDefender =
             MatchStartup = MatchCleanup = MatchFixes = MatchExpert = MatchUnavailable = 0;
 
         var q = _globalSearchQuery.Trim();
@@ -2010,6 +2074,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
                 {
                     case BoostSectionGroup.GamingInput: MatchGaming++; break;
                     case BoostSectionGroup.SystemPower: MatchSystem++; break;
+                    case BoostSectionGroup.Interface: MatchInterface++; break;
                     case BoostSectionGroup.Telemetry: MatchTelemetry++; break;
                     case BoostSectionGroup.ServicesNetwork: MatchServices++; break;
                     case BoostSectionGroup.Defender: MatchDefender++; break;
@@ -2077,6 +2142,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         OnPropertyChanged(nameof(GlobalSearchSummaryText));
         OnPropertyChanged(nameof(MatchGaming));
         OnPropertyChanged(nameof(MatchSystem));
+        OnPropertyChanged(nameof(MatchInterface));
         OnPropertyChanged(nameof(MatchTelemetry));
         OnPropertyChanged(nameof(MatchServices));
         OnPropertyChanged(nameof(MatchDefender));
@@ -2087,6 +2153,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         OnPropertyChanged(nameof(MatchUnavailable));
         OnPropertyChanged(nameof(HasMatchGaming));
         OnPropertyChanged(nameof(HasMatchSystem));
+        OnPropertyChanged(nameof(HasMatchInterface));
         OnPropertyChanged(nameof(HasMatchTelemetry));
         OnPropertyChanged(nameof(HasMatchServices));
         OnPropertyChanged(nameof(HasMatchDefender));

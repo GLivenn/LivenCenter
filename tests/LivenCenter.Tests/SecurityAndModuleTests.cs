@@ -1029,13 +1029,14 @@ public sealed class SecurityAndModuleTests
     public void Boost_ZeroStubs_All20FixesHandled_LiveRamAndPowerPlanClean_NoPersonalCopy()
     {
         // 1. Every tweak in catalog has at least one real system operation (zero stubs!)
-        Assert.True(TweakCatalog.All.Count >= 53, $"Expected >=53 tweaks, got {TweakCatalog.All.Count}");
+        Assert.True(TweakCatalog.All.Count >= 73, $"Expected >=73 tweaks, got {TweakCatalog.All.Count}");
+        Assert.Equal(22, TweakCatalog.All.Count(t => t.Group == BoostSectionGroup.Interface));
         foreach (var t in TweakCatalog.All)
         {
             Assert.True(t.Operations.Count > 0, $"Tweak '{t.Id}' has no operations (stub!)");
         }
 
-        // 2. Every fix in AllFixes (all 20) + memory purge actions are implemented in native BoostWorkerExecutor (zero stubs!)
+        // 2. Every fix in AllFixes (all 20) + memory purge + reg_del_key actions are implemented in native BoostWorkerExecutor (zero stubs!)
         if (OperatingSystem.IsWindows())
         {
             Assert.Equal(20, TweakCatalog.AllFixes.Count);
@@ -1043,6 +1044,7 @@ public sealed class SecurityAndModuleTests
             {
                 Assert.Contains(fix.Id, BoostWorkerExecutor.SupportedActions);
             }
+            Assert.Contains("reg_del_key", BoostWorkerExecutor.SupportedActions);
             Assert.Contains("purge_standby", BoostWorkerExecutor.SupportedActions);
             Assert.Contains("purge_memory_full", BoostWorkerExecutor.SupportedActions);
         }

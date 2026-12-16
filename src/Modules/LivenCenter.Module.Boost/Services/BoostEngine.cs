@@ -388,6 +388,15 @@ public sealed partial class BoostEngine
                         ValueData = op.ApplyValue ?? string.Empty
                     });
                 }
+                else if (!string.IsNullOrWhiteSpace(op.RevertDeleteSubKey))
+                {
+                    plan.Steps.Add(new BoostPlanStep
+                    {
+                        Action = "reg_del_key",
+                        Hive = op.Hive,
+                        SubKey = op.RevertDeleteSubKey
+                    });
+                }
                 else if (op.RevertDeleteValue || op.RevertValue == null)
                 {
                     plan.Steps.Add(new BoostPlanStep

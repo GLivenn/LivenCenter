@@ -41,6 +41,7 @@ public static partial class BoostWorkerExecutor
     {
         "reg_set",
         "reg_del",
+        "reg_del_key",
         "svc_start",
         "power_ultimate",
         "power_restore",
@@ -202,6 +203,10 @@ public static partial class BoostWorkerExecutor
 
             case "reg_del":
                 DeleteRegistryValue(step);
+                return true;
+
+            case "reg_del_key":
+                DeleteRegistrySubKeySafe(step);
                 return true;
 
             case "svc_start":
@@ -557,6 +562,20 @@ public static partial class BoostWorkerExecutor
         var root = GetRegistryRoot(step.Hive);
         using var key = root.OpenSubKey(step.SubKey, writable: true);
         key?.DeleteValue(step.ValueName ?? string.Empty, throwOnMissingValue: false);
+    }
+
+    private static void DeleteRegistrySubKeySafe(BoostPlanStep step)
+    {
+        if (string.IsNullOrWhiteSpace(step.SubKey))
+            return;
+
+        // Safety guard: require at least 2 path levels so top-level hive subkeys can never be deleted
+        var depth = step.SubKey.Count(c => c == '\\');
+        if (depth < 2)
+            throw new InvalidOperationException($"Refusing to delete shallow registry key: {step.SubKey}");
+
+        var root = GetRegistryRoot(step.Hive);
+        root.DeleteSubKeyTree(step.SubKey, throwOnMissingSubKey: false);
     }
 
     // =========================================================================
