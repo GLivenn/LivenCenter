@@ -1,7 +1,7 @@
 {
   "id": "MediaConverter",
   "name": "MediaConverter",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "descriptionRu": "Конвертация фото, видео и аудио — локально без лимитов",
   "descriptionEn": "Convert photos, videos, and audio locally with zero limits",
   "entryAssembly": "LivenCenter.Module.MediaConverter.dll",

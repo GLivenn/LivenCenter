@@ -188,14 +188,25 @@ try {
         $regJson | Add-Member -NotePropertyName 'coreReleaseUrl' -NotePropertyValue $coreReleaseUrl
     }
 
+    # Read currently published versions from origin/main so we only freeze hashes of ALREADY PUBLISHED releases
+    $publishedVersions = @{}
+    try {
+        $origRaw = git -C $devRoot show "origin/main:registry/registry.json" 2>$null
+        if ($LASTEXITCODE -eq 0 -and -not [string]::IsNullOrWhiteSpace($origRaw)) {
+            $origReg = ($origRaw -join "`n") | ConvertFrom-Json
+            foreach ($om in $origReg.modules) {
+                $publishedVersions[$om.id] = $om.version
+            }
+        }
+    } catch { }
+
     foreach ($entry in $regJson.modules) {
         if ($moduleHashes.ContainsKey($entry.id)) {
             $ver = $moduleVersions[$entry.id]
             $expectedUrl = "$repoBase/releases/download/mod-$($entry.id)-v$ver/$($entry.id)-$ver.zip"
-            # Only overwrite sha256 when the module version changed or sha256 is empty,
-            # so untouched modules keep matching their already-published GitHub Releases!
-            $versionChanged = ($entry.version -ne $ver) -or [string]::IsNullOrWhiteSpace($entry.sha256)
-            if ($versionChanged) {
+            # Preserve sha256 ONLY if this exact version is already published on origin/main
+            $alreadyPublished = $publishedVersions.ContainsKey($entry.id) -and ($publishedVersions[$entry.id] -eq $ver) -and (-not [string]::IsNullOrWhiteSpace($entry.sha256))
+            if (-not $alreadyPublished) {
                 $entry.version = $ver
                 $entry.sha256 = $moduleHashes[$entry.id]
                 $entry.downloadUrl = $expectedUrl

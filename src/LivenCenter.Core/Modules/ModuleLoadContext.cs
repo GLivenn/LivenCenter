@@ -27,6 +27,22 @@ public sealed class ModuleLoadContext : AssemblyLoadContext
         _resolver = new AssemblyDependencyResolver(pluginMainAssemblyPath);
     }
 
+    public Assembly LoadAssemblyFromBytes(string dllPath)
+    {
+        var fullPath = Path.GetFullPath(dllPath);
+        var assemblyBytes = File.ReadAllBytes(fullPath);
+        using var asmStream = new MemoryStream(assemblyBytes);
+
+        var pdbPath = Path.ChangeExtension(fullPath, ".pdb");
+        if (File.Exists(pdbPath))
+        {
+            using var pdbStream = new MemoryStream(File.ReadAllBytes(pdbPath));
+            return LoadFromStream(asmStream, pdbStream);
+        }
+
+        return LoadFromStream(asmStream);
+    }
+
     protected override Assembly? Load(AssemblyName assemblyName)
     {
         var name = assemblyName.Name;
@@ -45,7 +61,7 @@ public sealed class ModuleLoadContext : AssemblyLoadContext
 
         var path = _resolver.ResolveAssemblyToPath(assemblyName);
         if (!string.IsNullOrEmpty(path) && File.Exists(path))
-            return LoadFromAssemblyPath(path);
+            return LoadAssemblyFromBytes(path);
 
         return null;
     }

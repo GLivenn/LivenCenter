@@ -89,6 +89,52 @@
     <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
   </Style>
 
+  <!-- Danger Pill Button (Delete / Uninstall) -->
+  <Style Selector="Button.danger">
+    <Setter Property="Height" Value="36" />
+    <Setter Property="Padding" Value="15,0" />
+    <Setter Property="CornerRadius" Value="18" />
+    <Setter Property="Background" Value="#24EF4444" />
+    <Setter Property="Foreground" Value="#EF4444" />
+    <Setter Property="BorderBrush" Value="#48EF4444" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.danger:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#EF4444" />
+    <Setter Property="BorderBrush" Value="#EF4444" />
+    <Setter Property="TextBlock.Foreground" Value="#FFFFFF" />
+  </Style>
+  <Style Selector="Button.danger:disabled">
+    <Setter Property="Opacity" Value="0.42" />
+  </Style>
+
+  <!-- Danger Solid Confirm Button -->
+  <Style Selector="Button.danger-solid">
+    <Setter Property="Height" Value="36" />
+    <Setter Property="Padding" Value="15,0" />
+    <Setter Property="CornerRadius" Value="18" />
+    <Setter Property="Background" Value="#EF4444" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.danger-solid:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#DC2626" />
+    <Setter Property="TextBlock.Foreground" Value="#FFFFFF" />
+  </Style>
+  <Style Selector="Button.danger-solid:disabled">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+
   <!-- Icon Button (Hamburger, Info, Close) -->
   <Style Selector="Button.icon-btn">
     <Setter Property="Width" Value="40" />

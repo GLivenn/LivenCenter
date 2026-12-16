@@ -34,6 +34,14 @@ public interface ILivenModule
     Control? CreateSettingsView() => null;
 
     /// <summary>
+    /// Optional hook to check and update external open-source runtime engines (e.g., yt-dlp, FFmpeg)
+    /// directly from their official upstream releases without needing a new LivenCenter module release.
+    /// Returns a short localized summary if an engine was updated, or null if already up to date.
+    /// </summary>
+    Task<string?> CheckAndUpdateEnginesAsync(IProgress<string>? status = null, CancellationToken ct = default)
+        => Task.FromResult<string?>(null);
+
+    /// <summary>
     /// Called when the module is disabled or when LivenCenter exits completely.
     /// </summary>
     void Shutdown();

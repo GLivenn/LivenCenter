@@ -734,6 +734,49 @@ public sealed class SecurityAndModuleTests
         Assert.Equal(4, browsersRow.Variants.Count);
     }
 
+    [Fact]
+    public async Task ModuleManager_UninstallModule_RemovesFilesCleanlyAndBlocksTraversal()
+    {
+        var sandbox = Path.Combine(Path.GetTempPath(), "liven_uninstall_test_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var paths = new AppPaths(sandbox);
+            var modDir = Path.Combine(paths.ModulesDirectory, "TempMod");
+            Directory.CreateDirectory(modDir);
+            File.WriteAllText(Path.Combine(modDir, "module.json"), """
+            {
+              "id": "TempMod",
+              "name": "TempMod",
+              "version": "1.0.0",
+              "entryAssembly": "Missing.dll"
+            }
+            """);
+            File.WriteAllText(Path.Combine(modDir, "config.json"), "{}");
+
+            var settings = new SettingsStore(paths);
+            var loc = new LocalizationService("ru");
+            var logger = new AppLogger(paths);
+            using var mgr = new ModuleManager(paths, settings, loc, logger, "1.1.0");
+            mgr.DiscoverLocalModules();
+
+            var entry = mgr.GetModule("TempMod");
+            Assert.NotNull(entry);
+            Assert.True(entry!.IsInstalled);
+
+            // Unsafe module id must be rejected with SecurityException
+            await Assert.ThrowsAsync<System.Security.SecurityException>(() => mgr.UninstallModuleAsync("../TempMod"));
+
+            // Clean uninstall removes folder and removes local-only module entry
+            await mgr.UninstallModuleAsync("TempMod");
+            Assert.False(Directory.Exists(modDir));
+            Assert.Null(mgr.GetModule("TempMod"));
+        }
+        finally
+        {
+            try { if (Directory.Exists(sandbox)) Directory.Delete(sandbox, true); } catch { }
+        }
+    }
+
     private sealed class FakeHostContext : IHostContext
     {
         public FakeHostContext(string moduleDir) => ModuleDirectory = moduleDir;

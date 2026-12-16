@@ -923,6 +923,46 @@ public sealed class SMDownloaderViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
+    public async Task<string?> CheckAndUpdateEnginesSmartAsync(IProgress<string>? status = null, CancellationToken ct = default)
+    {
+        if (_isUpdatingEngine)
+            return null;
+
+        _isUpdatingEngine = true;
+        Dispatcher.UIThread.Post(() => OnPropertyChanged(nameof(UpdateEngineLabel)));
+        try
+        {
+            var proxy = ResolveEffectiveProxy();
+            var progress = new Progress<string>(step =>
+            {
+                status?.Report(step);
+                Dispatcher.UIThread.Post(() =>
+                {
+                    _engineUpdateStateText = step;
+                    OnPropertyChanged(nameof(UpdateEngineLabel));
+                });
+            });
+
+            var result = await _engineManager.CheckAndUpdateEnginesSmartAsync(proxy, IsEn, progress, ct).ConfigureAwait(false);
+            if (!string.IsNullOrWhiteSpace(result.YtDlpVersion))
+            {
+                Dispatcher.UIThread.Post(() =>
+                {
+                    _engineVersionText = $"yt-dlp {result.YtDlpVersion}";
+                    OnPropertyChanged(nameof(EngineVersionDisplay));
+                });
+            }
+
+            return result.UpdatedAny ? result.Summary : null;
+        }
+        finally
+        {
+            _isUpdatingEngine = false;
+            _engineUpdateStateText = string.Empty;
+            Dispatcher.UIThread.Post(() => OnPropertyChanged(nameof(UpdateEngineLabel)));
+        }
+    }
+
     private async Task UpdateEngineAsync()
     {
         if (_isUpdatingEngine) return;

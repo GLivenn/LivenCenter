@@ -284,7 +284,7 @@
             BoxShadow="0 24 64 0 #55000000"
             ClipToBounds="True"
             PointerPressed="OnSettingsModalCardPressed">
-      <Grid RowDefinitions="Auto,*">
+      <Grid RowDefinitions="Auto,*,Auto">
         <Border Grid.Row="0"
                 Background="{DynamicResource SurfaceBrush}"
                 BorderBrush="{DynamicResource DividerBrush}"
@@ -300,6 +300,7 @@
                     Classes="icon-btn glass-icon"
                     Width="32" Height="32"
                     CornerRadius="16"
+                    IsEnabled="{Binding CanRunModuleSettingsActions}"
                     Command="{Binding CloseModuleSettingsModalCommand}">
               <Path Data="{x:Static srv:VectorIcons.ClosePath}"
                     Stroke="{DynamicResource InkPrimaryBrush}"
@@ -314,9 +315,111 @@
         <ScrollViewer Grid.Row="1"
                       VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled">
-          <ContentControl Content="{Binding ActiveModuleSettingsView}"
-                          Margin="18,16,18,20" />
+          <Panel Margin="18,16,18,18">
+            <ContentControl Content="{Binding ActiveModuleSettingsView}"
+                            IsVisible="{Binding HasModuleSettingsContent}" />
+            <Border IsVisible="{Binding !HasModuleSettingsContent}"
+                    Classes="settings-card"
+                    Padding="18,16">
+              <TextBlock Text="{Binding Loc[ModuleDisabledHint]}"
+                         FontSize="13.5"
+                         FontWeight="Medium"
+                         Foreground="{DynamicResource InkSecondaryBrush}"
+                         TextWrapping="Wrap"
+                         LineHeight="20" />
+            </Border>
+          </Panel>
         </ScrollViewer>
+
+        <!-- Bottom Action Footer: Update + Delete (with inline confirmation) -->
+        <Border Grid.Row="2"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource DividerBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="18,12">
+          <Panel>
+            <!-- Normal Footer State -->
+            <Grid IsVisible="{Binding ShowDefaultModuleSettingsFooter}"
+                  ColumnDefinitions="*,Auto"
+                  VerticalAlignment="Center">
+              <TextBlock Grid.Column="0"
+                         IsVisible="{Binding HasModuleSettingsStatus}"
+                         Text="{Binding ModuleSettingsStatusText}"
+                         FontSize="12.5"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource InkSecondaryBrush}"
+                         TextTrimming="CharacterEllipsis"
+                         VerticalAlignment="Center"
+                         Margin="0,0,12,0" />
+              <StackPanel Grid.Column="1"
+                          Orientation="Horizontal"
+                          Spacing="8"
+                          VerticalAlignment="Center">
+                <Button Classes="secondary"
+                        Height="36"
+                        Padding="15,0"
+                        IsEnabled="{Binding CanRunModuleSettingsActions}"
+                        Command="{Binding CheckAndUpdateActiveModuleCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                    <Path Data="{x:Static srv:VectorIcons.RefreshPath}"
+                          Stroke="{DynamicResource InkPrimaryBrush}"
+                          StrokeThickness="2"
+                          StrokeLineCap="Round"
+                          StrokeJoin="Round"
+                          Width="14" Height="14"
+                          Stretch="Uniform"
+                          VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Loc[Update]}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="danger"
+                        IsEnabled="{Binding CanRunModuleSettingsActions}"
+                        Command="{Binding RequestDeleteActiveModuleCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                    <Path Data="{x:Static srv:VectorIcons.TrashPath}"
+                          Stroke="{Binding $parent[Button].Foreground}"
+                          StrokeThickness="2"
+                          StrokeLineCap="Round"
+                          StrokeJoin="Round"
+                          Width="14" Height="14"
+                          Stretch="Uniform"
+                          VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Loc[DeleteModule]}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </Grid>
+
+            <!-- Inline Delete Confirmation State -->
+            <Grid IsVisible="{Binding IsConfirmingModuleDelete}"
+                  ColumnDefinitions="*,Auto"
+                  VerticalAlignment="Center">
+              <TextBlock Grid.Column="0"
+                         Text="{Binding Loc[DeleteModuleConfirm]}"
+                         FontSize="13"
+                         FontWeight="SemiBold"
+                         Foreground="#EF4444"
+                         TextWrapping="Wrap"
+                         VerticalAlignment="Center"
+                         Margin="0,0,12,0" />
+              <StackPanel Grid.Column="1"
+                          Orientation="Horizontal"
+                          Spacing="8"
+                          VerticalAlignment="Center">
+                <Button Classes="secondary"
+                        Height="36"
+                        Padding="15,0"
+                        IsEnabled="{Binding CanRunModuleSettingsActions}"
+                        Command="{Binding CancelDeleteActiveModuleCommand}"
+                        Content="{Binding Loc[Cancel]}" />
+                <Button Classes="danger-solid"
+                        IsEnabled="{Binding CanRunModuleSettingsActions}"
+                        Command="{Binding ConfirmDeleteActiveModuleCommand}"
+                        Content="{Binding Loc[ConfirmDelete]}" />
+              </StackPanel>
+            </Grid>
+          </Panel>
+        </Border>
       </Grid>
     </Border>
   </Border>

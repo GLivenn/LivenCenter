@@ -31,6 +31,7 @@ public sealed class FfmpegEngineLocator
 
     public string LocalFfmpegPath => Path.Combine(_binDir, "ffmpeg.exe");
     public string LocalFfprobePath => Path.Combine(_binDir, "ffprobe.exe");
+    private string LocalFfmpegStampPath => Path.Combine(_binDir, "ffmpeg.release.txt");
 
     public FfmpegEngineLocator(IHostContext host)
     {
@@ -80,13 +81,76 @@ public sealed class FfmpegEngineLocator
         return FindOnPath("ffprobe.exe");
     }
 
+    /// <summary>
+    /// Checks upstream BtbN/FFmpeg-Builds release if a local ffmpeg.exe is already installed
+    /// and updates it with SHA-256 verification only when a newer build exists.
+    /// </summary>
+    public async Task<string?> CheckAndUpdateFfmpegSmartAsync(
+        bool useGlobalProxy,
+        bool isEn,
+        IProgress<string>? status = null,
+        CancellationToken ct = default)
+    {
+        if (!File.Exists(LocalFfmpegPath))
+            return null;
+
+        status?.Report(isEn ? "Checking FFmpeg..." : "Проверка FFmpeg...");
+        var remoteStamp = await FetchLatestFfmpegStampAsync(useGlobalProxy, ct).ConfigureAwait(false);
+        var localStamp = File.Exists(LocalFfmpegStampPath)
+            ? (await File.ReadAllTextAsync(LocalFfmpegStampPath, ct).ConfigureAwait(false)).Trim()
+            : string.Empty;
+
+        if (string.IsNullOrWhiteSpace(remoteStamp) ||
+            string.Equals(localStamp, remoteStamp, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var convProgress = new Progress<ConversionProgressInfo>(info =>
+            status?.Report(isEn ? info.DetailEn : info.DetailRu));
+
+        await EnsureFfmpegInstalledAsync(useGlobalProxy, convProgress, ct, forceUpdate: true).ConfigureAwait(false);
+        return "FFmpeg";
+    }
+
+    private async Task<string?> FetchLatestFfmpegStampAsync(bool useGlobalProxy, CancellationToken ct)
+    {
+        try
+        {
+            EnsureAllowedUrl(FfmpegLatestApiUrl);
+            using var client = _host.CreateHttpClient(useProxy: useGlobalProxy, timeout: TimeSpan.FromSeconds(15));
+            var json = await client.GetStringAsync(FfmpegLatestApiUrl, ct).ConfigureAwait(false);
+            using var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.TryGetProperty("assets", out var assets))
+            {
+                foreach (var asset in assets.EnumerateArray())
+                {
+                    var name = asset.TryGetProperty("name", out var n) ? n.GetString() : null;
+                    if (string.Equals(name, "ffmpeg-master-latest-win64-gpl.zip", StringComparison.OrdinalIgnoreCase) &&
+                        asset.TryGetProperty("updated_at", out var upd))
+                    {
+                        var stamp = upd.GetString()?.Trim();
+                        if (!string.IsNullOrWhiteSpace(stamp))
+                            return stamp;
+                    }
+                }
+            }
+            return doc.RootElement.TryGetProperty("published_at", out var pub) ? pub.GetString()?.Trim() : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     public async Task<string> EnsureFfmpegInstalledAsync(
         bool useGlobalProxy,
         IProgress<ConversionProgressInfo>? progress = null,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        bool forceUpdate = false)
     {
         var (existing, _) = ResolveFfmpeg();
-        if (!string.IsNullOrEmpty(existing))
+        if (!forceUpdate && !string.IsNullOrEmpty(existing))
             return existing;
 
         EnsureAllowedUrl(FfmpegLatestApiUrl);
@@ -107,6 +171,7 @@ public sealed class FfmpegEngineLocator
         string? zipUrl = null;
         string? zipName = null;
         string? sumsUrl = null;
+        string? releaseStamp = doc.RootElement.TryGetProperty("published_at", out var pubEl) ? pubEl.GetString()?.Trim() : null;
 
         foreach (var asset in assets.EnumerateArray())
         {
@@ -118,6 +183,8 @@ public sealed class FfmpegEngineLocator
             {
                 zipName = name;
                 zipUrl = url;
+                if (asset.TryGetProperty("updated_at", out var updEl) && !string.IsNullOrWhiteSpace(updEl.GetString()))
+                    releaseStamp = updEl.GetString()!.Trim();
             }
         }
 
@@ -208,6 +275,9 @@ public sealed class FfmpegEngineLocator
 
             if (!File.Exists(LocalFfmpegPath))
                 throw new InvalidOperationException("В архиве не найден ffmpeg.exe.");
+
+            if (!string.IsNullOrWhiteSpace(releaseStamp))
+                await File.WriteAllTextAsync(LocalFfmpegStampPath, releaseStamp, ct).ConfigureAwait(false);
 
             progress?.Report(new ConversionProgressInfo(100, false, "FFmpeg готов к работе", "FFmpeg ready"));
             _host.LogInfo("MediaConverter", "Installed official ffmpeg.exe (SHA-256 verified).");

@@ -1,7 +1,7 @@
 {
   "id": "SMDownloader",
   "name": "SMDownloader",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "descriptionRu": "YouTube, Twitch, TikTok — видео, аудио и пакетная очередь",
   "descriptionEn": "YouTube, Twitch, TikTok — video, audio & batch queue",
   "entryAssembly": "LivenCenter.Module.SMDownloader.dll",

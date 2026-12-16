@@ -312,13 +312,94 @@ public sealed class ModuleManager : IDisposable
             }
 
             LoadModuleInstance(entry);
+            if (entry.Manifest.Id != null)
+                _logger.Info("Modules", $"Installed/updated module {moduleId} v{entry.Manifest.Version} (SHA-256 verified).");
             ModulesChanged?.Invoke(this, EventArgs.Empty);
-            _logger.Info("Modules", $"Installed/updated module {moduleId} v{entry.Manifest.Version} (SHA-256 verified).");
+            UpdateStatusChanged?.Invoke(this, EventArgs.Empty);
         }
         finally
         {
             try { if (File.Exists(tmpZip)) File.Delete(tmpZip); } catch { }
         }
+    }
+
+    /// <summary>
+    /// Cleanly shuts down, unloads, and deletes an installed module directory from Modules/.
+    /// Keeps the module visible in the catalog as uninstalled if it exists in the remote registry.
+    /// </summary>
+    public async Task UninstallModuleAsync(string moduleId, CancellationToken ct = default)
+    {
+        if (!UrlSafety.IsSafeModuleId(moduleId))
+            throw new SecurityException($"Blocked unsafe module id during uninstall: {moduleId}");
+
+        if (!_modules.TryGetValue(moduleId, out var entry) || !entry.IsInstalled)
+            return;
+
+        var targetDir = !string.IsNullOrWhiteSpace(entry.LocalDirectory)
+            ? entry.LocalDirectory
+            : Path.Combine(_paths.ModulesDirectory, entry.Manifest.Id);
+
+        var fullModulesRoot = Path.GetFullPath(_paths.ModulesDirectory);
+        if (!fullModulesRoot.EndsWith(Path.DirectorySeparatorChar))
+            fullModulesRoot += Path.DirectorySeparatorChar;
+
+        var fullTargetDir = Path.GetFullPath(targetDir);
+        if (!fullTargetDir.StartsWith(fullModulesRoot, StringComparison.OrdinalIgnoreCase) ||
+            fullTargetDir.TrimEnd(Path.DirectorySeparatorChar)
+                .Equals(fullModulesRoot.TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase))
+        {
+            throw new SecurityException($"Blocked uninstall path outside Modules directory: {fullTargetDir}");
+        }
+
+        UnloadModuleInstance(entry);
+
+        // Give Windows & GC a brief chance to finalize any module handles before removing files
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+
+        if (Directory.Exists(fullTargetDir))
+        {
+            Exception? lastEx = null;
+            for (var attempt = 0; attempt < 4; attempt++)
+            {
+                ct.ThrowIfCancellationRequested();
+                try
+                {
+                    Directory.Delete(fullTargetDir, recursive: true);
+                    lastEx = null;
+                    break;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    lastEx = ex;
+                    await Task.Delay(140 * (attempt + 1), ct).ConfigureAwait(false);
+                    GC.Collect();
+                    GC.WaitForPendingFinalizers();
+                }
+            }
+
+            if (lastEx != null && Directory.Exists(fullTargetDir))
+                throw new IOException($"Could not remove module folder '{entry.Manifest.Id}': {lastEx.Message}", lastEx);
+        }
+
+        _settings.Current.DisabledModules.Remove(entry.Manifest.Id);
+        _settings.Save();
+
+        if (entry.RemoteManifest != null)
+        {
+            entry.Manifest = entry.RemoteManifest;
+            entry.LocalDirectory = null;
+            entry.IsInstalled = false;
+            entry.IsEnabled = false;
+        }
+        else
+        {
+            _modules.Remove(entry.Manifest.Id);
+        }
+
+        _logger.Info("Modules", $"Uninstalled module '{moduleId}' cleanly.");
+        ModulesChanged?.Invoke(this, EventArgs.Empty);
+        UpdateStatusChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public ManagedModuleEntry? GetModule(string moduleId)
@@ -350,7 +431,7 @@ public sealed class ModuleManager : IDisposable
         try
         {
             var alc = new ModuleLoadContext(dllPath);
-            var asm = alc.LoadFromAssemblyPath(Path.GetFullPath(dllPath));
+            var asm = alc.LoadAssemblyFromBytes(Path.GetFullPath(dllPath));
             var moduleType = !string.IsNullOrWhiteSpace(entry.Manifest.EntryType)
                 ? asm.GetType(entry.Manifest.EntryType, throwOnError: false)
                 : asm.GetTypes().FirstOrDefault(t => typeof(ILivenModule).IsAssignableFrom(t) && !t.IsAbstract && !t.IsInterface);
@@ -393,6 +474,8 @@ public sealed class ModuleManager : IDisposable
             entry.Instance = null;
         }
 
+        _contexts.RemoveAll(c => c.ModuleId.Equals(entry.Manifest.Id, StringComparison.OrdinalIgnoreCase));
+
         if (entry.LoadContext != null)
         {
             try { entry.LoadContext.Unload(); } catch { }
@@ -414,6 +497,7 @@ public sealed class ModuleManager : IDisposable
         private readonly AppLogger _logger;
         private readonly Action<string> _requestSettings;
 
+        public string ModuleId => _moduleId;
         public string ModuleDirectory { get; }
         public string HostVersion { get; }
         public ProxySettings CurrentProxy => _settings.GetActiveProxy();

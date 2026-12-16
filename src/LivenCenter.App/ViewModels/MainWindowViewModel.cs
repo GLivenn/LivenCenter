@@ -48,7 +48,12 @@ public sealed class MainWindowViewModel : ViewModelBase
     private string _activeRoute = "home"; // "home" | "settings" | "module:<id>"
     private Control? _activeModuleView;
     private Control? _activeModuleSettingsView;
+    private string? _activeModuleSettingsId;
     private string _activeModuleSettingsTitle = string.Empty;
+    private string _moduleSettingsStatusText = string.Empty;
+    private bool _isModuleSettingsStatusError;
+    private bool _isModuleSettingsBusy;
+    private bool _isConfirmingModuleDelete;
 
     public LocalizationService Loc => _loc;
     public HomeViewModel Home { get; }
@@ -118,9 +123,11 @@ public sealed class MainWindowViewModel : ViewModelBase
         private set
         {
             if (SetProperty(ref _activeModuleSettingsView, value))
-                OnPropertyChanged(nameof(IsModuleSettingsModalOpen));
+                OnPropertyChanged(nameof(HasModuleSettingsContent));
         }
     }
+
+    public bool HasModuleSettingsContent => _activeModuleSettingsView != null;
 
     public string ActiveModuleSettingsTitle
     {
@@ -128,13 +135,59 @@ public sealed class MainWindowViewModel : ViewModelBase
         private set => SetProperty(ref _activeModuleSettingsTitle, value);
     }
 
-    public bool IsModuleSettingsModalOpen => _activeModuleSettingsView != null;
+    public bool IsModuleSettingsModalOpen => !string.IsNullOrWhiteSpace(_activeModuleSettingsId);
+
+    public string ModuleSettingsStatusText
+    {
+        get => _moduleSettingsStatusText;
+        private set
+        {
+            if (SetProperty(ref _moduleSettingsStatusText, value))
+                OnPropertyChanged(nameof(HasModuleSettingsStatus));
+        }
+    }
+
+    public bool HasModuleSettingsStatus => !string.IsNullOrWhiteSpace(_moduleSettingsStatusText);
+
+    public bool IsModuleSettingsStatusError
+    {
+        get => _isModuleSettingsStatusError;
+        private set => SetProperty(ref _isModuleSettingsStatusError, value);
+    }
+
+    public bool IsModuleSettingsBusy
+    {
+        get => _isModuleSettingsBusy;
+        private set
+        {
+            if (SetProperty(ref _isModuleSettingsBusy, value))
+                OnPropertyChanged(nameof(CanRunModuleSettingsActions));
+        }
+    }
+
+    public bool CanRunModuleSettingsActions => !_isModuleSettingsBusy;
+
+    public bool IsConfirmingModuleDelete
+    {
+        get => _isConfirmingModuleDelete;
+        private set
+        {
+            if (SetProperty(ref _isConfirmingModuleDelete, value))
+                OnPropertyChanged(nameof(ShowDefaultModuleSettingsFooter));
+        }
+    }
+
+    public bool ShowDefaultModuleSettingsFooter => !_isConfirmingModuleDelete;
 
     public ICommand ToggleSidebarCommand { get; }
     public ICommand NavigateHomeCommand { get; }
     public ICommand NavigateSettingsCommand { get; }
     public ICommand OpenModuleCommand { get; }
     public ICommand CloseModuleSettingsModalCommand { get; }
+    public ICommand CheckAndUpdateActiveModuleCommand { get; }
+    public ICommand RequestDeleteActiveModuleCommand { get; }
+    public ICommand CancelDeleteActiveModuleCommand { get; }
+    public ICommand ConfirmDeleteActiveModuleCommand { get; }
     public ICommand RestartAppCommand { get; }
     public ICommand ExecuteUpdateBannerActionCommand { get; }
     public ICommand DismissUpdateBannerCommand { get; }
@@ -166,6 +219,14 @@ public sealed class MainWindowViewModel : ViewModelBase
                 OpenModule(id);
         });
         CloseModuleSettingsModalCommand = new RelayCommand(CloseModuleSettingsModal);
+        CheckAndUpdateActiveModuleCommand = new AsyncRelayCommand(CheckAndUpdateActiveModuleAsync);
+        RequestDeleteActiveModuleCommand = new RelayCommand(() =>
+        {
+            if (!_isModuleSettingsBusy)
+                IsConfirmingModuleDelete = true;
+        });
+        CancelDeleteActiveModuleCommand = new RelayCommand(() => IsConfirmingModuleDelete = false);
+        ConfirmDeleteActiveModuleCommand = new AsyncRelayCommand(ConfirmDeleteActiveModuleAsync);
         RestartAppCommand = new RelayCommand(restartApplication);
         ExecuteUpdateBannerActionCommand = new RelayCommand(ExecuteUpdateBannerAction);
         DismissUpdateBannerCommand = new RelayCommand(() =>
@@ -248,27 +309,179 @@ public sealed class MainWindowViewModel : ViewModelBase
     public void OpenModuleSettingsModal(string moduleId)
     {
         var entry = _moduleManager.GetModule(moduleId);
-        if (entry == null || !entry.IsInstalled || !entry.IsEnabled || entry.Instance == null || !entry.Instance.HasSettings)
+        if (entry == null || !entry.IsInstalled)
             return;
 
-        // Ensure module view/viewmodel is initialized so settings share live state with workspace
-        if (!_moduleViewCache.TryGetValue(moduleId, out var view))
+        Control? settingsView = null;
+        if (entry.IsEnabled && entry.Instance != null && entry.Instance.HasSettings)
         {
-            view = entry.Instance.CreateView();
-            _moduleViewCache[moduleId] = view;
+            // Ensure module view/viewmodel is initialized so settings share live state with workspace
+            if (!_moduleViewCache.TryGetValue(moduleId, out var view))
+            {
+                view = entry.Instance.CreateView();
+                _moduleViewCache[moduleId] = view;
+            }
+
+            settingsView = entry.Instance.CreateSettingsView();
         }
 
-        var settingsView = entry.Instance.CreateSettingsView();
-        if (settingsView == null)
-            return;
-
-        ActiveModuleSettingsTitle = $"{_loc["Settings"]} · {entry.Manifest.Name}";
+        _activeModuleSettingsId = entry.Manifest.Id;
+        IsConfirmingModuleDelete = false;
+        IsModuleSettingsStatusError = false;
+        ModuleSettingsStatusText = string.Empty;
+        ActiveModuleSettingsTitle = $"{_loc["Settings"]} · {entry.Manifest.Name} v{entry.Manifest.Version}";
         ActiveModuleSettingsView = settingsView;
+        OnPropertyChanged(nameof(IsModuleSettingsModalOpen));
     }
 
     public void CloseModuleSettingsModal()
     {
+        if (_isModuleSettingsBusy)
+            return;
+
+        _activeModuleSettingsId = null;
+        IsConfirmingModuleDelete = false;
+        IsModuleSettingsStatusError = false;
+        ModuleSettingsStatusText = string.Empty;
         ActiveModuleSettingsView = null;
+        OnPropertyChanged(nameof(IsModuleSettingsModalOpen));
+    }
+
+    private async Task CheckAndUpdateActiveModuleAsync()
+    {
+        var moduleId = _activeModuleSettingsId;
+        if (string.IsNullOrWhiteSpace(moduleId) || _isModuleSettingsBusy)
+            return;
+
+        IsConfirmingModuleDelete = false;
+        IsModuleSettingsBusy = true;
+        IsModuleSettingsStatusError = false;
+        ModuleSettingsStatusText = _loc["CheckingModuleUpdates"];
+
+        try
+        {
+            await _moduleManager.RefreshRegistryAsync();
+            var entry = _moduleManager.GetModule(moduleId);
+            if (entry == null || !entry.IsInstalled)
+            {
+                CloseModuleSettingsModalInternal();
+                return;
+            }
+
+            var moduleUpdated = false;
+            var wasOpenOnStage = _activeRoute.Equals("module:" + moduleId, StringComparison.OrdinalIgnoreCase);
+
+            if (entry.HasUpdate)
+            {
+                ModuleSettingsStatusText = _loc["UpdatingModule"];
+                ActiveModuleSettingsView = null;
+                _moduleViewCache.Remove(moduleId);
+                if (wasOpenOnStage)
+                    ActiveModuleView = null;
+
+                await _moduleManager.InstallOrUpdateModuleAsync(moduleId);
+                moduleUpdated = true;
+
+                entry = _moduleManager.GetModule(moduleId);
+                if (entry != null && entry.IsInstalled)
+                {
+                    ActiveModuleSettingsTitle = $"{_loc["Settings"]} · {entry.Manifest.Name} v{entry.Manifest.Version}";
+                    if (entry.IsEnabled && entry.Instance != null)
+                    {
+                        var freshView = entry.Instance.CreateView();
+                        _moduleViewCache[moduleId] = freshView;
+                        if (wasOpenOnStage)
+                            ActiveModuleView = freshView;
+                        ActiveModuleSettingsView = entry.Instance.HasSettings ? entry.Instance.CreateSettingsView() : null;
+                    }
+                }
+            }
+
+            string? engineSummary = null;
+            if (entry != null && entry.IsEnabled && entry.Instance != null)
+            {
+                var progress = new Progress<string>(msg => Dispatcher.UIThread.Post(() =>
+                {
+                    if (!string.IsNullOrWhiteSpace(msg))
+                        ModuleSettingsStatusText = msg;
+                }));
+                engineSummary = await entry.Instance.CheckAndUpdateEnginesAsync(progress);
+            }
+
+            if (moduleUpdated && !string.IsNullOrWhiteSpace(engineSummary))
+            {
+                ModuleSettingsStatusText = $"{_loc["ModuleUpdatedTo"]} v{entry?.Manifest.Version} · {engineSummary}";
+            }
+            else if (moduleUpdated)
+            {
+                ModuleSettingsStatusText = $"{_loc["ModuleUpdatedTo"]} v{entry?.Manifest.Version}";
+            }
+            else if (!string.IsNullOrWhiteSpace(engineSummary))
+            {
+                ModuleSettingsStatusText = $"{_loc["ModuleUpdatedTo"]}: {engineSummary}";
+            }
+            else
+            {
+                ModuleSettingsStatusText = $"{_loc["ModuleUpToDate"]} (v{entry?.Manifest.Version})";
+            }
+        }
+        catch (Exception ex)
+        {
+            IsModuleSettingsStatusError = true;
+            ModuleSettingsStatusText = ex.Message;
+        }
+        finally
+        {
+            IsModuleSettingsBusy = false;
+        }
+    }
+
+    private async Task ConfirmDeleteActiveModuleAsync()
+    {
+        var moduleId = _activeModuleSettingsId;
+        if (string.IsNullOrWhiteSpace(moduleId) || _isModuleSettingsBusy)
+            return;
+
+        IsModuleSettingsBusy = true;
+        IsModuleSettingsStatusError = false;
+        ModuleSettingsStatusText = _loc["UninstallingModule"];
+
+        try
+        {
+            // Release all Avalonia visual references to the module before unloading & deleting files
+            ActiveModuleSettingsView = null;
+            _moduleViewCache.Remove(moduleId);
+            if (_activeRoute.Equals("module:" + moduleId, StringComparison.OrdinalIgnoreCase))
+                Navigate("home");
+
+            await _moduleManager.UninstallModuleAsync(moduleId);
+            CloseModuleSettingsModalInternal();
+        }
+        catch (Exception ex)
+        {
+            IsConfirmingModuleDelete = false;
+            IsModuleSettingsStatusError = true;
+            ModuleSettingsStatusText = ex.Message;
+
+            // Restore settings view if uninstall failed while module is still loaded
+            var entry = _moduleManager.GetModule(moduleId);
+            if (entry?.IsEnabled == true && entry.Instance?.HasSettings == true)
+                ActiveModuleSettingsView = entry.Instance.CreateSettingsView();
+        }
+        finally
+        {
+            IsModuleSettingsBusy = false;
+        }
+    }
+
+    private void CloseModuleSettingsModalInternal()
+    {
+        _activeModuleSettingsId = null;
+        IsConfirmingModuleDelete = false;
+        IsModuleSettingsStatusError = false;
+        ModuleSettingsStatusText = string.Empty;
+        ActiveModuleSettingsView = null;
+        OnPropertyChanged(nameof(IsModuleSettingsModalOpen));
     }
 
     private void Navigate(string route)

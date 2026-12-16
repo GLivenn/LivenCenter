@@ -640,6 +640,17 @@ public sealed class MediaConverterViewModel : INotifyPropertyChanged, IDisposabl
         return added;
     }
 
+    public async Task<string?> CheckAndUpdateEnginesSmartAsync(IProgress<string>? status = null, CancellationToken ct = default)
+    {
+        if (IsDownloadingFfmpeg || IsConverting)
+            return null;
+
+        var updated = await _locator.CheckAndUpdateFfmpegSmartAsync(_configStore.Config.UseGlobalProxy, IsEn, status, ct).ConfigureAwait(false);
+        if (!string.IsNullOrWhiteSpace(updated))
+            Dispatcher.UIThread.Post(RefreshFfmpegStatus);
+        return updated;
+    }
+
     private async Task DownloadFfmpegAsync()
     {
         if (IsDownloadingFfmpeg || IsConverting) return;

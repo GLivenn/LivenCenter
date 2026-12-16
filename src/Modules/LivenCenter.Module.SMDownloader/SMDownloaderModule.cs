@@ -12,7 +12,7 @@ public sealed class SMDownloaderModule : ILivenModule
 
     public string Id => "SMDownloader";
     public string DisplayName => "SMDownloader";
-    public string Version => "1.0.0";
+    public string Version => "1.1.0";
     public string IconPathData => "M12 3.5V16M7.5 11.5L12 16L16.5 11.5M4.5 19.5H19.5";
     public bool HasSettings => true;
 
@@ -31,6 +31,12 @@ public sealed class SMDownloaderModule : ILivenModule
     {
         EnsureViewModel();
         return new SMDownloaderSettingsView { DataContext = _viewModel };
+    }
+
+    public Task<string?> CheckAndUpdateEnginesAsync(IProgress<string>? status = null, CancellationToken ct = default)
+    {
+        EnsureViewModel();
+        return _viewModel!.CheckAndUpdateEnginesSmartAsync(status, ct);
     }
 
     public void Shutdown()

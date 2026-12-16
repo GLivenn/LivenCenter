@@ -26,7 +26,7 @@ public sealed class ModuleCardViewModel : ViewModelBase
     public string ArtworkKey => _entry.Manifest.ArtworkKey;
     public bool IsInstalled => _entry.IsInstalled;
     public bool HasUpdate => _entry.HasUpdate;
-    public bool ShowSettingsButton => IsInstalled && IsEnabled && (_entry.Instance?.HasSettings ?? false);
+    public bool ShowSettingsButton => IsInstalled;
     public bool ShowInstallButton => !IsInstalled && !IsBusy;
     public bool ShowUpdateButton => IsInstalled && HasUpdate && !IsBusy;
     public bool ShowOpenButton => IsInstalled && !HasUpdate && !IsBusy;

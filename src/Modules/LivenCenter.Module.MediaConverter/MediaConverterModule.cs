@@ -12,7 +12,7 @@ public sealed class MediaConverterModule : ILivenModule
 
     public string Id => "MediaConverter";
     public string DisplayName => "MediaConverter";
-    public string Version => "1.0.0";
+    public string Version => "1.1.0";
     public string IconPathData => "M17 4L21 8L17 12M21 8H3M7 20L3 16L7 12M3 16H21";
     public bool HasSettings => true;
 
@@ -31,6 +31,12 @@ public sealed class MediaConverterModule : ILivenModule
     {
         EnsureViewModel();
         return new MediaConverterSettingsView { DataContext = _viewModel };
+    }
+
+    public Task<string?> CheckAndUpdateEnginesAsync(IProgress<string>? status = null, CancellationToken ct = default)
+    {
+        EnsureViewModel();
+        return _viewModel!.CheckAndUpdateEnginesSmartAsync(status, ct);
     }
 
     public void Shutdown()
