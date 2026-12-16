@@ -1,0 +1,23 @@
+{
+  "id": "Boost",
+  "name": "Boost",
+  "version": "1.0.0",
+  "descriptionRu": "Оптимизация Windows 10/11 с оценкой рисков и полным откатом",
+  "descriptionEn": "Safe Windows 10/11 optimization with risk grading & full rollback",
+  "entryAssembly": "LivenCenter.Module.Boost.dll",
+  "entryType": "LivenCenter.Module.Boost.BoostModule",
+  "artworkKey": "boost",
+  "iconPathData": "M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z",
+  "permissionsRu": [
+    "Чтение параметров и реестра Windows",
+    "Применение твиков через единый UAC",
+    "Точка восстановления и бэкапы отката"
+  ],
+  "permissionsEn": [
+    "Read Windows system & registry state",
+    "Apply tweaks via single UAC prompt",
+    "System restore point & rollback backups"
+  ],
+  "githubBranch": "module/boost",
+  "minHostVersion": "1.1.0"
+}

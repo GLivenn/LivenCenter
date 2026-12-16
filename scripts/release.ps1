@@ -47,6 +47,10 @@ $stageRoot = Join-Path $env:TEMP ("liven_release_stage_" + [guid]::NewGuid().ToS
 $stageCoreApp = Join-Path $stageRoot "core\LivenCenter"
 $stageFullApp = Join-Path $stageRoot "full\LivenCenter"
 New-Item -ItemType Directory -Force -Path $stageCoreApp, (Join-Path $stageCoreApp "Modules"), (Join-Path $stageCoreApp "Data") | Out-Null
+# Clean stale artifacts from previous releases so 3_Ready_Build_GitHub always contains ONLY the current release ZIPs
+if (Test-Path $readyDir) {
+    Get-ChildItem -Path $readyDir -Force | Remove-Item -Recurse -Force
+}
 New-Item -ItemType Directory -Force -Path $readyDir, $readyModulesDir | Out-Null
 
 try {
@@ -70,7 +74,8 @@ try {
     $modules = @(
         @{ Id = "SMDownloader";   Project = "src\Modules\LivenCenter.Module.SMDownloader\LivenCenter.Module.SMDownloader.csproj";     Dll = "LivenCenter.Module.SMDownloader.dll" },
         @{ Id = "AppHub";         Project = "src\Modules\LivenCenter.Module.AppHub\LivenCenter.Module.AppHub.csproj";                 Dll = "LivenCenter.Module.AppHub.dll" },
-        @{ Id = "MediaConverter"; Project = "src\Modules\LivenCenter.Module.MediaConverter\LivenCenter.Module.MediaConverter.csproj"; Dll = "LivenCenter.Module.MediaConverter.dll" }
+        @{ Id = "MediaConverter"; Project = "src\Modules\LivenCenter.Module.MediaConverter\LivenCenter.Module.MediaConverter.csproj"; Dll = "LivenCenter.Module.MediaConverter.dll" },
+        @{ Id = "Boost";          Project = "src\Modules\LivenCenter.Module.Boost\LivenCenter.Module.Boost.csproj";                   Dll = "LivenCenter.Module.Boost.dll" }
     )
 
     $moduleHashes = @{}
@@ -103,7 +108,6 @@ try {
 
         $sha = (Get-FileHash -Algorithm SHA256 -Path $modZipPath).Hash.ToLowerInvariant()
         $moduleHashes[$mod.Id] = $sha
-        [System.IO.File]::WriteAllText("$modZipPath.sha256", "$sha  $modZipName`n", $utf8NoBom)
         Write-Host "  + $modZipName (SHA-256: $sha)" -ForegroundColor Green
     }
 
@@ -153,7 +157,6 @@ try {
     if (Test-Path $coreZipPath) { Remove-Item -Force $coreZipPath }
     Compress-Archive -Path $stageCoreApp -DestinationPath $coreZipPath -CompressionLevel Optimal
     $coreSha = (Get-FileHash -Algorithm SHA256 -Path $coreZipPath).Hash.ToLowerInvariant()
-    [System.IO.File]::WriteAllText("$coreZipPath.sha256", "$coreSha  $coreZipName`n", $utf8NoBom)
     Write-Host "  + $coreZipName (Core only, SHA-256: $coreSha)" -ForegroundColor Green
 
     # B) Complete All-in-One Portable ZIP (Core + all 3 modules preinstalled for direct sharing)
@@ -162,7 +165,6 @@ try {
     if (Test-Path $fullZipPath) { Remove-Item -Force $fullZipPath }
     Compress-Archive -Path $stageFullApp -DestinationPath $fullZipPath -CompressionLevel Optimal
     $fullSha = (Get-FileHash -Algorithm SHA256 -Path $fullZipPath).Hash.ToLowerInvariant()
-    [System.IO.File]::WriteAllText("$fullZipPath.sha256", "$fullSha  $fullZipName`n", $utf8NoBom)
     Write-Host "  + $fullZipName (All-in-one, SHA-256: $fullSha)" -ForegroundColor Green
 
     # Remove legacy combined SHA256SUMS.txt if present

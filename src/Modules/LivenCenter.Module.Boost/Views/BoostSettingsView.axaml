@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LivenCenter.Module.Boost.ViewModels"
+             x:Class="LivenCenter.Module.Boost.Views.BoostSettingsView"
+             x:DataType="vm:BoostViewModel">
+  <StackPanel Spacing="12">
+
+    <!-- Rollback & Safety Defaults -->
+    <Border Classes="settings-card">
+      <StackPanel Spacing="12">
+        <TextBlock Text="Безопасность и откат" FontSize="14.5" FontWeight="ExtraBold" />
+
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <TextBlock Grid.Column="0"
+                     Text="Создавать Точку восстановления Windows по умолчанию"
+                     FontSize="13.5"
+                     FontWeight="SemiBold"
+                     Foreground="{DynamicResource InkSecondaryBrush}"
+                     TextWrapping="Wrap"
+                     Margin="0,0,12,0"
+                     VerticalAlignment="Center" />
+          <ToggleButton Grid.Column="1" Classes="monolith-toggle" IsChecked="{Binding CreateRestorePointByDefault, Mode=TwoWay}" />
+        </Grid>
+
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <TextBlock Grid.Column="0"
+                     Text="Автоматически сохранять JSON-снимок исходных ключей перед применением"
+                     FontSize="13.5"
+                     FontWeight="SemiBold"
+                     Foreground="{DynamicResource InkSecondaryBrush}"
+                     TextWrapping="Wrap"
+                     Margin="0,0,12,0"
+                     VerticalAlignment="Center" />
+          <ToggleButton Grid.Column="1" Classes="monolith-toggle" IsChecked="{Binding AutoBackupBeforeApply, Mode=TwoWay}" />
+        </Grid>
+
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <TextBlock Grid.Column="0"
+                     Text="Разблокировать Экспертный раздел (красные параметры)"
+                     FontSize="13.5"
+                     FontWeight="SemiBold"
+                     Foreground="{DynamicResource InkSecondaryBrush}"
+                     TextWrapping="Wrap"
+                     Margin="0,0,12,0"
+                     VerticalAlignment="Center" />
+          <ToggleButton Grid.Column="1" Classes="monolith-toggle" IsChecked="{Binding IsExpertUnlocked, Mode=TwoWay}" />
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- Windows Update Pause Duration -->
+    <Border Classes="settings-card">
+      <StackPanel Spacing="10">
+        <TextBlock Text="Пауза обновлений Windows" FontSize="14.5" FontWeight="ExtraBold" />
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <TextBlock Grid.Column="0"
+                     Text="Срок официальной паузы (дней, от 7 до 365)"
+                     FontSize="13.5"
+                     FontWeight="SemiBold"
+                     Foreground="{DynamicResource InkSecondaryBrush}"
+                     VerticalAlignment="Center" />
+          <NumericUpDown Grid.Column="1"
+                         Minimum="7" Maximum="365" Increment="30"
+                         Value="{Binding WindowsUpdatePauseDays, Mode=TwoWay}"
+                         Width="120" />
+        </Grid>
+      </StackPanel>
+    </Border>
+
+  </StackPanel>
+</UserControl>

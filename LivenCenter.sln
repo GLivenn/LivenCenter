@@ -14,6 +14,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LivenCenter.Module.AppHub",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LivenCenter.Module.MediaConverter", "src\Modules\LivenCenter.Module.MediaConverter\LivenCenter.Module.MediaConverter.csproj", "{1A100001-0008-4000-8000-000000000008}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LivenCenter.Module.Boost", "src\Modules\LivenCenter.Module.Boost\LivenCenter.Module.Boost.csproj", "{1A100001-0009-4000-8000-000000000009}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LivenCenter.Signer", "src\Tools\LivenCenter.Signer\LivenCenter.Signer.csproj", "{1A100001-0005-4000-8000-000000000005}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LivenCenter.Tests", "tests\LivenCenter.Tests\LivenCenter.Tests.csproj", "{1A100001-0006-4000-8000-000000000006}"
@@ -56,5 +58,9 @@ Global
 		{1A100001-0008-4000-8000-000000000008}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1A100001-0008-4000-8000-000000000008}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1A100001-0008-4000-8000-000000000008}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1A100001-0009-4000-8000-000000000009}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1A100001-0009-4000-8000-000000000009}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1A100001-0009-4000-8000-000000000009}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1A100001-0009-4000-8000-000000000009}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

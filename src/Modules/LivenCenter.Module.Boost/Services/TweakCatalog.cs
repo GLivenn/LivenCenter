@@ -1,0 +1,1253 @@
+using LivenCenter.Module.Boost.Models;
+
+namespace LivenCenter.Module.Boost.Services;
+
+/// <summary>
+/// Curated, transparent, 22H2–26H2+ safe catalog of Windows 10/11 tweaks distilled from BoosterX + LLC audit.
+/// Zero Defender/UAC tampering, zero IFEO hacks, zero TrustedInstaller/SystemApps patching.
+/// </summary>
+public static class TweakCatalog
+{
+    public static IReadOnlyList<TweakDefinition> All { get; } = BuildCatalog();
+
+    private static IReadOnlyList<TweakDefinition> BuildCatalog()
+    {
+        return new List<TweakDefinition>
+        {
+            // =========================================================================
+            // BLOCK 1 — GAMING & GRAPHICS
+            // =========================================================================
+            new()
+            {
+                Id = "game-mode",
+                Group = BoostSectionGroup.GamingInput,
+                SubGroupRu = "Игры и графика",
+                SubGroupEn = "Gaming & Graphics",
+                TitleRu = "Игровой режим Windows (Game Mode)",
+                TitleEn = "Windows Game Mode",
+                DescriptionRu = "Включает встроенный игровой режим: Windows отдаёт приоритет активной игре и приостанавливает фоновые задачи и уведомления во время игровой сессии.",
+                DescriptionEn = "Enables built-in Game Mode so Windows prioritizes active games and pauses background tasks during gameplay.",
+                WhatBreaksRu = "Ничего — полностью безопасная штатная функция Windows.",
+                WhatBreaksEn = "Nothing — completely safe built-in Windows feature.",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "1% Low",
+                ImpactTagEn = "1% Low",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                SourceTag = "BoosterX",
+                CustomProbe = env => env.IsGameModeEnabled,
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\GameBar", "AutoGameModeEnabled", 1, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\GameBar", "AllowAutoGameMode", 1, 1)
+                }
+            },
+            new()
+            {
+                Id = "disable-game-dvr",
+                Group = BoostSectionGroup.GamingInput,
+                SubGroupRu = "Игры и графика",
+                SubGroupEn = "Gaming & Graphics",
+                TitleRu = "Отключить фоновую запись Game DVR",
+                TitleEn = "Disable Game DVR Background Recording",
+                DescriptionRu = "Отключает постоянную фоновую буферизацию видео экрана Xbox Game DVR, снижая лишнюю нагрузку на GPU, VRAM и ОЗУ без удаления самого Game Bar.",
+                DescriptionEn = "Disables continuous Xbox Game DVR background screen capture, reducing GPU/VRAM/RAM overhead without removing Game Bar.",
+                WhatBreaksRu = "Перестанет работать фоновая запись последних 30 сек и клипов через Win+G (NVIDIA App, AMD ReLive и OBS работают без изменений).",
+                WhatBreaksEn = "Background clip capture via Win+G stops working (NVIDIA App, AMD ReLive, and OBS remain unaffected).",
+                Impact = BoostImpactLevel.High,
+                ImpactTagRu = "FPS / 1% Low",
+                ImpactTagEn = "FPS / 1% Low",
+                Risk = BoostRiskLevel.Moderate,
+                InSafePreset = true,
+                SourceTag = "BoosterX + LLC",
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"System\GameConfigStore", "GameDVR_Enabled", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR", "AppCaptureEnabled", 0, 1),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\GameDVR", "AllowGameDVR", 0, null, revertDelete: true)
+                }
+            },
+            new()
+            {
+                Id = "disable-game-bar",
+                Group = BoostSectionGroup.GamingInput,
+                SubGroupRu = "Игры и графика",
+                SubGroupEn = "Gaming & Graphics",
+                TitleRu = "Отключить оверлей Xbox Game Bar",
+                TitleEn = "Disable Xbox Game Bar Overlay",
+                DescriptionRu = "Отключает всплывающую панель Xbox Game Bar и системные подсказки при запуске игр (без вырезания системных пакетов).",
+                DescriptionEn = "Disables the Xbox Game Bar overlay and startup game popups without forcibly stripping system packages.",
+                WhatBreaksRu = "Не будет открываться панель Win+G. На Dual-CCD AMD Ryzen 7900X3D/7950X3D/9900X3D/9950X3D НЕ рекомендуется — может ухудшить парковку ядер!",
+                WhatBreaksEn = "Win+G overlay will not open. NOT recommended on Dual-CCD AMD Ryzen 7900X3D/7950X3D/9900X3D/9950X3D — breaks CCD core parking!",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "ОЗУ / Оверлей",
+                ImpactTagEn = "RAM / Overlay",
+                Risk = BoostRiskLevel.Moderate,
+                IsDualCcdX3dWarning = true,
+                SourceTag = "BoosterX + LLC",
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\GameBar", "UseNexusForGameBarEnabled", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\GameBar", "ShowStartupPanel", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\GameBar", "GamePanelStartupTipIndex", 3, 0)
+                }
+            },
+            new()
+            {
+                Id = "mmcss-gaming",
+                Group = BoostSectionGroup.GamingInput,
+                SubGroupRu = "Игры и графика",
+                SubGroupEn = "Gaming & Graphics",
+                TitleRu = "Настройка MMCSS (Приоритет игр и сети)",
+                TitleEn = "MMCSS Gaming & Network Priority",
+                DescriptionRu = "Оптимизирует Multimedia Class Scheduler: выделяет максимум приоритета GPU/CPU задачам категории Games и снимает искусственный лимит NetworkThrottlingIndex на стационарных ПК.",
+                DescriptionEn = "Tunes Multimedia Class Scheduler for High GPU/CPU game priority and removes NetworkThrottlingIndex limits on desktop PCs.",
+                WhatBreaksRu = "Ничего — стандартные документированные параметры планировщика мультимедиа Windows.",
+                WhatBreaksEn = "Nothing — standard documented Windows Multimedia Class Scheduler parameters.",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "1% Low / Плавность",
+                ImpactTagEn = "1% Low / Smoothness",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                RequiresReboot = true,
+                SourceTag = "BoosterX + LLC",
+                Operations = new[]
+                {
+                    RegDword("HKLM", @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile", "SystemResponsiveness", 10, 20),
+                    RegDword("HKLM", @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile", "NetworkThrottlingIndex", unchecked((int)0xFFFFFFFF), 10, desktopOnly: true),
+                    RegDword("HKLM", @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games", "GPU Priority", 8, 8),
+                    RegDword("HKLM", @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games", "Priority", 6, 2),
+                    RegString("HKLM", @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games", "Scheduling Category", "High", "Medium"),
+                    RegString("HKLM", @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games", "SFIO Priority", "High", "Normal")
+                }
+            },
+            new()
+            {
+                Id = "enable-hags",
+                Group = BoostSectionGroup.GamingInput,
+                SubGroupRu = "Игры и графика",
+                SubGroupEn = "Gaming & Graphics",
+                TitleRu = "Аппаратное планирование GPU (HAGS)",
+                TitleEn = "Hardware-Accelerated GPU Scheduling (HAGS)",
+                DescriptionRu = "Передаёт управление видеопамятью и очередью кадров самой видеокарте. Обязателен для DLSS Frame Generation на RTX 40/50.",
+                DescriptionEn = "Offloads GPU frame scheduling directly to the graphics card. Required for DLSS Frame Generation on RTX 40/50.",
+                WhatBreaksRu = "На старых видеокартах (GTX 16 / RTX 20) при одновременном стриме через OBS иногда вызывает статтеры (легко выключить обратно).",
+                WhatBreaksEn = "On older GPUs (GTX 16 / RTX 20) while streaming in OBS it can occasionally cause stutters (easily reversible).",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "FPS / Latency",
+                ImpactTagEn = "FPS / Latency",
+                Risk = BoostRiskLevel.Moderate,
+                MinBuild = 19041,
+                RequiresReboot = true,
+                SourceTag = "BoosterX",
+                CustomProbe = env => env.IsHagsEnabled,
+                Operations = new[]
+                {
+                    RegDword("HKLM", @"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode", 2, 1)
+                }
+            },
+            new()
+            {
+                Id = "disable-fso",
+                Group = BoostSectionGroup.GamingInput,
+                SubGroupRu = "Игры и графика",
+                SubGroupEn = "Gaming & Graphics",
+                TitleRu = "Отключить глобальные Fullscreen Optimizations (FSO)",
+                TitleEn = "Disable Global Fullscreen Optimizations (FSO)",
+                DescriptionRu = "Выключает промежуточный слой оптимизации во весь экран, позволяя старым DX11-играм работать в классическом эксклюзивном полноэкранном режиме.",
+                DescriptionEn = "Disables Windows Fullscreen Optimizations layer so legacy DX11 games can use classic exclusive fullscreen.",
+                WhatBreaksRu = "В некоторых играх Alt+Tab станет чуть медленнее, а системные ползунки громкости перестанут показываться поверх игры.",
+                WhatBreaksEn = "Alt+Tab may take slightly longer in some titles, and Windows volume HUD won't draw over exclusive fullscreen games.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Input Lag",
+                ImpactTagEn = "Input Lag",
+                Risk = BoostRiskLevel.Moderate,
+                SourceTag = "BoosterX",
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"System\GameConfigStore", "GameDVR_FSEBehaviorMode", 2, 0),
+                    RegDword("HKCU", @"System\GameConfigStore", "GameDVR_HonorUserFSEBehaviorMode", 1, 0),
+                    RegDword("HKCU", @"System\GameConfigStore", "GameDVR_DXGIHonorFSEWindowsCompatible", 1, 0)
+                }
+            },
+            new()
+            {
+                Id = "win11-global-timer",
+                Group = BoostSectionGroup.GamingInput,
+                SubGroupRu = "Игры и графика",
+                SubGroupEn = "Gaming & Graphics",
+                TitleRu = "Глобальное разрешение таймера Win11",
+                TitleEn = "Win11 Global Timer Resolution Requests",
+                DescriptionRu = "Включает GlobalTimerResolutionRequests=1 (Windows 11 22H2+): запросы высокого разрешения системного таймера от игр действуют стабильно для всех процессов.",
+                DescriptionEn = "Sets GlobalTimerResolutionRequests=1 on Windows 11 22H2+ so high-resolution timer requests remain consistent across processes.",
+                WhatBreaksRu = "На ноутбуках может незначительно увеличить энергопотребление (~1–2%). Требуется перезагрузка.",
+                WhatBreaksEn = "May slightly increase battery draw (~1–2%) on laptops. Requires reboot.",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "Input Lag",
+                ImpactTagEn = "Input Lag",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                MinBuild = 22621,
+                RequiresReboot = true,
+                SourceTag = "BoosterX",
+                Operations = new[]
+                {
+                    RegDword("HKLM", @"SYSTEM\CurrentControlSet\Control\Session Manager\kernel", "GlobalTimerResolutionRequests", 1, null, revertDelete: true)
+                }
+            },
+
+            // =========================================================================
+            // BLOCK 3 — MOUSE, INPUT & INTERFACE
+            // =========================================================================
+            new()
+            {
+                Id = "disable-mouse-accel",
+                Group = BoostSectionGroup.GamingInput,
+                SubGroupRu = "Мышь, ввод и интерфейс",
+                SubGroupEn = "Mouse, Input & Interface",
+                TitleRu = "Отключить акселерацию мыши (1:1 Raw)",
+                TitleEn = "Disable Mouse Acceleration (1:1 Raw)",
+                DescriptionRu = "Отключает «Повышенную точность указателя» (MouseSpeed=0) — курсор и прицел двигаются строго пропорционально движению руки.",
+                DescriptionEn = "Disables 'Enhance pointer precision' (MouseSpeed=0) for strict 1:1 cursor movement without speed distortion.",
+                WhatBreaksRu = "Если ранее вы пользовались ускорением на рабочем столе, потребуется 1 день на привыкание.",
+                WhatBreaksEn = "If you previously used desktop mouse acceleration, cursor speed may feel different for a day.",
+                Impact = BoostImpactLevel.High,
+                ImpactTagRu = "Аим / Input Lag",
+                ImpactTagEn = "Aim / Input Lag",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                SourceTag = "BoosterX + LLC",
+                Operations = new[]
+                {
+                    RegString("HKCU", @"Control Panel\Mouse", "MouseSpeed", "0", "1"),
+                    RegString("HKCU", @"Control Panel\Mouse", "MouseThreshold1", "0", "6"),
+                    RegString("HKCU", @"Control Panel\Mouse", "MouseThreshold2", "0", "10")
+                }
+            },
+            new()
+            {
+                Id = "disable-sticky-keys",
+                Group = BoostSectionGroup.GamingInput,
+                SubGroupRu = "Мышь, ввод и интерфейс",
+                SubGroupEn = "Mouse, Input & Interface",
+                TitleRu = "Отключить залипание и фильтрацию клавиш",
+                TitleEn = "Disable Sticky, Filter & Toggle Keys",
+                DescriptionRu = "Отключает всплывающие окна залипания клавиш (5×Shift), фильтрации (удержание Shift 8 сек) и озвучки Caps/Num Lock, сворачивающие игры.",
+                DescriptionEn = "Stops Sticky Keys (5×Shift), Filter Keys, and Toggle Keys popups from interrupting fullscreen games.",
+                WhatBreaksRu = "Отключаются горячие вызовы специальных возможностей клавиатуры (легко вернуть в 1 клик).",
+                WhatBreaksEn = "Keyboard accessibility shortcut popups are disabled (easily reverted in 1 click).",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "Комфорт",
+                ImpactTagEn = "Comfort",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                SourceTag = "BoosterX",
+                Operations = new[]
+                {
+                    RegString("HKCU", @"Control Panel\Accessibility\StickyKeys", "Flags", "506", "510"),
+                    RegString("HKCU", @"Control Panel\Accessibility\Keyboard Response", "Flags", "122", "126"),
+                    RegString("HKCU", @"Control Panel\Accessibility\ToggleKeys", "Flags", "58", "62")
+                }
+            },
+            new()
+            {
+                Id = "optimize-visual-fx",
+                Group = BoostSectionGroup.GamingInput,
+                SubGroupRu = "Мышь, ввод и интерфейс",
+                SubGroupEn = "Mouse, Input & Interface",
+                TitleRu = "Оптимизация визуальных эффектов",
+                TitleEn = "Optimize Visual Effects (Keep Sharp Fonts)",
+                DescriptionRu = "Отключает лишние анимации окон, панели задач и теней, сохраняя чёткое сглаживание шрифтов, эскизы фото и отображение содержимого окна при перетаскивании.",
+                DescriptionEn = "Disables heavy window & taskbar animations while preserving smooth fonts, thumbnails, and live window dragging.",
+                WhatBreaksRu = "Отключатся плавные анимации сворачивания/разворачивания окон и Aero Peek.",
+                WhatBreaksEn = "Window minimize/maximize animations and Aero Peek previews will be turned off.",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "Отзывчивость UI",
+                ImpactTagEn = "UI Snappiness",
+                Risk = BoostRiskLevel.Safe,
+                SourceTag = "BoosterX + LLC",
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects", "VisualFXSetting", 3, 0),
+                    RegString("HKCU", @"Control Panel\Desktop\WindowMetrics", "MinAnimate", "0", "1"),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarAnimations", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\DWM", "EnableAeroPeek", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ListviewShadow", 0, 1),
+                    RegString("HKCU", @"Control Panel\Desktop", "FontSmoothing", "2", "2"),
+                    RegString("HKCU", @"Control Panel\Desktop", "DragFullWindows", "1", "1"),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "IconsOnly", 0, 0)
+                }
+            },
+            new()
+            {
+                Id = "fast-menu-delay",
+                Group = BoostSectionGroup.GamingInput,
+                SubGroupRu = "Мышь, ввод и интерфейс",
+                SubGroupEn = "Mouse, Input & Interface",
+                TitleRu = "Убрать задержку раскрытия меню",
+                TitleEn = "Remove Menu Show Delay",
+                DescriptionRu = "Уменьшает стандартную искусственную задержку раскрытия подменю Windows с 400 мс до 20 мс.",
+                DescriptionEn = "Reduces artificial Windows submenu delay from 400ms to 20ms for instant navigation.",
+                WhatBreaksRu = "Ничего.",
+                WhatBreaksEn = "Nothing.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Отклик UI",
+                ImpactTagEn = "UI Speed",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                SourceTag = "BoosterX",
+                Operations = new[]
+                {
+                    RegString("HKCU", @"Control Panel\Desktop", "MenuShowDelay", "20", "400")
+                }
+            },
+            new()
+            {
+                Id = "classic-context-menu",
+                Group = BoostSectionGroup.GamingInput,
+                SubGroupRu = "Мышь, ввод и интерфейс",
+                SubGroupEn = "Mouse, Input & Interface",
+                TitleRu = "Классическое контекстное меню (Win11)",
+                TitleEn = "Classic Right-Click Context Menu (Win11)",
+                DescriptionRu = "Возвращает полное классическое меню по правой кнопке мыши на Windows 11 без лишнего клика «Показать дополнительные параметры».",
+                DescriptionEn = "Restores the full classic right-click context menu on Windows 11 without clicking 'Show more options'.",
+                WhatBreaksRu = "Скрывается компактное современное меню Win11 (возвращается в 1 клик после перезапуска Проводника).",
+                WhatBreaksEn = "Hides the compact Win11 menu (reverts cleanly in 1 click after Explorer restart).",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "Комфорт",
+                ImpactTagEn = "Comfort",
+                Risk = BoostRiskLevel.Safe,
+                MinBuild = 22000,
+                SourceTag = "BoosterX + LLC",
+                Operations = new[]
+                {
+                    RegString("HKCU", @"SOFTWARE\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32", "", "", null, revertDelete: true)
+                }
+            },
+            new()
+            {
+                Id = "disable-widgets",
+                Group = BoostSectionGroup.GamingInput,
+                SubGroupRu = "Мышь, ввод и интерфейс",
+                SubGroupEn = "Mouse, Input & Interface",
+                TitleRu = "Отключить Виджеты и Новости",
+                TitleEn = "Disable Widgets & News Feed",
+                DescriptionRu = "Через официальные групповые политики отключает панель виджетов и ленту «Новости и интересы», освобождая ОЗУ без вмешательства в защитные драйверы.",
+                DescriptionEn = "Disables Windows Widgets and News & Interests via official policies, freeing background RAM without touching system drivers.",
+                WhatBreaksRu = "Исчезнет кнопка погоды/новостей на панели задач.",
+                WhatBreaksEn = "Weather and news widget icon will be removed from the taskbar.",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "ОЗУ / Фон",
+                ImpactTagEn = "RAM / Idle",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                SourceTag = "BoosterX + LLC",
+                Operations = new[]
+                {
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Dsh", "AllowNewsAndInterests", 0, null, revertDelete: true),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\Windows Feeds", "EnableFeeds", 0, null, revertDelete: true)
+                }
+            },
+            new()
+            {
+                Id = "disable-ads-spotlight",
+                Group = BoostSectionGroup.GamingInput,
+                SubGroupRu = "Мышь, ввод и интерфейс",
+                SubGroupEn = "Mouse, Input & Interface",
+                TitleRu = "Отключить рекламу, советы и Spotlight",
+                TitleEn = "Disable Ads, Tips & Spotlight",
+                DescriptionRu = "Отключает рекламные предложения в «Пуске», Проводнике, на экране блокировки, советы Windows и скрытую автоустановку рекламных приложений.",
+                DescriptionEn = "Disables Start menu ads, Explorer promos, lock screen tips, Windows Spotlight promos, and silent sponsored app installs.",
+                WhatBreaksRu = "На экране блокировки перестанут автоматически меняться обои Bing Spotlight.",
+                WhatBreaksEn = "Bing Spotlight rotating lock screen wallpapers will stop updating automatically.",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "Комфорт / Фон",
+                ImpactTagEn = "Clean UI",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                SourceTag = "BoosterX + LLC",
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-338387Enabled", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-338388Enabled", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-338389Enabled", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-353694Enabled", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-353696Enabled", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SilentInstalledAppsEnabled", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "RotatingLockScreenEnabled", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "RotatingLockScreenOverlayEnabled", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowSyncProviderNotifications", 0, 1),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\CloudContent", "DisableWindowsConsumerFeatures", 1, null, revertDelete: true),
+                    RegDword("HKCU", @"SOFTWARE\Policies\Microsoft\Windows\CloudContent", "DisableWindowsSpotlightFeatures", 1, null, revertDelete: true)
+                }
+            },
+            new()
+            {
+                Id = "disable-copilot-recall",
+                Group = BoostSectionGroup.GamingInput,
+                SubGroupRu = "Мышь, ввод и интерфейс",
+                SubGroupEn = "Mouse, Input & Interface",
+                TitleRu = "Отключить Windows Copilot и Recall (AI)",
+                TitleEn = "Disable Windows Copilot & Recall (AI)",
+                DescriptionRu = "Через официальные политики Windows 11 отключает встроенного ИИ-ассистента Copilot и фоновый сбор снимков экрана Windows Recall (24H2+).",
+                DescriptionEn = "Uses official Windows 11 policies to disable Windows Copilot and background Recall snapshots (24H2+).",
+                WhatBreaksRu = "Скроется кнопка Copilot на панели задач и отключится история снимков Recall.",
+                WhatBreaksEn = "Copilot button is hidden and Windows Recall snapshot history is disabled.",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "Приватность / ОЗУ",
+                ImpactTagEn = "Privacy / RAM",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                MinBuild = 22000,
+                SourceTag = "BoosterX + LLC",
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowCopilotButton", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot", "TurnOffWindowsCopilot", 1, null, revertDelete: true),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot", "TurnOffWindowsCopilot", 1, null, revertDelete: true),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", "DisableAIDataAnalysis", 1, null, revertDelete: true)
+                }
+            },
+
+            // =========================================================================
+            // BLOCK 2 — POWER & STORAGE
+            // =========================================================================
+            new()
+            {
+                Id = "power-ultimate",
+                Group = BoostSectionGroup.SystemPower,
+                SubGroupRu = "Электропитание и накопители",
+                SubGroupEn = "Power & Storage",
+                TitleRu = "Схема «Максимальная производительность»",
+                TitleEn = "Ultimate Performance Power Plan",
+                DescriptionRu = "Разблокирует и включает встроенную схему питания Windows Ultimate Performance для мгновенного отклика CPU без энергосберегающих задержек.",
+                DescriptionEn = "Unlocks and activates Windows built-in Ultimate Performance power plan to eliminate CPU wake latency.",
+                WhatBreaksRu = "Выше энергопотребление и нагрев в простое. На ноутбуке заметно сокращает работу от батареи.",
+                WhatBreaksEn = "Higher idle power draw and temperatures. Significantly reduces battery life on laptops.",
+                Impact = BoostImpactLevel.High,
+                ImpactTagRu = "1% Low / Отклик",
+                ImpactTagEn = "1% Low / Speed",
+                Risk = BoostRiskLevel.Moderate,
+                LaptopSensitive = true,
+                SourceTag = "BoosterX",
+                CustomProbe = env => env.IsUltimatePowerPlanActive,
+                Operations = new[]
+                {
+                    new TweakOperation { Kind = BoostOperationKind.PowerSchemeUltimate }
+                }
+            },
+            new()
+            {
+                Id = "disable-core-parking",
+                Group = BoostSectionGroup.SystemPower,
+                SubGroupRu = "Электропитание и накопители",
+                SubGroupEn = "Power & Storage",
+                TitleRu = "Отключить парковку ядер CPU",
+                TitleEn = "Disable CPU Core Parking",
+                DescriptionRu = "Выставляет минимум активных ядер процессора в 100% (CPMINCORES) от сети в текущей схеме питания — убирает микрофризы при резких скачках нагрузки.",
+                DescriptionEn = "Sets minimum active CPU cores to 100% (AC power) in the active power plan to eliminate micro-stutters during load spikes.",
+                WhatBreaksRu = "Небольшой рост потребления процессора в простое (применяется к питанию от сети).",
+                WhatBreaksEn = "Slightly higher idle CPU power consumption (applied to AC power profile).",
+                Impact = BoostImpactLevel.High,
+                ImpactTagRu = "Микрофризы",
+                ImpactTagEn = "Micro-stutters",
+                Risk = BoostRiskLevel.Moderate,
+                LaptopSensitive = true,
+                SourceTag = "BoosterX",
+                CustomProbe = env => env.IsCoreParkingDisabled,
+                Operations = new[]
+                {
+                    new TweakOperation { Kind = BoostOperationKind.PowerCoreParkingDisable }
+                }
+            },
+            new()
+            {
+                Id = "disable-pcie-usb-saving",
+                Group = BoostSectionGroup.SystemPower,
+                SubGroupRu = "Электропитание и накопители",
+                SubGroupEn = "Power & Storage",
+                TitleRu = "Отключить энергосбережение PCIe и USB",
+                TitleEn = "Disable PCIe ASPM & USB Selective Suspend",
+                DescriptionRu = "Отключает засыпание шины PCI Express и USB-портов в активной схеме питания — устраняет микрозадержки мыши, ЦАП/наушников и видеокарты.",
+                DescriptionEn = "Disables PCI Express Link State Power Management and USB Selective Suspend to prevent mouse, audio DAC, and GPU wake hiccups.",
+                WhatBreaksRu = "На ноутбуках от батареи USB-порты и шина PCIe не будут уходить в сон.",
+                WhatBreaksEn = "On laptops, USB ports and PCIe bus won't enter low-power sleep states.",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "Input Lag",
+                ImpactTagEn = "Input Lag",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                LaptopSensitive = true,
+                SourceTag = "BoosterX",
+                CustomProbe = env => env.IsPcieUsbPowerSavingDisabled,
+                Operations = new[]
+                {
+                    new TweakOperation { Kind = BoostOperationKind.PowerPcieUsbDisableSaving }
+                }
+            },
+            new()
+            {
+                Id = "disable-hibernation",
+                Group = BoostSectionGroup.SystemPower,
+                SubGroupRu = "Электропитание и накопители",
+                SubGroupEn = "Power & Storage",
+                TitleRu = "Отключить гибернацию (освободить 4–16 ГБ)",
+                TitleEn = "Disable Hibernation (Free 4–16 GB)",
+                DescriptionRu = "Отключает файл гибернации hiberfil.sys (powercfg /h off), освобождая гигабайты на диске C: и снижая фоновую запись на SSD.",
+                DescriptionEn = "Disables hiberfil.sys (powercfg /h off), reclaiming 4–16 GB on C: and reducing unnecessary SSD writes.",
+                WhatBreaksRu = "Пропадёт режим «Гибернация» и «Быстрый запуск» (обычный режим «Сон» продолжает работать). На ноутбуках обычно лучше оставить гибернацию.",
+                WhatBreaksEn = "Removes Hibernation & Fast Startup (regular Sleep still works). Usually better kept enabled on laptops.",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "Место на SSD",
+                ImpactTagEn = "SSD Space",
+                Risk = BoostRiskLevel.Moderate,
+                LaptopSensitive = true,
+                SourceTag = "BoosterX + LLC",
+                CustomProbe = env => !env.IsHibernationEnabled,
+                Operations = new[]
+                {
+                    new TweakOperation { Kind = BoostOperationKind.HibernationDisable }
+                }
+            },
+            new()
+            {
+                Id = "disable-fast-startup",
+                Group = BoostSectionGroup.SystemPower,
+                SubGroupRu = "Электропитание и накопители",
+                SubGroupEn = "Power & Storage",
+                TitleRu = "Отключить Быстрый запуск (Fast Startup)",
+                TitleEn = "Disable Fast Startup (Clean Shutdown)",
+                DescriptionRu = "Отключает гибридное сохранение ядра при выключении — после каждого выключения Windows и драйверы стартуют с чистого листа без накопленных лагов.",
+                DescriptionEn = "Disables hybrid kernel shutdown so drivers and Windows kernel start completely fresh after every power-off.",
+                WhatBreaksRu = "Включение ПК станет дольше на 2–4 секунды (на NVMe SSD практически незаметно).",
+                WhatBreaksEn = "Cold boot takes ~2–4 seconds longer (barely noticeable on NVMe SSDs).",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "Стабильность",
+                ImpactTagEn = "Stability",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                SourceTag = "BoosterX + LLC",
+                Operations = new[]
+                {
+                    RegDword("HKLM", @"SYSTEM\CurrentControlSet\Control\Session Manager\Power", "HiberbootEnabled", 0, 1)
+                }
+            },
+            new()
+            {
+                Id = "optimize-ssd-ntfs",
+                Group = BoostSectionGroup.SystemPower,
+                SubGroupRu = "Электропитание и накопители",
+                SubGroupEn = "Power & Storage",
+                TitleRu = "Оптимизация SSD (TRIM + NTFS Last Access + 8.3)",
+                TitleEn = "SSD Optimization (TRIM + NTFS Last Access + 8.3)",
+                DescriptionRu = "Включает TRIM (disabledeletenotify=0), отключает постоянную перезапись метки последнего доступа к каждому файлу и генерацию устаревших DOS-имён 8.3.",
+                DescriptionEn = "Ensures TRIM is active and disables NTFS last-access timestamp writes and legacy 8.3 DOS filename creation.",
+                WhatBreaksRu = "Перестанет обновляться поле «Дата последнего доступа» у файлов (дата создания и изменения работают как обычно).",
+                WhatBreaksEn = "File 'Last Accessed' timestamp stops updating (Created and Modified dates work normally).",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Ресурс SSD",
+                ImpactTagEn = "SSD Health",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                SourceTag = "BoosterX + LLC",
+                Operations = new[]
+                {
+                    new TweakOperation { Kind = BoostOperationKind.SsdTrimEnable },
+                    RegDword("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate", unchecked((int)0x80000001), unchecked((int)0x80000002)),
+                    RegDword("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisable8dot3NameCreation", 1, 2)
+                }
+            },
+
+            // =========================================================================
+            // BLOCK 4 — PRIVACY, TELEMETRY & BACKGROUND
+            // =========================================================================
+            new()
+            {
+                Id = "disable-telemetry",
+                Group = BoostSectionGroup.SystemPower,
+                SubGroupRu = "Приватность и телеметрия",
+                SubGroupEn = "Privacy & Telemetry",
+                TitleRu = "Телеметрия, диагностика и рекламный ID",
+                TitleEn = "Disable Telemetry, Diagnostics & Ad ID",
+                DescriptionRu = "Снижает сбор диагностических данных Microsoft до минимума, отключает рекламный ID, историю активности и службы телеметрии (DiagTrack / dmwappushservice).",
+                DescriptionEn = "Reduces Microsoft diagnostic data to minimum, disables Advertising ID, Activity History, and telemetry services (DiagTrack).",
+                WhatBreaksRu = "Участие в программе Windows Insider (для обычных пользователей не нужно).",
+                WhatBreaksEn = "Windows Insider Preview enrollment (unnecessary for regular users).",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "Приватность / Фон",
+                ImpactTagEn = "Privacy / Idle",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                SourceTag = "BoosterX + LLC",
+                Operations = new[]
+                {
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\DataCollection", "AllowTelemetry", 0, null, revertDelete: true),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\AdvertisingInfo", "Enabled", 0, 1),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\System", "EnableActivityFeed", 0, null, revertDelete: true),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\System", "PublishUserActivities", 0, null, revertDelete: true),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\AppCompat", "AITEnable", 0, null, revertDelete: true),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\SQMClient\Windows", "CEIPEnable", 0, null, revertDelete: true),
+                    Svc("DiagTrack", 4, 2),
+                    Svc("dmwappushservice", 4, 3)
+                }
+            },
+            new()
+            {
+                Id = "disable-wer",
+                Group = BoostSectionGroup.SystemPower,
+                SubGroupRu = "Приватность и телеметрия",
+                SubGroupEn = "Privacy & Telemetry",
+                TitleRu = "Отключить отчёты об ошибках (WER)",
+                TitleEn = "Disable Windows Error Reporting (WER)",
+                DescriptionRu = "Отключает фоновую службу сбора и отправки дампов вылетов приложений в Microsoft.",
+                DescriptionEn = "Disables background crash dump collection and sending to Microsoft.",
+                WhatBreaksRu = "Windows не будет предлагать «Поиск решения в интернете» при вылете программы.",
+                WhatBreaksEn = "Windows won't prompt to search online for solutions when an app crashes.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Фон / Диск",
+                ImpactTagEn = "Idle / Disk",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                SourceTag = "BoosterX + LLC",
+                Operations = new[]
+                {
+                    RegDword("HKLM", @"SOFTWARE\Microsoft\Windows\Windows Error Reporting", "Disabled", 1, 0),
+                    Svc("WerSvc", 4, 3)
+                }
+            },
+            new()
+            {
+                Id = "disable-location",
+                Group = BoostSectionGroup.SystemPower,
+                SubGroupRu = "Приватность и телеметрия",
+                SubGroupEn = "Privacy & Telemetry",
+                TitleRu = "Отключить геолокацию Windows",
+                TitleEn = "Disable Windows Location Tracking",
+                DescriptionRu = "Запрещает системе и приложениям отслеживать ваше географическое положение через системные политики.",
+                DescriptionEn = "Blocks OS and app location tracking using standard Windows privacy policies.",
+                WhatBreaksRu = "Не будет автоопределения города в погоде/картах и функции «Найти моё устройство» (на ноутбуке).",
+                WhatBreaksEn = "Auto-city detection in Weather/Maps and 'Find My Device' (on laptops) won't work.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Приватность",
+                ImpactTagEn = "Privacy",
+                Risk = BoostRiskLevel.Moderate,
+                SourceTag = "BoosterX + LLC",
+                Operations = new[]
+                {
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors", "DisableLocation", 1, null, revertDelete: true),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors", "DisableWindowsLocationProvider", 1, null, revertDelete: true),
+                    RegString("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location", "Value", "Deny", "Allow")
+                }
+            },
+            new()
+            {
+                Id = "disable-cloud-sync",
+                Group = BoostSectionGroup.SystemPower,
+                SubGroupRu = "Приватность и телеметрия",
+                SubGroupEn = "Privacy & Telemetry",
+                TitleRu = "Отключить облачную синхронизацию Microsoft",
+                TitleEn = "Disable Microsoft Cloud Sync",
+                DescriptionRu = "Отключает фоновую синхронизацию тем, буфера обмена между устройствами и Cross-Device Resume чистыми ключами (без IFEO-хаков).",
+                DescriptionEn = "Disables background settings sync, cross-device clipboard, and Cross-Device Resume via clean policies (zero IFEO hacks).",
+                WhatBreaksRu = "Темы, обои и буфер обмена перестанут синхронизироваться между несколькими ПК с одним Microsoft-аккаунтом.",
+                WhatBreaksEn = "Themes, wallpapers, and clipboard won't sync across multiple PCs using the same Microsoft account.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Приватность / Фон",
+                ImpactTagEn = "Privacy / Idle",
+                Risk = BoostRiskLevel.Moderate,
+                SourceTag = "LLC (чистая версия)",
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync", "SyncPolicy", 5, null, revertDelete: true),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\System", "AllowCrossDeviceClipboard", 0, null, revertDelete: true),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\Messaging", "AllowMessageSync", 0, null, revertDelete: true),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\CrossDeviceResume\Configuration", "IsResumeAllowed", 0, 1)
+                }
+            },
+            new()
+            {
+                Id = "disable-edge-background",
+                Group = BoostSectionGroup.SystemPower,
+                SubGroupRu = "Приватность и телеметрия",
+                SubGroupEn = "Privacy & Telemetry",
+                TitleRu = "Отключить фон и Startup Boost для Edge",
+                TitleEn = "Disable Edge Background & Startup Boost",
+                DescriptionRu = "Запрещает Microsoft Edge автозапускаться в фоне при входе в систему и продолжать висеть в памяти после закрытия окна.",
+                DescriptionEn = "Prevents Microsoft Edge from pre-launching on boot or staying resident in memory after closing.",
+                WhatBreaksRu = "Если вы пользуетесь Edge, первый запуск браузера станет на долю секунды медленнее.",
+                WhatBreaksEn = "If you use Edge, its first cold launch will take a fraction of a second longer.",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "ОЗУ / Фон",
+                ImpactTagEn = "RAM / Idle",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                SourceTag = "BoosterX",
+                Operations = new[]
+                {
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Edge", "StartupBoostEnabled", 0, null, revertDelete: true),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Edge", "BackgroundModeEnabled", 0, null, revertDelete: true)
+                }
+            },
+            new()
+            {
+                Id = "disable-bing-search",
+                Group = BoostSectionGroup.SystemPower,
+                SubGroupRu = "Приватность и телеметрия",
+                SubGroupEn = "Privacy & Telemetry",
+                TitleRu = "Убрать веб-поиск Bing из меню «Пуск»",
+                TitleEn = "Disable Bing Web Search in Start Menu",
+                DescriptionRu = "Запрещает меню «Пуск» отправлять каждый ваш запрос в Bing — локальный поиск программ и файлов становится мгновенным.",
+                DescriptionEn = "Stops Start menu from sending every keystroke to Bing so local file and app search responds instantly.",
+                WhatBreaksRu = "В меню «Пуск» больше не будет результатов из интернета (только локальные приложения, файлы и настройки).",
+                WhatBreaksEn = "Start menu will only show local apps, files, and settings (no web suggestions).",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "Отклик / Приватность",
+                ImpactTagEn = "Speed / Privacy",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                SourceTag = "BoosterX",
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"SOFTWARE\Policies\Microsoft\Windows\Explorer", "DisableSearchBoxSuggestions", 1, null, revertDelete: true),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Search", "BingSearchEnabled", 0, 1)
+                }
+            },
+            new()
+            {
+                Id = "disable-uwp-background",
+                Group = BoostSectionGroup.SystemPower,
+                SubGroupRu = "Приватность и телеметрия",
+                SubGroupEn = "Privacy & Telemetry",
+                TitleRu = "Ограничить фоновую работу UWP-приложений",
+                TitleEn = "Restrict Background UWP Store Apps",
+                DescriptionRu = "Запрещает приложениям из Microsoft Store крутиться в фоне, пока вы их сами не откроете (с правильным флагом GlobalUserDisabled=1).",
+                DescriptionEn = "Prevents Microsoft Store UWP apps from running in the background until opened (using proper GlobalUserDisabled=1).",
+                WhatBreaksRu = "Уведомления от приложений из Microsoft Store (Почта, Будильник) будут приходить только при их открытии. Обычные .exe программы не затрагиваются.",
+                WhatBreaksEn = "Notifications from Microsoft Store apps (Mail, Alarms) only arrive while open. Regular .exe desktop apps are unaffected.",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "ОЗУ / ЦП",
+                ImpactTagEn = "RAM / CPU",
+                Risk = BoostRiskLevel.Moderate,
+                SourceTag = "BoosterX + LLC (испр.)",
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications", "GlobalUserDisabled", 1, 0),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Search", "BackgroundAppGlobalToggle", 0, 1)
+                }
+            },
+
+            // =========================================================================
+            // BLOCK 5 — WINDOWS UPDATES, DRIVERS & DEFENDER (SAFE & AV-CLEAN!)
+            // =========================================================================
+            new()
+            {
+                Id = "disable-wu-drivers",
+                Group = BoostSectionGroup.SystemPower,
+                SubGroupRu = "Обновления и Windows Defender",
+                SubGroupEn = "Updates & Windows Defender",
+                TitleRu = "Запретить автоподмену драйверов через Windows Update",
+                TitleEn = "Block Driver Overwrites via Windows Update",
+                DescriptionRu = "Официальные политики ExcludeWUDriversInQualityUpdate=1 — Windows больше не будет втихую перезатирать ваши свежие драйверы GPU и чипсета старыми версиями.",
+                DescriptionEn = "Official ExcludeWUDriversInQualityUpdate=1 policy prevents Windows Update from silently overwriting your GPU and chipset drivers.",
+                WhatBreaksRu = "При подключении нового специфического оборудования драйвер может понадобиться скачать вручную с сайта производителя.",
+                WhatBreaksEn = "New specialized hardware may require manually installing its driver from the manufacturer's website.",
+                Impact = BoostImpactLevel.High,
+                ImpactTagRu = "Стабильность GPU",
+                ImpactTagEn = "GPU Stability",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                SourceTag = "BoosterX + LLC",
+                Operations = new[]
+                {
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", "ExcludeWUDriversInQualityUpdate", 1, null, revertDelete: true),
+                    RegDword("HKLM", @"SOFTWARE\Microsoft\WindowsUpdate\UX\Settings", "ExcludeWUDriversInQualityUpdate", 1, null, revertDelete: true),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\DriverSearching", "DontSearchWindowsUpdate", 1, null, revertDelete: true),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\DriverSearching", "SearchOrderConfig", 0, null, revertDelete: true)
+                }
+            },
+            new()
+            {
+                Id = "pause-windows-updates",
+                Group = BoostSectionGroup.SystemPower,
+                SubGroupRu = "Обновления и Windows Defender",
+                SubGroupEn = "Updates & Windows Defender",
+                TitleRu = "Безопасная пауза автообновлений Windows",
+                TitleEn = "Safe Pause for Automatic Windows Updates",
+                DescriptionRu = "Переводит Центр обновлений в ручной режим уведомлений (AUOptions=2) и ставит официальную паузу обновлений без вырезания служб и без IFEO-хаков. 100% безопасно для будущего апдейта до 26H2!",
+                DescriptionEn = "Switches Windows Update to notify-only (AUOptions=2) with official update pause — zero service breakage or IFEO hacks. Fully safe for future 26H2 upgrades!",
+                WhatBreaksRu = "Windows перестанет сама качать патчи и внезапно перезагружать ПК. Чтобы обновиться до 26H2 позже — просто снимите этот тумблер.",
+                WhatBreaksEn = "Windows won't auto-download patches or force restarts. Toggle off anytime to cleanly upgrade to 26H2+.",
+                Impact = BoostImpactLevel.High,
+                ImpactTagRu = "Комфорт / Фон",
+                ImpactTagEn = "No Forced Reboots",
+                Risk = BoostRiskLevel.Moderate,
+                SourceTag = "BoosterX + LLC (чистая)",
+                CustomProbe = env => env.IsWindowsUpdatePaused,
+                CapabilityCheck = env => env.PresentServices.Count == 0 || env.PresentServices.Contains("wuauserv")
+                    ? (true, string.Empty, string.Empty)
+                    : (false, "Служба Windows Update (wuauserv) отсутствует в этой системе", "Windows Update service (wuauserv) is missing on this system"),
+                Operations = new[]
+                {
+                    new TweakOperation { Kind = BoostOperationKind.WindowsUpdatePause },
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "AUOptions", 2, null, revertDelete: true),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "NoAutoRebootWithLoggedOnUsers", 1, null, revertDelete: true)
+                }
+            },
+            new()
+            {
+                Id = "disable-store-autoupdates",
+                Group = BoostSectionGroup.SystemPower,
+                SubGroupRu = "Обновления и Windows Defender",
+                SubGroupEn = "Updates & Windows Defender",
+                TitleRu = "Отключить автообновления Microsoft Store",
+                TitleEn = "Disable Microsoft Store Auto-Updates",
+                DescriptionRu = "Запрещает Microsoft Store внезапно выкачивать гигабайты обновлений в фоне во время онлайн-игры.",
+                DescriptionEn = "Stops Microsoft Store from silently downloading large app updates while you're gaming.",
+                WhatBreaksRu = "Приложения из Store придётся обновлять вручную кнопкой «Получить обновления» внутри Store.",
+                WhatBreaksEn = "Store apps will need manual updates via 'Get updates' inside Microsoft Store.",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "Сеть / Пинг",
+                ImpactTagEn = "Network / Ping",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                SourceTag = "BoosterX + LLC",
+                Operations = new[]
+                {
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\WindowsStore", "AutoDownload", 2, null, revertDelete: true)
+                }
+            },
+            new()
+            {
+                Id = "disable-delivery-opt",
+                Group = BoostSectionGroup.SystemPower,
+                SubGroupRu = "Обновления и Windows Defender",
+                SubGroupEn = "Updates & Windows Defender",
+                TitleRu = "Отключить P2P-раздачу обновлений (Delivery Optimization)",
+                TitleEn = "Disable Delivery Optimization P2P Uploads",
+                DescriptionRu = "Запрещает Windows использовать ваш интернет-канал для фоновой раздачи обновлений другим ПК (DODownloadMode=0).",
+                DescriptionEn = "Stops Windows from uploading update chunks peer-to-peer using your bandwidth (DODownloadMode=0).",
+                WhatBreaksRu = "Ничего.",
+                WhatBreaksEn = "Nothing.",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "Сеть / Пинг",
+                ImpactTagEn = "Network / Ping",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                SourceTag = "BoosterX",
+                Operations = new[]
+                {
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization", "DODownloadMode", 0, null, revertDelete: true)
+                }
+            },
+            new()
+            {
+                Id = "defender-quiet-mode",
+                Group = BoostSectionGroup.SystemPower,
+                SubGroupRu = "Обновления и Windows Defender",
+                SubGroupEn = "Updates & Windows Defender",
+                TitleRu = "Тихий режим Windows Defender (лимит 15% CPU)",
+                TitleEn = "Quiet Windows Defender (15% CPU Cap)",
+                DescriptionRu = "Через официальный Set-MpPreference ограничивает фоновое сканирование до 15% ЦП, отключает догоняющие сканы и облачную телеметрию MAPS. Не выключает защиту и имеет 0 детектов антивируса!",
+                DescriptionEn = "Uses official Set-MpPreference to cap background scan CPU at 15%, disable catchup scans, and stop MAPS cloud telemetry. Zero AV false positives!",
+                WhatBreaksRu = "Плановые фоновые сканирования будут идти тише и медленнее (защита в реальном времени остаётся активной).",
+                WhatBreaksEn = "Scheduled background scans run slower and quieter (real-time protection stays active).",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "ЦП / Микрофризы",
+                ImpactTagEn = "CPU / Stutters",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                SourceTag = "Boost",
+                CustomProbe = env => env.IsDefenderQuietApplied,
+                CapabilityCheck = env => env.IsDefenderServicePresent
+                    ? (true, string.Empty, string.Empty)
+                    : (false, "Служба Windows Defender отключена или отсутствует в этой сборке Windows", "Windows Defender service is disabled or not present on this PC"),
+                Operations = new[]
+                {
+                    new TweakOperation { Kind = BoostOperationKind.DefenderQuietTuning }
+                }
+            },
+
+            // =========================================================================
+            // BLOCK 6 & 7 — SERVICES, FTH & NETWORK
+            // =========================================================================
+            new()
+            {
+                Id = "disable-fth",
+                Group = BoostSectionGroup.ServicesNetwork,
+                SubGroupRu = "Службы и стабильность",
+                SubGroupEn = "Services & Stability",
+                TitleRu = "Отключить Fault Tolerant Heap (FTH)",
+                TitleEn = "Disable Fault Tolerant Heap (FTH)",
+                DescriptionRu = "Отключает скрытый механизм Windows (FTH=0, только x64), который после 2–3 вылетов навсегда добавляет игру в чёрный список и замедляет её работу с памятью, вызывая тяжёлые статтеры.",
+                DescriptionEn = "Disables Windows Fault Tolerant Heap (x64 only), which silently throttles apps/games after crashes causing severe persistent stutters.",
+                WhatBreaksRu = "Старые программы с багами работы с памятью будут закрываться с ошибкой вместо тихого замедления в 2 раза.",
+                WhatBreaksEn = "Buggy legacy apps with memory errors may crash directly instead of silently running at half speed.",
+                Impact = BoostImpactLevel.High,
+                ImpactTagRu = "Статтеры / FPS",
+                ImpactTagEn = "Stutters / FPS",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                SkipOnArm64 = true,
+                RequiresReboot = true,
+                SourceTag = "LLC",
+                Operations = new[]
+                {
+                    RegDword("HKLM", @"SOFTWARE\Microsoft\FTH", "Enabled", 0, 1)
+                }
+            },
+            new()
+            {
+                Id = "disable-sysmain",
+                Group = BoostSectionGroup.ServicesNetwork,
+                SubGroupRu = "Службы и стабильность",
+                SubGroupEn = "Services & Stability",
+                TitleRu = "Отключить SysMain (Superfetch)",
+                TitleEn = "Disable SysMain (Superfetch)",
+                DescriptionRu = "Останавливает службу фонового предкеширования файлов в ОЗУ. Снижает лишнюю активность диска на SSD и спасает слабые HDD от 100% загрузки.",
+                DescriptionEn = "Stops background file pre-caching into RAM. Reduces unnecessary disk activity on SSDs and fixes 100% disk spikes on HDDs.",
+                WhatBreaksRu = "Редко используемые крупные программы могут запускаться на ~0.5 сек дольше (особенно на HDD).",
+                WhatBreaksEn = "Infrequently used heavy apps may launch ~0.5s slower (mainly on HDDs).",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "Диск / ОЗУ",
+                ImpactTagEn = "Disk / RAM",
+                Risk = BoostRiskLevel.Moderate,
+                SourceTag = "BoosterX",
+                Operations = new[]
+                {
+                    Svc("SysMain", 4, 2)
+                }
+            },
+            new()
+            {
+                Id = "disable-search-indexing",
+                Group = BoostSectionGroup.ServicesNetwork,
+                SubGroupRu = "Службы и стабильность",
+                SubGroupEn = "Services & Stability",
+                TitleRu = "Отключить индексирование поиска (WSearch)",
+                TitleEn = "Disable Windows Search Indexing (WSearch)",
+                DescriptionRu = "Останавливает службу постоянного фонового сканирования диска для поискового индекса.",
+                DescriptionEn = "Stops constant background disk crawling for Windows Search indexing.",
+                WhatBreaksRu = "Поиск файлов внутри Проводника и поиск писем в классическом Outlook станет заметно медленнее.",
+                WhatBreaksEn = "File search inside File Explorer and classic Outlook email search will become slower.",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "Диск / ЦП",
+                ImpactTagEn = "Disk / CPU",
+                Risk = BoostRiskLevel.Moderate,
+                SourceTag = "BoosterX + LLC",
+                Operations = new[]
+                {
+                    Svc("WSearch", 4, 2)
+                }
+            },
+            new()
+            {
+                Id = "disable-print-spooler",
+                Group = BoostSectionGroup.ServicesNetwork,
+                SubGroupRu = "Службы и стабильность",
+                SubGroupEn = "Services & Stability",
+                TitleRu = "Отключить службу печати (Print Spooler)",
+                TitleEn = "Disable Print Spooler Service",
+                DescriptionRu = "Отключает фоновый диспетчер печати (рекомендуется, только если у вас нет принтера и вы не пользуетесь «Печать в PDF»).",
+                DescriptionEn = "Disables background Print Spooler service (only recommended if you don't use printers or Print to PDF).",
+                WhatBreaksRu = "Перестанет работать печать на физические принтеры и системный «Microsoft Print to PDF».",
+                WhatBreaksEn = "Physical printing and 'Microsoft Print to PDF' stop working until re-enabled.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "ОЗУ / Безопасность",
+                ImpactTagEn = "RAM / Security",
+                Risk = BoostRiskLevel.Moderate,
+                SourceTag = "BoosterX",
+                Operations = new[]
+                {
+                    Svc("Spooler", 4, 2)
+                }
+            },
+            new()
+            {
+                Id = "disable-shell-autorun",
+                Group = BoostSectionGroup.ServicesNetwork,
+                SubGroupRu = "Службы и стабильность",
+                SubGroupEn = "Services & Stability",
+                TitleRu = "Отключить автозапуск съёмных носителей",
+                TitleEn = "Disable Removable Media AutoPlay Service",
+                DescriptionRu = "Отключает службу ShellHWDetection, убирая всплывающие окна автозапуска при подключении флешек и дисков.",
+                DescriptionEn = "Disables ShellHWDetection to prevent AutoPlay popups when plugging in USB drives.",
+                WhatBreaksRu = "При подключении флешки не появится всплывающее окно «Выберите действие» (сама флешка в Проводнике работает как обычно).",
+                WhatBreaksEn = "AutoPlay prompt won't appear when inserting USB drives (drives still open normally in Explorer).",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Безопасность / Фон",
+                ImpactTagEn = "Security / Idle",
+                Risk = BoostRiskLevel.Moderate,
+                SourceTag = "LLC",
+                Operations = new[]
+                {
+                    Svc("ShellHWDetection", 4, 2)
+                }
+            },
+            new()
+            {
+                Id = "network-disable-powersaving",
+                Group = BoostSectionGroup.ServicesNetwork,
+                SubGroupRu = "Сеть (без плацебо)",
+                SubGroupEn = "Network (No Placebo)",
+                TitleRu = "Отключить энергосбережение сетевой карты",
+                TitleEn = "Disable Network Adapter Power Saving (EEE)",
+                DescriptionRu = "Через официальный Set-NetAdapterAdvancedProperty отключает только энергосбережение адаптера (EEE, Green Ethernet, Selective Suspend) — убирает скачки пинга и микро-обрывы, не трогая RSS/LSO/MTU.",
+                DescriptionEn = "Uses official Set-NetAdapterAdvancedProperty to turn off EEE / Green Ethernet / Selective Suspend — prevents ping spikes without breaking RSS/LSO throughput.",
+                WhatBreaksRu = "Во время применения интернет пропадёт на 2–3 секунды. На ноутбуке чуть выше расход Wi-Fi от батареи.",
+                WhatBreaksEn = "Network briefly reconnects for 2–3 seconds during apply. Slightly higher Wi-Fi battery use on laptops.",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "Стабильность пинга",
+                ImpactTagEn = "Ping Stability",
+                Risk = BoostRiskLevel.Moderate,
+                LaptopSensitive = true,
+                SourceTag = "BoosterX + LLC (чистая)",
+                CustomProbe = env => env.IsNicPowerSavingDisabled,
+                CapabilityCheck = env => env.HasPhysicalNicPowerSavingProps
+                    ? (true, string.Empty, string.Empty)
+                    : (false, "Нет физического сетевого адаптера с параметрами энергосбережения", "No physical network adapter with power-saving properties found"),
+                Operations = new[]
+                {
+                    new TweakOperation { Kind = BoostOperationKind.NetworkAdapterDisablePowerSaving }
+                }
+            },
+            new()
+            {
+                Id = "network-harden-legacy",
+                Group = BoostSectionGroup.ServicesNetwork,
+                SubGroupRu = "Сеть (без плацебо)",
+                SubGroupEn = "Network (No Placebo)",
+                TitleRu = "Отключить устаревшие дырявые протоколы (SMBv1 / LLMNR / WPAD / WDigest)",
+                TitleEn = "Disable Legacy Insecure Protocols (SMBv1 / LLMNR / WPAD / WDigest)",
+                DescriptionRu = "Закрывает древние ненужные домашнему ПК векторы атак: SMBv1, LLMNR, автопоиск прокси WPAD и хранение паролей WDigest в открытом виде.",
+                DescriptionEn = "Closes outdated attack vectors unneeded at home: SMBv1, LLMNR, WPAD auto-proxy, and plaintext WDigest credential caching.",
+                WhatBreaksRu = "Доступ к очень старым роутерам/NAS 2005–2010 годов, работающим только по древнему SMBv1.",
+                WhatBreaksEn = "File sharing with very old 2005–2010 NAS/routers that only support legacy SMBv1.",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "Безопасность",
+                ImpactTagEn = "Security",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                SourceTag = "LLC (чистая часть)",
+                Operations = new[]
+                {
+                    new TweakOperation { Kind = BoostOperationKind.NetworkSecurityHarden },
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows NT\DNSClient", "EnableMulticast", 0, null, revertDelete: true),
+                    RegDword("HKLM", @"SYSTEM\CurrentControlSet\Control\SecurityProviders\WDigest", "UseLogonCredential", 0, 0),
+                    RegDword("HKLM", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Wpad", "WpadOverride", 1, null, revertDelete: true)
+                }
+            },
+
+            // =========================================================================
+            // BLOCK 9 — EXPERT 🔴 (BEHIND WARNING & OFF BY DEFAULT)
+            // =========================================================================
+            new()
+            {
+                Id = "expert-disable-vbs",
+                Group = BoostSectionGroup.Expert,
+                SubGroupRu = "Экспертный блок (с риском)",
+                SubGroupEn = "Expert Tweaks (Use With Caution)",
+                TitleRu = "Отключить VBS и Изоляцию ядра (HVCI)",
+                TitleEn = "Disable VBS & Core Isolation (HVCI)",
+                DescriptionRu = "Отключает виртуализацию защиты ядра Windows (EnableVirtualizationBasedSecurity=0 / HVCI=0) — может дать +5–15% CPU FPS в играх с упором в процессор.",
+                DescriptionEn = "Disables Virtualization-Based Security & Memory Integrity — can yield +5–15% CPU-bound gaming FPS.",
+                WhatBreaksRu = "СНИЖАЕТ защиту ядра ОС! Строгие античиты (Valorant Vanguard на Win11, FACEIT AC) могут ПОТРЕБОВАТЬ включённый HVCI для запуска! Требуется перезагрузка.",
+                WhatBreaksEn = "LOWERS kernel security! Strict anti-cheats (Valorant Vanguard on Win11, FACEIT AC) may REQUIRE HVCI enabled to launch! Requires reboot.",
+                Impact = BoostImpactLevel.High,
+                ImpactTagRu = "+5–15% CPU FPS",
+                ImpactTagEn = "+5–15% CPU FPS",
+                Risk = BoostRiskLevel.Expert,
+                RequiresReboot = true,
+                SourceTag = "BoosterX + LLC",
+                CustomProbe = env => !env.IsVbsEnabled,
+                Operations = new[]
+                {
+                    RegDword("HKLM", @"SYSTEM\CurrentControlSet\Control\DeviceGuard", "EnableVirtualizationBasedSecurity", 0, 1),
+                    RegDword("HKLM", @"SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity", "Enabled", 0, 1)
+                }
+            },
+            new()
+            {
+                Id = "expert-gpu-msi-mode",
+                Group = BoostSectionGroup.Expert,
+                SubGroupRu = "Экспертный блок (с риском)",
+                SubGroupEn = "Expert Tweaks (Use With Caution)",
+                TitleRu = "Включить MSI Mode (ТОЛЬКО для видеокарты)",
+                TitleEn = "Enable MSI Mode (GPU Only)",
+                DescriptionRu = "Переводит прерывания основной видеокарты на Message Signaled Interrupts (снижает DPC Latency). Audio/USB/SATA намеренно не трогаются ради стабильности.",
+                DescriptionEn = "Switches primary GPU interrupts to Message Signaled Interrupts (lowers DPC Latency). Audio/USB/SATA are intentionally left untouched.",
+                WhatBreaksRu = "На ~95% современных карт уже включён. На редких старых материнских платах возможна нестабильность видеодрайвера. Требуется перезагрузка.",
+                WhatBreaksEn = "Already active on ~95% of modern GPUs. Rare older motherboards may show display driver instability. Requires reboot.",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "DPC Latency",
+                ImpactTagEn = "DPC Latency",
+                Risk = BoostRiskLevel.Expert,
+                RequiresReboot = true,
+                SourceTag = "BoosterX + LLC",
+                CustomProbe = env => env.IsGpuMsiEnabled,
+                CapabilityCheck = env => !string.IsNullOrWhiteSpace(env.PrimaryGpuPciRegistrySubKey) && env.HasGpuMsiCapability
+                    ? (true, string.Empty, string.Empty)
+                    : (false, "Основная видеокарта PCI с поддержкой MSI не обнаружена", "No PCI GPU supporting MSI Mode was detected"),
+                Operations = new[]
+                {
+                    new TweakOperation { Kind = BoostOperationKind.GpuMsiModeEnable }
+                }
+            },
+            new()
+            {
+                Id = "expert-disable-mpo",
+                Group = BoostSectionGroup.Expert,
+                SubGroupRu = "Экспертный блок (с риском)",
+                SubGroupEn = "Expert Tweaks (Use With Caution)",
+                TitleRu = "Отключить Multi-Plane Overlay (MPO)",
+                TitleEn = "Disable Multi-Plane Overlay (MPO)",
+                DescriptionRu = "Задаёт Dwm\\OverlayTestMode=5. Помогает устранить чёрные экраны, мерцания в браузере и микрофризы при Alt+Tab на проблемных драйверах NVIDIA/AMD.",
+                DescriptionEn = "Sets Dwm\\OverlayTestMode=5 to fix flickering, black screens, and Alt+Tab stutters on affected NVIDIA/AMD drivers.",
+                WhatBreaksRu = "На Windows 11 24H2+ может слегка увеличить задержку вывода в оконном/безрамочном режиме. Включайте, только если реально есть мерцания/статтеры.",
+                WhatBreaksEn = "On Windows 11 24H2+ may slightly increase borderless windowed latency. Enable only if experiencing flicker or stutters.",
+                Impact = BoostImpactLevel.Medium,
+                ImpactTagRu = "Фикс мерцаний",
+                ImpactTagEn = "Flicker Fix",
+                Risk = BoostRiskLevel.Expert,
+                RequiresReboot = true,
+                SourceTag = "LLC",
+                Operations = new[]
+                {
+                    RegDword("HKLM", @"SOFTWARE\Microsoft\Windows\Dwm", "OverlayTestMode", 5, null, revertDelete: true)
+                }
+            },
+            new()
+            {
+                Id = "expert-uac-no-dim",
+                Group = BoostSectionGroup.Expert,
+                SubGroupRu = "Экспертный блок (с риском)",
+                SubGroupEn = "Expert Tweaks (Use With Caution)",
+                TitleRu = "UAC без затемнения экрана (Secure Desktop Off)",
+                TitleEn = "UAC Without Screen Dimming (No Secure Desktop)",
+                DescriptionRu = "Оставляет сам контроль учётных записей (UAC) включённым, но убирает раздражающее мигание монитора при запросе прав администратора (PromptOnSecureDesktop=0).",
+                DescriptionEn = "Keeps UAC protection active while disabling the jarring screen dimming/switching on elevation prompts.",
+                WhatBreaksRu = "Немного снижает изоляцию самого окна UAC от теоретического поддельного клика вредоносным софтом, но подтверждение администратора сохраняется.",
+                WhatBreaksEn = "Slightly lowers UAC prompt isolation against simulated clicks from malware, while keeping admin prompts intact.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Комфорт",
+                ImpactTagEn = "Comfort",
+                Risk = BoostRiskLevel.Expert,
+                SourceTag = "LLC",
+                Operations = new[]
+                {
+                    RegDword("HKLM", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "PromptOnSecureDesktop", 0, 1)
+                }
+            }
+        };
+    }
+
+    /// <summary>
+    /// Computes recommended tweak IDs from the interactive questionnaire + detected hardware environment.
+    /// </summary>
+    public static HashSet<string> EvaluateQuestionnaire(QuestionnaireAnswers answers, SystemEnvironmentInfo env)
+    {
+        var selected = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var t in All)
+        {
+            // Never auto-enable red Expert tweaks in questionnaire
+            if (t.Risk == BoostRiskLevel.Expert)
+                continue;
+            if (t.MinBuild > 0 && env.BuildNumber > 0 && env.BuildNumber < t.MinBuild)
+                continue;
+            if (t.SkipOnArm64 && env.IsArm64)
+                continue;
+
+            if (t.InSafePreset)
+                selected.Add(t.Id);
+        }
+
+        // Laptop / battery protection
+        if (answers.IsLaptopOnBattery || env.IsLaptop)
+        {
+            selected.Remove("power-ultimate");
+            selected.Remove("disable-core-parking");
+            selected.Remove("disable-hibernation");
+            selected.Remove("disable-pcie-usb-saving");
+            selected.Remove("network-disable-powersaving");
+        }
+        else
+        {
+            selected.Add("power-ultimate");
+            selected.Add("disable-core-parking");
+            selected.Add("disable-hibernation");
+            selected.Add("network-disable-powersaving");
+        }
+
+        // Printer
+        if (!answers.UsesPrinter)
+            selected.Add("disable-print-spooler");
+        else
+            selected.Remove("disable-print-spooler");
+
+        // Xbox / Game Bar (protect AMD Dual-CCD X3D automatically!)
+        if (answers.UsesXboxOrGamePass || env.IsDualCcdRyzenX3d)
+        {
+            selected.Remove("disable-game-bar");
+            if (answers.UsesXboxOrGamePass)
+                selected.Remove("disable-game-dvr");
+        }
+        else
+        {
+            selected.Add("disable-game-bar");
+        }
+
+        // Visual animations preference
+        if (!answers.KeepVisualAnimations)
+            selected.Add("optimize-visual-fx");
+        else
+            selected.Remove("optimize-visual-fx");
+
+        // Windows updates preference
+        if (answers.PauseWindowsUpdates)
+            selected.Add("pause-windows-updates");
+        else
+            selected.Remove("pause-windows-updates");
+
+        // SysMain on SSD
+        if (env.IsSystemSsd)
+            selected.Add("disable-sysmain");
+
+        return selected;
+    }
+
+    private static TweakOperation RegDword(string hive, string subKey, string name, int applyVal, int? revertVal, bool revertDelete = false, bool desktopOnly = false)
+        => new()
+        {
+            Kind = BoostOperationKind.RegistrySet,
+            Hive = hive,
+            SubKey = subKey,
+            ValueName = name,
+            ValueKind = BoostRegValueKind.DWord,
+            ApplyValue = applyVal.ToString(),
+            RevertValue = revertVal?.ToString(),
+            RevertDeleteValue = revertDelete,
+            DesktopOnly = desktopOnly
+        };
+
+    private static TweakOperation RegString(string hive, string subKey, string name, string applyVal, string? revertVal, bool revertDelete = false)
+        => new()
+        {
+            Kind = BoostOperationKind.RegistrySet,
+            Hive = hive,
+            SubKey = subKey,
+            ValueName = name,
+            ValueKind = BoostRegValueKind.String,
+            ApplyValue = applyVal,
+            RevertValue = revertVal,
+            RevertDeleteValue = revertDelete
+        };
+
+    private static TweakOperation Svc(string name, int applyStart, int revertStart)
+        => new()
+        {
+            Kind = BoostOperationKind.ServiceStartType,
+            ServiceName = name,
+            ApplyStartType = applyStart,
+            RevertStartType = revertStart
+        };
+}

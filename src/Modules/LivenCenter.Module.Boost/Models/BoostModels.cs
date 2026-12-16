@@ -1,0 +1,265 @@
+using System.Text.Json.Serialization;
+
+namespace LivenCenter.Module.Boost.Models;
+
+public enum BoostRiskLevel
+{
+    Safe = 0,       // Blue: safe, easily reversible, no side effects
+    Moderate = 1,   // Yellow: noticeable trade-off (disables secondary Windows feature)
+    Expert = 2      // Red: expert / security or hardware-sensitive
+}
+
+public enum BoostImpactLevel
+{
+    Low = 0,
+    Medium = 1,
+    High = 2
+}
+
+public enum BoostSectionGroup
+{
+    GamingInput = 0,    // Block 1 (Games/GPU) + Block 3 (Mouse/Input/UI)
+    SystemPower = 1,    // Block 2 (Power/SSD) + Block 4 (Privacy) + Block 5 (Updates/Defender)
+    ServicesNetwork = 2,// Block 6 (Services/FTH) + Block 7 (Network)
+    Expert = 3          // Block 9 (VBS, GPU MSI Mode, MPO, UAC Secure Desktop, Win32PrioritySeparation)
+}
+
+public enum BoostRegValueKind
+{
+    DWord = 0,
+    String = 1,
+    Binary = 2,
+    QWord = 3
+}
+
+public enum BoostOperationKind
+{
+    RegistrySet = 0,
+    RegistryDeleteValue = 1,
+    ServiceStartType = 2,
+    PowerSchemeUltimate = 3,
+    PowerCoreParkingDisable = 4,
+    PowerPcieUsbDisableSaving = 5,
+    HibernationDisable = 6,
+    SsdTrimEnable = 7,
+    WindowsUpdatePause = 8,
+    DefenderQuietTuning = 9,
+    NetworkAdapterDisablePowerSaving = 10,
+    NetworkSecurityHarden = 11,
+    GpuMsiModeEnable = 12
+}
+
+public sealed class TweakOperation
+{
+    public BoostOperationKind Kind { get; init; }
+    public string? Hive { get; init; }          // "HKLM" | "HKCU"
+    public string? SubKey { get; init; }
+    public string? ValueName { get; init; }
+    public BoostRegValueKind ValueKind { get; init; } = BoostRegValueKind.DWord;
+    public string? ApplyValue { get; init; }    // string representation (int for DWord, hex bytes for Binary, text for String)
+    public string? RevertValue { get; init; }   // null => delete value on revert when no snapshot existed
+    public bool RevertDeleteValue { get; init; }
+
+    // For ServiceStartType
+    public string? ServiceName { get; init; }
+    public int ApplyStartType { get; init; } = 4;  // 4=Disabled, 3=Manual, 2=Auto
+    public int RevertStartType { get; init; } = 3;
+
+    // Optional constraints
+    public bool DesktopOnly { get; init; }
+}
+
+public sealed class TweakDefinition
+{
+    public required string Id { get; init; }
+    public required BoostSectionGroup Group { get; init; }
+    public required string SubGroupRu { get; init; }
+    public required string SubGroupEn { get; init; }
+    public required string TitleRu { get; init; }
+    public required string TitleEn { get; init; }
+    public required string DescriptionRu { get; init; }
+    public required string DescriptionEn { get; init; }
+    public required string WhatBreaksRu { get; init; }
+    public required string WhatBreaksEn { get; init; }
+    public required BoostImpactLevel Impact { get; init; }
+    public required string ImpactTagRu { get; init; }
+    public required string ImpactTagEn { get; init; }
+    public required BoostRiskLevel Risk { get; init; }
+    public bool RequiresReboot { get; init; }
+    public bool InSafePreset { get; init; }
+    public int MinBuild { get; init; }
+    public bool LaptopSensitive { get; init; }
+    public bool IsDualCcdX3dWarning { get; init; }
+    public bool SkipOnArm64 { get; init; }
+    public string SourceTag { get; init; } = "Boost"; // "BoosterX" | "LLC" | "BoosterX + LLC" | "Boost"
+
+    public required IReadOnlyList<TweakOperation> Operations { get; init; }
+
+    /// <summary>
+    /// Probe rule used by SystemInspector to detect whether this tweak is currently applied on the machine.
+    /// </summary>
+    public Func<SystemEnvironmentInfo, bool>? CustomProbe { get; init; }
+
+    /// <summary>
+    /// Optional capability check returning (IsSupported, ReasonRu, ReasonEn) so tweaks that cannot
+    /// be applied on this specific OS/hardware/service setup are cleanly locked with a clear explanation.
+    /// </summary>
+    public Func<SystemEnvironmentInfo, (bool Supported, string ReasonRu, string ReasonEn)>? CapabilityCheck { get; init; }
+}
+
+public sealed class SystemEnvironmentInfo
+{
+    public string OsDisplayName { get; set; } = "Windows";
+    public string DisplayVersion { get; set; } = string.Empty;
+    public int BuildNumber { get; set; }
+    public bool IsWindows11 => BuildNumber >= 22000;
+    public bool IsWin1124H2OrNewer => BuildNumber >= 26100;
+    public bool IsLaptop { get; set; }
+    public bool IsSystemSsd { get; set; } = true;
+    public bool IsArm64 { get; set; }
+    public string CpuName { get; set; } = "Unknown CPU";
+    public bool IsDualCcdRyzenX3d { get; set; }
+    public string GpuName { get; set; } = "Unknown GPU";
+    public string? PrimaryGpuPciRegistrySubKey { get; set; }
+    public bool HasGpuMsiCapability { get; set; }
+    public bool IsGpuMsiEnabled { get; set; }
+    public double TotalRamGb { get; set; }
+    public bool IsRunningAsAdmin { get; set; }
+    public string ActivePowerPlanName { get; set; } = "Balanced";
+    public string ActivePowerPlanGuid { get; set; } = string.Empty;
+    public bool IsUltimatePowerPlanActive { get; set; }
+    public bool IsCoreParkingDisabled { get; set; }
+    public bool IsPcieUsbPowerSavingDisabled { get; set; }
+    public bool IsHibernationEnabled { get; set; }
+    public bool IsWindowsUpdatePaused { get; set; }
+    public bool IsDefenderServicePresent { get; set; }
+    public bool IsDefenderQuietApplied { get; set; }
+    public bool HasPhysicalNicPowerSavingProps { get; set; }
+    public bool IsNicPowerSavingDisabled { get; set; }
+    public bool IsVbsEnabled { get; set; }
+    public bool IsHagsEnabled { get; set; }
+    public bool IsGameModeEnabled { get; set; }
+    public int Win32PrioritySeparationValue { get; set; } = 2;
+    public HashSet<string> PresentServices { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+}
+
+public sealed class RegistryBackupItem
+{
+    public string Hive { get; set; } = "HKLM";
+    public string SubKey { get; set; } = string.Empty;
+    public string ValueName { get; set; } = string.Empty;
+    public bool Existed { get; set; }
+    public BoostRegValueKind Kind { get; set; } = BoostRegValueKind.DWord;
+    public string? ValueData { get; set; }
+}
+
+public sealed class ServiceBackupItem
+{
+    public string ServiceName { get; set; } = string.Empty;
+    public int OriginalStartType { get; set; } = 3;
+}
+
+public sealed class RollbackSnapshot
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString("N")[..10];
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+    public string Label { get; set; } = string.Empty;
+    public List<string> TweakIds { get; set; } = new();
+    public List<RegistryBackupItem> RegistryBackups { get; set; } = new();
+    public List<ServiceBackupItem> ServiceBackups { get; set; } = new();
+    public string? OriginalPowerPlanGuid { get; set; }
+    public bool? OriginalHibernationEnabled { get; set; }
+}
+
+public sealed class BoostPresetFile
+{
+    public string Format { get; set; } = "LivenCenter.BoostPreset.v1";
+    public string Name { get; set; } = "My Boost Preset";
+    public DateTime ExportedAtUtc { get; set; } = DateTime.UtcNow;
+    public List<string> EnabledTweakIds { get; set; } = new();
+    public int? Win32PrioritySeparation { get; set; }
+}
+
+public sealed class BoostConfig
+{
+    public bool HasAcceptedModuleWarning { get; set; }
+    public bool ExpertUnlocked { get; set; }
+    public bool CreateRestorePointByDefault { get; set; } = true;
+    public bool AutoBackupBeforeApply { get; set; } = true;
+    public int WindowsUpdatePauseDays { get; set; } = 365;
+}
+
+public sealed class StartupEntryInfo
+{
+    public required string Id { get; init; }
+    public required string Name { get; init; }
+    public required string Command { get; init; }
+    public required string SourceLabel { get; init; }   // "HKCU Run" | "HKLM Run" | "Startup Folder"
+    public required string SourceKind { get; init; }    // "hkcu-run" | "hklm-run" | "folder"
+    public bool IsEnabled { get; set; }
+    public string? FilePath { get; init; }
+}
+
+public sealed class CleanupCategoryInfo
+{
+    public required string Id { get; init; }
+    public required string TitleRu { get; init; }
+    public required string TitleEn { get; init; }
+    public required string DescriptionRu { get; init; }
+    public required string DescriptionEn { get; init; }
+    public long SizeBytes { get; set; }
+    public int FileCount { get; set; }
+    public bool RequiresAdmin { get; init; }
+}
+
+public sealed class AppxDebloatInfo
+{
+    public required string Pattern { get; init; }
+    public required string DisplayName { get; init; }
+    public required string DescriptionRu { get; init; }
+    public required string DescriptionEn { get; init; }
+    public string? InstalledPackageFullName { get; set; }
+    public bool IsInstalled => !string.IsNullOrWhiteSpace(InstalledPackageFullName);
+}
+
+public sealed class BoostExecutionPlan
+{
+    public bool CreateRestorePoint { get; set; }
+    public string RestorePointName { get; set; } = "LivenCenter Boost";
+    public List<BoostPlanStep> Steps { get; set; } = new();
+}
+
+public sealed class BoostPlanStep
+{
+    public string Action { get; set; } = string.Empty;
+    public string? Hive { get; set; }
+    public string? SubKey { get; set; }
+    public string? ValueName { get; set; }
+    public string? ValueKind { get; set; }
+    public string? ValueData { get; set; }
+    public string? ServiceName { get; set; }
+    public int IntArg { get; set; }
+    public string? StringArg { get; set; }
+}
+
+public sealed class BoostExecutionResult
+{
+    public bool Success { get; set; }
+    public bool WasCancelledByUser { get; set; }
+    public bool RestorePointCreated { get; set; }
+    public bool RequiresReboot { get; set; }
+    public int AppliedCount { get; set; }
+    public string Message { get; set; } = string.Empty;
+    public List<string> Errors { get; set; } = new();
+}
+
+public sealed class QuestionnaireAnswers
+{
+    public bool UsesPrinter { get; set; }
+    public bool UsesXboxOrGamePass { get; set; }
+    public bool UsesOneDrive { get; set; }
+    public bool UsesStrictAntiCheats { get; set; } = true;
+    public bool IsLaptopOnBattery { get; set; }
+    public bool PauseWindowsUpdates { get; set; }
+    public bool KeepVisualAnimations { get; set; }
+}

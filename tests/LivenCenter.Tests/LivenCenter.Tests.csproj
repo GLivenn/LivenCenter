@@ -2,6 +2,7 @@
   <PropertyGroup>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <NoWarn>CA1416</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -16,5 +17,6 @@
     <ProjectReference Include="..\..\src\Modules\LivenCenter.Module.SMDownloader\LivenCenter.Module.SMDownloader.csproj" />
     <ProjectReference Include="..\..\src\Modules\LivenCenter.Module.AppHub\LivenCenter.Module.AppHub.csproj" />
     <ProjectReference Include="..\..\src\Modules\LivenCenter.Module.MediaConverter\LivenCenter.Module.MediaConverter.csproj" />
+    <ProjectReference Include="..\..\src\Modules\LivenCenter.Module.Boost\LivenCenter.Module.Boost.csproj" />
   </ItemGroup>
 </Project>

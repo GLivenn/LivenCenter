@@ -76,6 +76,31 @@
                         "downloadUrl":  "https://github.com/GLivenn/LivenCenter/releases/download/mod-MediaConverter-v1.1.0/MediaConverter-1.1.0.zip",
                         "sha256":  "6d27544f28f5fd1ef5a5c1e4f60327d4266fe9b79eaa4bf2a45b1de6a12b9c17",
                         "minHostVersion":  "1.0.0"
+                    },
+                    {
+                        "id":  "Boost",
+                        "name":  "Boost",
+                        "version":  "1.0.0",
+                        "descriptionRu":  "Оптимизация Windows 10/11 с оценкой рисков и полным откатом",
+                        "descriptionEn":  "Safe Windows 10/11 optimization with risk grading \u0026 full rollback",
+                        "entryAssembly":  "LivenCenter.Module.Boost.dll",
+                        "entryType":  "LivenCenter.Module.Boost.BoostModule",
+                        "artworkKey":  "boost",
+                        "iconPathData":  "M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z",
+                        "permissionsRu":  [
+                                              "Чтение параметров и реестра Windows",
+                                              "Применение твиков через единый UAC",
+                                              "Точка восстановления и бэкапы отката"
+                                          ],
+                        "permissionsEn":  [
+                                              "Read Windows system \u0026 registry state",
+                                              "Apply tweaks via single UAC prompt",
+                                              "System restore point \u0026 rollback backups"
+                                          ],
+                        "githubBranch":  "module/boost",
+                        "downloadUrl":  "https://github.com/GLivenn/LivenCenter/releases/download/mod-Boost-v1.0.0/Boost-1.0.0.zip",
+                        "sha256":  "a32e743b3e698aa63886f04cd457e754ed26efdf375931aec60483fc2ef17fa0",
+                        "minHostVersion":  "1.1.0"
                     }
                 ],
     "latestCoreVersion":  "1.1.0",

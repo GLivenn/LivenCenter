@@ -10,6 +10,8 @@ using LivenCenter.Core.Settings;
 using LivenCenter.Module.AppHub.Models;
 using LivenCenter.Module.AppHub.Services;
 using LivenCenter.Module.AppHub.ViewModels;
+using LivenCenter.Module.Boost.Models;
+using LivenCenter.Module.Boost.Services;
 using LivenCenter.Module.MediaConverter.Models;
 using LivenCenter.Module.MediaConverter.Services;
 using LivenCenter.Module.MediaConverter.ViewModels;
@@ -770,6 +772,125 @@ public sealed class SecurityAndModuleTests
             await mgr.UninstallModuleAsync("TempMod");
             Assert.False(Directory.Exists(modDir));
             Assert.Null(mgr.GetModule("TempMod"));
+        }
+        finally
+        {
+            try { if (Directory.Exists(sandbox)) Directory.Delete(sandbox, true); } catch { }
+        }
+    }
+
+    [Fact]
+    public void Boost_Catalog_SafetyAudit_NoDefenderFirewallUacOrIfeoTampering()
+    {
+        Assert.True(TweakCatalog.All.Count >= 30);
+        foreach (var tweak in TweakCatalog.All)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(tweak.DescriptionRu));
+            Assert.False(string.IsNullOrWhiteSpace(tweak.WhatBreaksRu));
+
+            foreach (var op in tweak.Operations)
+            {
+                var sub = op.SubKey ?? string.Empty;
+                var val = op.ValueName ?? string.Empty;
+                var svc = op.ServiceName ?? string.Empty;
+
+                // Strictly forbid AV-triggering / OS-breaking hacks from ever entering the catalog
+                Assert.DoesNotContain("Image File Execution Options", sub, StringComparison.OrdinalIgnoreCase);
+                Assert.DoesNotContain("FirewallPolicy", sub, StringComparison.OrdinalIgnoreCase);
+                Assert.NotEqual("WinDefend", svc, StringComparer.OrdinalIgnoreCase);
+                Assert.NotEqual("wuauserv", svc, StringComparer.OrdinalIgnoreCase);
+                Assert.NotEqual("UCPD", svc, StringComparer.OrdinalIgnoreCase);
+                Assert.NotEqual("EnableLUA", val, StringComparer.OrdinalIgnoreCase);
+                Assert.NotEqual("VulnerableDriverBlocklistEnable", val, StringComparer.OrdinalIgnoreCase);
+            }
+        }
+    }
+
+    [Fact]
+    public void Boost_EnvironmentDetection_Capabilities_AndQuestionnaireProtection()
+    {
+        // Dual-CCD AMD Ryzen X3D detection
+        Assert.True(SystemInspector.DetectDualCcdRyzenX3d("AMD Ryzen 9 7950X3D 16-Core Processor"));
+        Assert.True(SystemInspector.DetectDualCcdRyzenX3d("AMD Ryzen 9 9950X3D 16-Core Processor"));
+        Assert.False(SystemInspector.DetectDualCcdRyzenX3d("AMD Ryzen 7 7800X3D 8-Core Processor"));
+        Assert.False(SystemInspector.DetectDualCcdRyzenX3d("Intel(R) Core(TM) i7-14700K"));
+
+        var inspector = new SystemInspector();
+
+        // Simulate Windows 10 laptop with missing Defender service and missing WSearch
+        var win10Laptop = new SystemEnvironmentInfo
+        {
+            BuildNumber = 19045,
+            IsLaptop = true,
+            IsSystemSsd = true,
+            IsDualCcdRyzenX3d = true,
+            IsDefenderServicePresent = false,
+            HasPhysicalNicPowerSavingProps = false,
+            HasGpuMsiCapability = false,
+            PresentServices = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "DiagTrack", "SysMain", "Spooler", "wuauserv" }
+        };
+
+        var classicMenu = TweakCatalog.All.First(t => t.Id == "classic-context-menu");
+        Assert.False(inspector.EvaluateSupport(classicMenu, win10Laptop).Supported);
+
+        var defenderQuiet = TweakCatalog.All.First(t => t.Id == "defender-quiet-mode");
+        Assert.False(inspector.EvaluateSupport(defenderQuiet, win10Laptop).Supported);
+
+        var wsearch = TweakCatalog.All.First(t => t.Id == "disable-search-indexing");
+        Assert.False(inspector.EvaluateSupport(wsearch, win10Laptop).Supported);
+
+        var gpuMsi = TweakCatalog.All.First(t => t.Id == "expert-gpu-msi-mode");
+        Assert.False(inspector.EvaluateSupport(gpuMsi, win10Laptop).Supported);
+
+        // Questionnaire on X3D laptop must protect Game Bar and exclude battery-draining tweaks
+        var plan = TweakCatalog.EvaluateQuestionnaire(new QuestionnaireAnswers
+        {
+            UsesPrinter = true,
+            UsesXboxOrGamePass = false,
+            IsLaptopOnBattery = true
+        }, win10Laptop);
+
+        Assert.DoesNotContain("disable-game-bar", plan);
+        Assert.DoesNotContain("power-ultimate", plan);
+        Assert.DoesNotContain("disable-core-parking", plan);
+        Assert.DoesNotContain("disable-hibernation", plan);
+        Assert.DoesNotContain("disable-print-spooler", plan);
+        Assert.DoesNotContain("expert-disable-vbs", plan);
+    }
+
+    [Fact]
+    public void Boost_ConfigStore_PresetAndSnapshot_RoundTrip()
+    {
+        var sandbox = Path.Combine(Path.GetTempPath(), "liven_boost_store_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new BoostConfigStore(sandbox);
+            var snap = new RollbackSnapshot
+            {
+                Label = "Test snapshot",
+                TweakIds = { "game-mode:on", "disable-fth:on" },
+                RegistryBackups =
+                {
+                    new RegistryBackupItem { Hive = "HKLM", SubKey = @"SOFTWARE\Microsoft\FTH", ValueName = "Enabled", Existed = true, Kind = BoostRegValueKind.DWord, ValueData = "1" }
+                }
+            };
+            store.SaveSnapshot(snap);
+            var loadedSnaps = store.LoadSnapshots();
+            Assert.Single(loadedSnaps);
+            Assert.Equal("Test snapshot", loadedSnaps[0].Label);
+            Assert.True(store.DeleteSnapshot(snap.Id));
+            Assert.Empty(store.LoadSnapshots());
+
+            var presetPath = Path.Combine(sandbox, "my.livenboost.json");
+            BoostConfigStore.ExportPreset(presetPath, new BoostPresetFile
+            {
+                Name = "Clean Gaming",
+                EnabledTweakIds = { "game-mode", "disable-fth", "disable-mouse-accel" },
+                Win32PrioritySeparation = 0x02
+            });
+            var loadedPreset = BoostConfigStore.ImportPreset(presetPath);
+            Assert.Equal("Clean Gaming", loadedPreset.Name);
+            Assert.Equal(3, loadedPreset.EnabledTweakIds.Count);
         }
         finally
         {

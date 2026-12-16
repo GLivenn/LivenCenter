@@ -114,6 +114,9 @@ public sealed class ModuleArtwork : Control
                 case "converter":
                     DrawRichConverterArt(context, isDark, ink, accent, surface, Rgba, Stroke);
                     break;
+                case "boost":
+                    DrawRichBoostArt(context, isDark, ink, accent, surface, Rgba, Stroke);
+                    break;
                 default:
                     DrawRichGenericArt(context, isDark, ink, accent, surface, Rgba, Stroke);
                     break;
@@ -455,6 +458,91 @@ public sealed class ModuleArtwork : Control
         ctx.DrawLine(arrowPen, new Point(153, 81), new Point(127, 81));
         ctx.DrawLine(arrowPen, new Point(133, 75.5), new Point(127, 81));
         ctx.DrawLine(arrowPen, new Point(133, 86.5), new Point(127, 81));
+    }
+
+    private static void DrawRichBoostArt(
+        DrawingContext ctx,
+        bool isDark,
+        Color ink,
+        Color accent,
+        Color surface,
+        Func<Color, double, IBrush> rgba,
+        Func<Color, double, double, Pen> stroke)
+    {
+        var haloColor = isDark ? accent : Color.Parse("#7DD3FC");
+        var halo = new RadialGradientBrush
+        {
+            Center = new RelativePoint(0.5, 0.5, RelativeUnit.Relative),
+            GradientOrigin = new RelativePoint(0.5, 0.5, RelativeUnit.Relative),
+            RadiusX = new RelativeScalar(0.5, RelativeUnit.Relative),
+            RadiusY = new RelativeScalar(0.5, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(Color.FromArgb((byte)(isDark ? 52 : 95), haloColor.R, haloColor.G, haloColor.B), 0.0),
+                new GradientStop(Color.FromArgb(0, haloColor.R, haloColor.G, haloColor.B), 1.0)
+            }
+        };
+        ctx.DrawEllipse(halo, null, new Point(140, 76), 92, 54);
+
+        var cardBg = isDark
+            ? (IBrush)new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+                GradientStops =
+                {
+                    new GradientStop(Color.Parse("#1A1B23"), 0.0),
+                    new GradientStop(Color.Parse("#121319"), 1.0)
+                }
+            }
+            : new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+                GradientStops =
+                {
+                    new GradientStop(Color.FromArgb(248, 255, 255, 255), 0.0),
+                    new GradientStop(Color.FromArgb(234, 246, 249, 253), 1.0)
+                }
+            };
+
+        var cardBorder = stroke(ink, isDark ? 0.18 : 0.12, 1.4);
+        ctx.DrawRectangle(cardBg, cardBorder, new RoundedRect(new Rect(28, 22, 224, 108), 16));
+
+        // Risk traffic-light pills top-left (Blue Safe / Yellow Moderate / Red Expert)
+        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#3B82F6")), null, new Point(46, 39), 3.6, 3.6);
+        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#F59E0B")), null, new Point(58, 39), 3.6, 3.6);
+        ctx.DrawEllipse(new SolidColorBrush(Color.Parse("#EF4444")), null, new Point(70, 39), 3.6, 3.6);
+
+        // Toggle-style telemetry rows on left side
+        var rowFill = isDark ? rgba(Color.Parse("#242632"), 0.9) : rgba(Color.Parse("#F1F4F8"), 0.95);
+        for (int r = 0; r < 3; r++)
+        {
+            var ry = 54 + r * 22;
+            ctx.DrawRectangle(rowFill, null, new RoundedRect(new Rect(42, ry, 108, 16), 8));
+            ctx.DrawRectangle(rgba(ink, r == 0 ? 0.45 : 0.25), null, new RoundedRect(new Rect(50, ry + 5.5, 48 + (r % 2) * 14, 5), 2.5));
+            var togBg = r < 2 ? rgba(isDark ? accent : Color.Parse("#10B981"), 0.85) : rgba(ink, 0.18);
+            ctx.DrawRectangle(togBg, null, new RoundedRect(new Rect(124, ry + 3.5, 19, 9), 4.5));
+            ctx.DrawEllipse(new SolidColorBrush(Colors.White), null, new Point(r < 2 ? 138.5 : 128.5, ry + 8), 3.1, 3.1);
+        }
+
+        // Right gauge pod with crisp lightning bolt
+        var podFill = isDark ? rgba(Color.Parse("#1F212B"), 0.98) : rgba(Colors.White, 0.98);
+        var podBorder = stroke(isDark ? accent : ink, isDark ? 0.65 : 0.20, 1.7);
+        ctx.DrawRectangle(podFill, podBorder, new RoundedRect(new Rect(168, 38, 72, 74), 20));
+
+        var bolt = new StreamGeometry();
+        using (var g = bolt.Open())
+        {
+            g.BeginFigure(new Point(208, 52), true);
+            g.LineTo(new Point(191, 77), true);
+            g.LineTo(new Point(203, 77), true);
+            g.LineTo(new Point(199, 98), true);
+            g.LineTo(new Point(217, 72), true);
+            g.LineTo(new Point(205, 72), true);
+            g.EndFigure(true);
+        }
+        ctx.DrawGeometry(isDark ? new SolidColorBrush(accent) : rgba(ink, 0.92), null, bolt);
     }
 
     private static void DrawRichGenericArt(
