@@ -940,27 +940,19 @@ public sealed class SecurityAndModuleTests
     }
 
     [Fact]
-    public void Boost_RunnerScript_IsPureAscii_AndExecutesRealHkcuPlanCleanly()
+    public void Boost_NativeWorkerExecutor_ExecutesRealHkcuPlanCleanly()
     {
-        var script = BoostEngine.BuildHardenedRunnerScript();
-
-        // Pure ASCII guarantees Windows PowerShell 5.1 can NEVER misparse Cyrillic/UTF-8 bytes regardless of codepage!
-        Assert.All(script, ch => Assert.True(ch <= 127, $"Non-ASCII character U+{(int)ch:X4} found in runner.ps1"));
-
         if (!OperatingSystem.IsWindows())
             return;
 
-        var sandbox = Path.Combine(Path.GetTempPath(), "liven_runner_e2e_" + Guid.NewGuid().ToString("N"));
+        var sandbox = Path.Combine(Path.GetTempPath(), "liven_boost_" + Guid.NewGuid().ToString("N"));
         var testRegSubKey = $@"Software\LivenCenter_UnitTest_{Guid.NewGuid():N}";
         Directory.CreateDirectory(sandbox);
         try
         {
-            var scriptPath = Path.Combine(sandbox, "runner.ps1");
             var planPath = Path.Combine(sandbox, "plan.json");
             var resultPath = Path.Combine(sandbox, "result.json");
             var progressPath = Path.Combine(sandbox, "progress.log");
-
-            File.WriteAllText(scriptPath, script, new System.Text.UTF8Encoding(true));
 
             var plan = new BoostExecutionPlan
             {
@@ -979,6 +971,16 @@ public sealed class SecurityAndModuleTests
                     },
                     new BoostPlanStep
                     {
+                        Action = "reg_set",
+                        DisplayLabel = "Применение: Тестовый Binary ключ",
+                        Hive = "HKCU",
+                        SubKey = testRegSubKey,
+                        ValueName = "TestBin",
+                        ValueKind = "Binary",
+                        ValueData = "9012038010000000"
+                    },
+                    new BoostPlanStep
+                    {
                         Action = "reg_del",
                         DisplayLabel = "Сброс: Тестовый ключ SSD",
                         Hive = "HKCU",
@@ -991,28 +993,25 @@ public sealed class SecurityAndModuleTests
             var jsonOpts = new System.Text.Json.JsonSerializerOptions { WriteIndented = true, PropertyNameCaseInsensitive = true };
             File.WriteAllText(planPath, System.Text.Json.JsonSerializer.Serialize(plan, jsonOpts), new System.Text.UTF8Encoding(false));
 
-            var psi = new System.Diagnostics.ProcessStartInfo
-            {
-                FileName = "powershell.exe",
-                Arguments = $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"{scriptPath}\" -PlanPath \"{planPath}\" -ResultPath \"{resultPath}\" -ProgressPath \"{progressPath}\"",
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                CreateNoWindow = true
-            };
-
-            using var proc = System.Diagnostics.Process.Start(psi)!;
-            var stderr = proc.StandardError.ReadToEnd();
-            Assert.True(proc.WaitForExit(15000), "runner.ps1 timed out");
-            Assert.Equal(0, proc.ExitCode);
-            Assert.True(string.IsNullOrWhiteSpace(stderr), $"Unexpected PowerShell stderr: {stderr}");
+            var exitCode = BoostWorkerExecutor.RunFromFiles(planPath, resultPath, progressPath);
+            Assert.Equal(0, exitCode);
 
             Assert.True(File.Exists(resultPath), "result.json was not written");
             var res = System.Text.Json.JsonSerializer.Deserialize<BoostExecutionResult>(File.ReadAllText(resultPath), jsonOpts);
             Assert.NotNull(res);
-            Assert.True(res!.Success, $"Runner failed: {res.Message}");
-            Assert.Equal(2, res.AppliedCount);
+            Assert.True(res!.Success, $"Worker failed: {res.Message}");
+            Assert.Equal(3, res.AppliedCount);
             Assert.Empty(res.Errors);
+
+            // Verify real HKCU state after run: TestDword deleted, TestBin written as exact 8 bytes
+            using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(testRegSubKey))
+            {
+                Assert.NotNull(k);
+                Assert.Null(k!.GetValue("TestDword"));
+                var bin = k.GetValue("TestBin") as byte[];
+                Assert.NotNull(bin);
+                Assert.Equal(new byte[] { 0x90, 0x12, 0x03, 0x80, 0x10, 0x00, 0x00, 0x00 }, bin);
+            }
 
             Assert.True(File.Exists(progressPath), "progress.log was not written");
             var progressText = File.ReadAllText(progressPath, System.Text.Encoding.UTF8);
@@ -1036,14 +1035,17 @@ public sealed class SecurityAndModuleTests
             Assert.True(t.Operations.Count > 0, $"Tweak '{t.Id}' has no operations (stub!)");
         }
 
-        // 2. Every fix in AllFixes (all 20) is explicitly implemented in BoostEngine runner script (zero stubs!)
-        var script = BoostEngine.BuildHardenedRunnerScript();
-        Assert.Equal(20, TweakCatalog.AllFixes.Count);
-        foreach (var fix in TweakCatalog.AllFixes)
+        // 2. Every fix in AllFixes (all 20) + memory purge actions are implemented in native BoostWorkerExecutor (zero stubs!)
+        if (OperatingSystem.IsWindows())
         {
-            Assert.Contains($"'{fix.Id}'", script, StringComparison.Ordinal);
+            Assert.Equal(20, TweakCatalog.AllFixes.Count);
+            foreach (var fix in TweakCatalog.AllFixes)
+            {
+                Assert.Contains(fix.Id, BoostWorkerExecutor.SupportedActions);
+            }
+            Assert.Contains("purge_standby", BoostWorkerExecutor.SupportedActions);
+            Assert.Contains("purge_memory_full", BoostWorkerExecutor.SupportedActions);
         }
-        Assert.Contains("'purge_memory_full'", script, StringComparison.Ordinal);
 
         // 3. No hardcoded personal/version copy ("26H2", "25H2", "BoosterX", "LLC OS", "IFEO") in catalog UI text
         var forbidden = new[] { "26H2", "25H2", "BoosterX", "LLC OS", "IFEO" };
