@@ -235,13 +235,6 @@ public static class TweakCatalog
                 Risk = BoostRiskLevel.Safe,
                 InSafePreset = true,
                 SourceTag = "BoosterX + LLC",
-                CustomProbe = _ =>
-                {
-                    var lastAccess = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate");
-                    var eightDotThree = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisable8dot3NameCreation");
-                    // Bit 0 == 1 means Last Access updates are disabled (both 0x80000001 User Managed & 0x80000003 System Managed)
-                    return lastAccess.HasValue && (lastAccess.Value & 1) == 1 && eightDotThree == 1;
-                },
                 Operations = new[]
                 {
                     RegString("HKCU", @"Control Panel\Mouse", "MouseSpeed", "0", "1"),
@@ -373,13 +366,6 @@ public static class TweakCatalog
                 Risk = BoostRiskLevel.Safe,
                 InSafePreset = true,
                 SourceTag = "BoosterX + LLC",
-                CustomProbe = _ =>
-                {
-                    var lastAccess = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate");
-                    var eightDotThree = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisable8dot3NameCreation");
-                    // Bit 0 == 1 means Last Access updates are disabled (both 0x80000001 User Managed & 0x80000003 System Managed)
-                    return lastAccess.HasValue && (lastAccess.Value & 1) == 1 && eightDotThree == 1;
-                },
                 Operations = new[]
                 {
                     RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Dsh", "AllowNewsAndInterests", 0, null, revertDelete: true),
@@ -405,13 +391,6 @@ public static class TweakCatalog
                 Risk = BoostRiskLevel.Safe,
                 InSafePreset = true,
                 SourceTag = "BoosterX + LLC",
-                CustomProbe = _ =>
-                {
-                    var lastAccess = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate");
-                    var eightDotThree = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisable8dot3NameCreation");
-                    // Bit 0 == 1 means Last Access updates are disabled (both 0x80000001 User Managed & 0x80000003 System Managed)
-                    return lastAccess.HasValue && (lastAccess.Value & 1) == 1 && eightDotThree == 1;
-                },
                 Operations = new[]
                 {
                     RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-338387Enabled", 0, 1),
@@ -579,13 +558,6 @@ public static class TweakCatalog
                 Risk = BoostRiskLevel.Safe,
                 InSafePreset = true,
                 SourceTag = "BoosterX + LLC",
-                CustomProbe = _ =>
-                {
-                    var lastAccess = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate");
-                    var eightDotThree = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisable8dot3NameCreation");
-                    // Bit 0 == 1 means Last Access updates are disabled (both 0x80000001 User Managed & 0x80000003 System Managed)
-                    return lastAccess.HasValue && (lastAccess.Value & 1) == 1 && eightDotThree == 1;
-                },
                 Operations = new[]
                 {
                     RegDword("HKLM", @"SYSTEM\CurrentControlSet\Control\Session Manager\Power", "HiberbootEnabled", 0, 1)
@@ -647,13 +619,6 @@ public static class TweakCatalog
                 Risk = BoostRiskLevel.Safe,
                 InSafePreset = true,
                 SourceTag = "BoosterX + LLC",
-                CustomProbe = _ =>
-                {
-                    var lastAccess = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate");
-                    var eightDotThree = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisable8dot3NameCreation");
-                    // Bit 0 == 1 means Last Access updates are disabled (both 0x80000001 User Managed & 0x80000003 System Managed)
-                    return lastAccess.HasValue && (lastAccess.Value & 1) == 1 && eightDotThree == 1;
-                },
                 Operations = new[]
                 {
                     RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\DataCollection", "AllowTelemetry", 0, null, revertDelete: true),
@@ -685,13 +650,6 @@ public static class TweakCatalog
                 Risk = BoostRiskLevel.Safe,
                 InSafePreset = true,
                 SourceTag = "BoosterX + LLC",
-                CustomProbe = _ =>
-                {
-                    var lastAccess = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate");
-                    var eightDotThree = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisable8dot3NameCreation");
-                    // Bit 0 == 1 means Last Access updates are disabled (both 0x80000001 User Managed & 0x80000003 System Managed)
-                    return lastAccess.HasValue && (lastAccess.Value & 1) == 1 && eightDotThree == 1;
-                },
                 Operations = new[]
                 {
                     RegDword("HKLM", @"SOFTWARE\Microsoft\Windows\Windows Error Reporting", "Disabled", 1, 0),
@@ -1011,13 +969,6 @@ public static class TweakCatalog
                 Risk = BoostRiskLevel.Safe,
                 InSafePreset = true,
                 SourceTag = "BoosterX + LLC",
-                CustomProbe = _ =>
-                {
-                    var lastAccess = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate");
-                    var eightDotThree = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisable8dot3NameCreation");
-                    // Bit 0 == 1 means Last Access updates are disabled (both 0x80000001 User Managed & 0x80000003 System Managed)
-                    return lastAccess.HasValue && (lastAccess.Value & 1) == 1 && eightDotThree == 1;
-                },
                 Operations = new[]
                 {
                     RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", "ExcludeWUDriversInQualityUpdate", 1, null, revertDelete: true),
@@ -1074,13 +1025,6 @@ public static class TweakCatalog
                 Risk = BoostRiskLevel.Safe,
                 InSafePreset = true,
                 SourceTag = "BoosterX + LLC",
-                CustomProbe = _ =>
-                {
-                    var lastAccess = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate");
-                    var eightDotThree = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisable8dot3NameCreation");
-                    // Bit 0 == 1 means Last Access updates are disabled (both 0x80000001 User Managed & 0x80000003 System Managed)
-                    return lastAccess.HasValue && (lastAccess.Value & 1) == 1 && eightDotThree == 1;
-                },
                 Operations = new[]
                 {
                     RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\WindowsStore", "AutoDownload", 2, null, revertDelete: true)
