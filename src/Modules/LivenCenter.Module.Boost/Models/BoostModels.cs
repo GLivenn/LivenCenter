@@ -120,10 +120,15 @@ public sealed class SystemEnvironmentInfo
     public string CpuName { get; set; } = "Unknown CPU";
     public bool IsDualCcdRyzenX3d { get; set; }
     public string GpuName { get; set; } = "Unknown GPU";
+    public string GpuVendor { get; set; } = "Unknown"; // "AMD" | "NVIDIA" | "Intel" | "Unknown"
     public string? PrimaryGpuPciRegistrySubKey { get; set; }
     public bool HasGpuMsiCapability { get; set; }
     public bool IsGpuMsiEnabled { get; set; }
+    public bool IsHagsSupported { get; set; }
     public double TotalRamGb { get; set; }
+    public double AvailableRamGb { get; set; }
+    public double UsedRamGb => Math.Max(0, Math.Round(TotalRamGb - AvailableRamGb, 1));
+    public int RamUsagePercent => TotalRamGb > 0 ? (int)Math.Clamp(Math.Round(100.0 * (TotalRamGb - AvailableRamGb) / TotalRamGb), 0, 100) : 0;
     public bool IsRunningAsAdmin { get; set; }
     public string ActivePowerPlanName { get; set; } = "Balanced";
     public string ActivePowerPlanGuid { get; set; } = string.Empty;
@@ -136,6 +141,8 @@ public sealed class SystemEnvironmentInfo
     public bool IsDefenderQuietApplied { get; set; }
     public bool HasPhysicalNicPowerSavingProps { get; set; }
     public bool IsNicPowerSavingDisabled { get; set; }
+    public bool IsXboxGameBarInstalled { get; set; } = true;
+    public bool AreWindowAnimationsEnabled { get; set; } = true;
     public bool IsVbsEnabled { get; set; }
     public bool IsHagsEnabled { get; set; }
     public bool IsGameModeEnabled { get; set; }
@@ -194,10 +201,12 @@ public sealed class StartupEntryInfo
     public required string Id { get; init; }
     public required string Name { get; init; }
     public required string Command { get; init; }
-    public required string SourceLabel { get; init; }   // "HKCU Run" | "HKLM Run" | "Startup Folder"
-    public required string SourceKind { get; init; }    // "hkcu-run" | "hklm-run" | "folder"
+    public required string SourceLabel { get; init; }   // "HKCU Run" | "HKLM Run" | "Run32" | "Startup Folder" | "Store App" | "Task Scheduler"
+    public required string SourceKind { get; init; }    // "hkcu-run" | "hklm-run" | "hklm-run32" | "folder" | "uwp-task" | "sched-task"
     public bool IsEnabled { get; set; }
     public string? FilePath { get; init; }
+    public string? RegSubKey { get; init; }
+    public string? TaskPath { get; init; }
 }
 
 public sealed class CleanupCategoryInfo
@@ -207,6 +216,9 @@ public sealed class CleanupCategoryInfo
     public required string TitleEn { get; init; }
     public required string DescriptionRu { get; init; }
     public required string DescriptionEn { get; init; }
+    public string? WarningRu { get; init; }
+    public string? WarningEn { get; init; }
+    public bool IsSafeQuickClean { get; init; }
     public long SizeBytes { get; set; }
     public int FileCount { get; set; }
     public bool RequiresAdmin { get; init; }
@@ -218,6 +230,9 @@ public sealed class AppxDebloatInfo
     public required string DisplayName { get; init; }
     public required string DescriptionRu { get; init; }
     public required string DescriptionEn { get; init; }
+    public string? CautionRu { get; init; }
+    public string? CautionEn { get; init; }
+    public bool InOptimalPreset { get; init; }
     public string? InstalledPackageFullName { get; set; }
     public bool IsInstalled => !string.IsNullOrWhiteSpace(InstalledPackageFullName);
 }

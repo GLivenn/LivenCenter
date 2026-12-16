@@ -878,6 +878,17 @@ public static class LivenMemoryPurge {
                 Start-Process -FilePath 'cmd.exe' -ArgumentList '/k echo === LivenCenter Boost: DISM + SFC === && DISM /Online /Cleanup-Image /RestoreHealth && sfc /scannow && echo. && echo Done! You can close this window.'
                 $applied++
             }
+            'sched_task_toggle' {
+                $tName = [string]$step.StringArg
+                if (-not [string]::IsNullOrWhiteSpace($tName) -and $tName -notmatch '[;&|`$<>]') {
+                    if ([int]$step.IntArg -eq 1) {
+                        Enable-ScheduledTask -TaskName $tName -ErrorAction Stop | Out-Null
+                    } else {
+                        Disable-ScheduledTask -TaskName $tName -ErrorAction Stop | Out-Null
+                    }
+                    $applied++
+                }
+            }
         }
     } catch {
         $errors.Add("$($step.Action): $($_.Exception.Message)")

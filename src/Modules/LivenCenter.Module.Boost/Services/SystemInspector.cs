@@ -119,7 +119,10 @@ public sealed partial class SystemInspector
         {
             var mem = new MemoryStatusEx { dwLength = (uint)Marshal.SizeOf<MemoryStatusEx>() };
             if (GlobalMemoryStatusEx(ref mem))
+            {
                 info.TotalRamGb = Math.Round(mem.ullTotalPhys / (1024.0 * 1024.0 * 1024.0), 1);
+                info.AvailableRamGb = Math.Round(mem.ullAvailPhys / (1024.0 * 1024.0 * 1024.0), 1);
+            }
         }
         catch { }
 
@@ -177,13 +180,13 @@ public sealed partial class SystemInspector
                 }
             }
 
-            // Locate primary PCI GPU node and check MSI Mode status safely (read-only!)
+            // Locate primary PCI GPU node using Display ClassGUID (works even when Class string is empty on AMD/NVIDIA drivers!)
+            const string displayClassGuid = "{4d36e968-e325-11ce-bfc1-08002be10318}";
             using var pci = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Enum\PCI");
             if (pci != null)
             {
                 foreach (var venDev in pci.GetSubKeyNames())
                 {
-                    // Common GPU PCI vendors: NVIDIA (10DE), AMD (1002), Intel (8086)
                     if (!venDev.StartsWith("VEN_10DE", StringComparison.OrdinalIgnoreCase) &&
                         !venDev.StartsWith("VEN_1002", StringComparison.OrdinalIgnoreCase) &&
                         !venDev.StartsWith("VEN_8086", StringComparison.OrdinalIgnoreCase))
@@ -195,7 +198,10 @@ public sealed partial class SystemInspector
                     {
                         using var instKey = devKey.OpenSubKey(inst);
                         var cls = instKey?.GetValue("Class")?.ToString();
-                        if (!string.Equals(cls, "Display", StringComparison.OrdinalIgnoreCase))
+                        var clsGuid = instKey?.GetValue("ClassGUID")?.ToString();
+                        var isDisplay = string.Equals(cls, "Display", StringComparison.OrdinalIgnoreCase) ||
+                                        string.Equals(clsGuid, displayClassGuid, StringComparison.OrdinalIgnoreCase);
+                        if (!isDisplay)
                             continue;
 
                         var desc = instKey?.GetValue("DeviceDesc")?.ToString() ?? string.Empty;
@@ -211,6 +217,10 @@ public sealed partial class SystemInspector
                             info.PrimaryGpuPciRegistrySubKey = $@"SYSTEM\CurrentControlSet\Enum\PCI\{venDev}\{inst}";
                             info.HasGpuMsiCapability = msiKey != null;
                             info.IsGpuMsiEnabled = msiSupported is int m && m == 1;
+                            info.GpuVendor = venDev.StartsWith("VEN_10DE", StringComparison.OrdinalIgnoreCase) ? "NVIDIA"
+                                : venDev.StartsWith("VEN_1002", StringComparison.OrdinalIgnoreCase) ? "AMD"
+                                : "Intel";
+
                             if (info.GpuName == "Unknown GPU" && !string.IsNullOrWhiteSpace(desc))
                             {
                                 var semi = desc.LastIndexOf(';');
@@ -219,6 +229,16 @@ public sealed partial class SystemInspector
                         }
                     }
                 }
+            }
+
+            if (info.GpuVendor == "Unknown")
+            {
+                if (info.GpuName.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase) || info.GpuName.Contains("GeForce", StringComparison.OrdinalIgnoreCase))
+                    info.GpuVendor = "NVIDIA";
+                else if (info.GpuName.Contains("AMD", StringComparison.OrdinalIgnoreCase) || info.GpuName.Contains("Radeon", StringComparison.OrdinalIgnoreCase))
+                    info.GpuVendor = "AMD";
+                else if (info.GpuName.Contains("Intel", StringComparison.OrdinalIgnoreCase))
+                    info.GpuVendor = "Intel";
             }
         }
         catch { }
@@ -264,7 +284,17 @@ public sealed partial class SystemInspector
         var hvci = ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity", "Enabled");
         info.IsVbsEnabled = vbs == 1 || hvci == 1;
 
-        info.IsHagsEnabled = ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode") == 2;
+        var hagsReg = ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode");
+        info.IsHagsSupported = info.BuildNumber >= 19041 && hagsReg.HasValue;
+        info.IsHagsEnabled = hagsReg == 2;
+
+        // Real probe for Xbox Game Bar package installation (fast HKCU/HKLM registry check, zero PowerShell delay!)
+        info.IsXboxGameBarInstalled = ProbeAppxInstalledFast("Microsoft.XboxGamingOverlay");
+
+        // Real probe for actual Windows window/taskbar animations (matches what user visually sees!)
+        var minAnim = ReadRegistryString("HKCU", @"Control Panel\Desktop\WindowMetrics", "MinAnimate");
+        var tbAnim = ReadRegistryDWord("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarAnimations");
+        info.AreWindowAnimationsEnabled = minAnim != "0" || tbAnim != 0;
 
         var gameMode = ReadRegistryDWord("HKCU", @"SOFTWARE\Microsoft\GameBar", "AutoGameModeEnabled");
         info.IsGameModeEnabled = gameMode == null || gameMode == 1;
@@ -304,6 +334,26 @@ public sealed partial class SystemInspector
             if (ReadServiceStartType(svc).HasValue)
                 info.PresentServices.Add(svc);
         }
+    }
+
+    private static bool ProbeAppxInstalledFast(string packagePrefix)
+    {
+        try
+        {
+            using var repo = Registry.CurrentUser.OpenSubKey(@"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages");
+            if (repo != null)
+            {
+                foreach (var name in repo.GetSubKeyNames())
+                {
+                    if (name.StartsWith(packagePrefix, StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+                return false;
+            }
+        }
+        catch { }
+
+        return true;
     }
 
     private static int? QueryPowerCfgAcValue(string subGroup, string setting)

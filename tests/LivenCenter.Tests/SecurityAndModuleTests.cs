@@ -12,6 +12,7 @@ using LivenCenter.Module.AppHub.Services;
 using LivenCenter.Module.AppHub.ViewModels;
 using LivenCenter.Module.Boost.Models;
 using LivenCenter.Module.Boost.Services;
+using LivenCenter.Module.Boost.ViewModels;
 using LivenCenter.Module.MediaConverter.Models;
 using LivenCenter.Module.MediaConverter.Services;
 using LivenCenter.Module.MediaConverter.ViewModels;
@@ -817,7 +818,7 @@ public sealed class SecurityAndModuleTests
 
         var inspector = new SystemInspector();
 
-        // Simulate Windows 10 laptop with missing Defender service and missing WSearch
+        // Simulate Windows 10 laptop with missing Defender service, missing WSearch, unsupported HAGS, missing Game Bar, animations ON
         var win10Laptop = new SystemEnvironmentInfo
         {
             BuildNumber = 19045,
@@ -827,6 +828,10 @@ public sealed class SecurityAndModuleTests
             IsDefenderServicePresent = false,
             HasPhysicalNicPowerSavingProps = false,
             HasGpuMsiCapability = false,
+            IsHagsSupported = false,
+            IsXboxGameBarInstalled = false,
+            AreWindowAnimationsEnabled = true,
+            GpuVendor = "AMD",
             PresentServices = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "DiagTrack", "SysMain", "Spooler", "wuauserv" }
         };
 
@@ -841,6 +846,42 @@ public sealed class SecurityAndModuleTests
 
         var gpuMsi = TweakCatalog.All.First(t => t.Id == "expert-gpu-msi-mode");
         Assert.False(inspector.EvaluateSupport(gpuMsi, win10Laptop).Supported);
+
+        var hags = TweakCatalog.All.First(t => t.Id == "enable-hags");
+        Assert.False(inspector.EvaluateSupport(hags, win10Laptop).Supported);
+
+        var gameBar = TweakCatalog.All.First(t => t.Id == "disable-game-bar");
+        Assert.False(inspector.EvaluateSupport(gameBar, win10Laptop).Supported);
+
+        var visualFx = TweakCatalog.All.First(t => t.Id == "optimize-visual-fx");
+        Assert.False(inspector.IsTweakCurrentlyApplied(visualFx, win10Laptop));
+        win10Laptop.AreWindowAnimationsEnabled = false;
+        Assert.True(inspector.IsTweakCurrentlyApplied(visualFx, win10Laptop));
+
+        // Quick Safe Cleanup on Overview must NEVER include Recycle Bin or GPU Shader Cache
+        var maint = new StartupAndCleanupService();
+        var cats = maint.ScanCleanupCategories();
+        Assert.Contains(cats, c => c.Id == "user_temp" && c.IsSafeQuickClean);
+        Assert.Contains(cats, c => c.Id == "win_temp" && c.IsSafeQuickClean);
+        Assert.Contains(cats, c => c.Id == "minidumps" && c.IsSafeQuickClean);
+        Assert.All(cats.Where(c => c.Id is "recycle_bin" or "shader_cache"), c =>
+        {
+            Assert.False(c.IsSafeQuickClean);
+            Assert.False(new CleanupCategoryViewModel(c, isEn: false).IsSelected);
+            Assert.False(string.IsNullOrWhiteSpace(c.WarningRu));
+        });
+
+        // FormatBytes must format cleanly without literal format-specifier typos
+        Assert.Equal("0 МБ", StartupAndCleanupService.FormatBytes(0, isEn: false));
+        Assert.Contains("КБ", StartupAndCleanupService.FormatBytes(4096, isEn: false));
+        Assert.Matches(@"^10[.,]0 МБ$", StartupAndCleanupService.FormatBytes(10L * 1024 * 1024, isEn: false));
+        Assert.Matches(@"^2[.,]00 GB$", StartupAndCleanupService.FormatBytes(2L * 1024 * 1024 * 1024, isEn: true));
+
+        // Curated BoosterX-aligned APPX list separates Optimal safe junk from Optional standard Windows apps
+        Assert.True(StartupAndCleanupService.CuratedBloatwareList.Count >= 30);
+        Assert.Contains(StartupAndCleanupService.CuratedBloatwareList, x => x.Pattern == "Clipchamp.Clipchamp" && x.InOptimal);
+        Assert.Contains(StartupAndCleanupService.CuratedBloatwareList, x => x.Pattern == "Microsoft.Paint" && !x.InOptimal);
+        Assert.Contains(StartupAndCleanupService.CuratedBloatwareList, x => x.Pattern == "Microsoft.ScreenSketch" && !x.InOptimal);
 
         // Questionnaire on X3D laptop must protect Game Bar and exclude battery-draining tweaks
         var plan = TweakCatalog.EvaluateQuestionnaire(new QuestionnaireAnswers

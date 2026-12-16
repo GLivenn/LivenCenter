@@ -34,22 +34,27 @@ public sealed class TweakItemViewModel : INotifyPropertyChanged
     public string SourceTag => Def.SourceTag;
 
     public bool IsSupportedOnThisPc => _isSupported;
+    public bool ShowUnavailableBadge => !_isSupported;
+    public double ContentOpacity => _isSupported ? 1.0 : 0.68;
+    public string UnavailableBadgeText => _isEn ? "Unavailable" : "Недоступно";
     public string UnsupportedReason => _isSupported
         ? string.Empty
-        : (_isEn ? $"Unavailable: {_unsupportedEn}" : $"Недоступно: {_unsupportedRu}");
+        : (_isEn ? $"Cannot be applied: {_unsupportedEn}" : $"Нельзя применить на этой системе: {_unsupportedRu}");
 
     public string HardwareNotice
     {
         get
         {
+            if (!_isSupported)
+                return string.Empty;
             if (Def.IsDualCcdX3dWarning && _env.IsDualCcdRyzenX3d)
                 return _isEn
-                    ? "⚠ AMD Ryzen Dual-CCD X3D detected: DO NOT disable Game Bar (needed for 3D V-Cache core parking)!"
-                    : "⚠ Обнаружен AMD Ryzen X3D (Dual-CCD): НЕ отключайте Game Bar — он нужен драйверу AMD для парковки ядер!";
+                    ? "AMD Ryzen Dual-CCD X3D detected: DO NOT disable Game Bar (needed for 3D V-Cache core parking)!"
+                    : "Обнаружен AMD Ryzen X3D (Dual-CCD): НЕ отключайте Game Bar — он нужен драйверу AMD для парковки ядер!";
             if (Def.LaptopSensitive && _env.IsLaptop)
                 return _isEn
-                    ? "⚠ Laptop detected: may increase battery drain."
-                    : "⚠ Обнаружен ноутбук: может увеличить расход батареи.";
+                    ? "Laptop detected: may increase battery drain."
+                    : "Обнаружен ноутбук: может увеличить расход батареи.";
             return string.Empty;
         }
     }
@@ -95,10 +100,16 @@ public sealed class TweakItemViewModel : INotifyPropertyChanged
     public bool ShowRebootBadge => Def.RequiresReboot;
 
     public string CurrentStatusText => !_isSupported
-        ? (_isEn ? "Unavailable" : "Недоступно")
+        ? (_isEn ? "Locked" : "Заблокировано")
         : _isCurrentlyApplied
             ? (_isEn ? "✓ Applied" : "✓ Применено")
             : (_isEn ? "Default" : "По умолчанию");
+
+    public IBrush CurrentStatusBrush => !_isSupported
+        ? new SolidColorBrush(Color.Parse("#F59E0B"))
+        : _isCurrentlyApplied
+            ? new SolidColorBrush(Color.Parse("#10B981"))
+            : new SolidColorBrush(Color.Parse("#94A3B8"));
 
     public bool ShowAppliedBadge => _isSupported && _isCurrentlyApplied;
     public string AppliedBadgeText => _isEn ? "✓ Already applied" : "✓ Уже применено";
@@ -113,6 +124,7 @@ public sealed class TweakItemViewModel : INotifyPropertyChanged
                 _isCurrentlyApplied = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(CurrentStatusText));
+                OnPropertyChanged(nameof(CurrentStatusBrush));
                 OnPropertyChanged(nameof(ShowAppliedBadge));
                 OnPropertyChanged(nameof(HasPendingChange));
                 OnPropertyChanged(nameof(PendingActionText));
@@ -125,6 +137,8 @@ public sealed class TweakItemViewModel : INotifyPropertyChanged
         get => _isSelected;
         set
         {
+            if (!_isSupported)
+                return;
             if (_isSelected != value)
             {
                 _isSelected = value;
@@ -136,7 +150,7 @@ public sealed class TweakItemViewModel : INotifyPropertyChanged
         }
     }
 
-    public bool HasPendingChange => _isSelected != _isCurrentlyApplied;
+    public bool HasPendingChange => _isSupported && _isSelected != _isCurrentlyApplied;
 
     public string PendingActionText => _isSelected
         ? (_isEn ? "Will enable" : "Будет применено")
@@ -159,7 +173,7 @@ public sealed class TweakItemViewModel : INotifyPropertyChanged
 
     public void SetSelectedSilent(bool val)
     {
-        if (!IsSupportedOnThisPc && val)
+        if (!_isSupported)
             return;
         if (_isSelected != val)
         {
@@ -168,17 +182,6 @@ public sealed class TweakItemViewModel : INotifyPropertyChanged
             OnPropertyChanged(nameof(HasPendingChange));
             OnPropertyChanged(nameof(PendingActionText));
         }
-    }
-
-    public void SyncAppliedState(bool applied)
-    {
-        _isCurrentlyApplied = applied;
-        _isSelected = applied;
-        OnPropertyChanged(nameof(IsCurrentlyApplied));
-        OnPropertyChanged(nameof(IsSelected));
-        OnPropertyChanged(nameof(CurrentStatusText));
-        OnPropertyChanged(nameof(HasPendingChange));
-        OnPropertyChanged(nameof(PendingActionText));
     }
 
     public void SetLanguage(bool isEn)
@@ -245,11 +248,11 @@ public sealed class CleanupCategoryViewModel : INotifyPropertyChanged
     public string Id => Info.Id;
     public string Title => _isEn ? Info.TitleEn : Info.TitleRu;
     public string Description => _isEn ? Info.DescriptionEn : Info.DescriptionRu;
+    public string WarningText => _isEn ? (Info.WarningEn ?? string.Empty) : (Info.WarningRu ?? string.Empty);
+    public bool HasWarning => !string.IsNullOrWhiteSpace(WarningText);
     public string SizeDisplay => Info.Id == "recycle_bin"
         ? (_isEn ? "System bin" : "Корзина")
         : $"{StartupAndCleanupService.FormatBytes(Info.SizeBytes, _isEn)} ({Info.FileCount})";
-    public string AdminBadge => Info.RequiresAdmin ? "UAC" : string.Empty;
-    public bool HasAdminBadge => Info.RequiresAdmin;
 
     public bool IsSelected
     {
@@ -272,7 +275,8 @@ public sealed class CleanupCategoryViewModel : INotifyPropertyChanged
     {
         Info = info;
         _isEn = isEn;
-        _isSelected = info.Id is "user_temp" or "win_temp" or "minidumps";
+        // Only genuinely safe temp caches selected by default; NEVER Shader Cache or Recycle Bin!
+        _isSelected = info.IsSafeQuickClean;
     }
 
     public void SetLanguage(bool isEn)
@@ -294,16 +298,34 @@ public sealed class AppxItemViewModel : INotifyPropertyChanged
     public string Pattern => Info.Pattern;
     public string DisplayName => Info.DisplayName;
     public string Description => _isEn ? Info.DescriptionEn : Info.DescriptionRu;
+    public string CautionText => _isEn ? (Info.CautionEn ?? string.Empty) : (Info.CautionRu ?? string.Empty);
+    public bool HasCaution => !string.IsNullOrWhiteSpace(CautionText);
+    public bool InOptimalPreset => Info.InOptimalPreset;
     public bool IsInstalled => Info.IsInstalled;
+    public double ContentOpacity => IsInstalled ? 1.0 : 0.86;
+    public string GroupBadgeText => InOptimalPreset
+        ? (_isEn ? "Optimal junk" : "Безопасно удалить")
+        : (_isEn ? "Built-in app" : "Базовое Windows");
+    public IBrush GroupBadgeBg => InOptimalPreset
+        ? new SolidColorBrush(Color.Parse("#223B82F6"))
+        : new SolidColorBrush(Color.Parse("#26F59E0B"));
+    public IBrush GroupBadgeFg => InOptimalPreset
+        ? new SolidColorBrush(Color.Parse("#3B82F6"))
+        : new SolidColorBrush(Color.Parse("#F59E0B"));
+
     public string StatusText => IsInstalled
         ? (_isEn ? "Installed" : "Установлено")
-        : (_isEn ? "Not installed" : "Не установлено");
+        : (_isEn ? "⚠ Not installed" : "⚠ Не установлено");
+    public IBrush StatusBrush => IsInstalled
+        ? new SolidColorBrush(Color.Parse("#10B981"))
+        : new SolidColorBrush(Color.Parse("#F59E0B"));
 
     public bool IsSelected
     {
         get => _isSelected;
         set
         {
+            if (!IsInstalled) return;
             if (_isSelected != value)
             {
                 _isSelected = value;
@@ -357,42 +379,43 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     private readonly BoostEngine _engine;
     private readonly StartupAndCleanupService _maintService = new();
     private readonly List<TweakItemViewModel> _allTweaks = new();
+    private readonly List<StartupItemViewModel> _allStartupItems = new();
+    private readonly List<AppxItemViewModel> _allAppxItems = new();
 
     private SystemEnvironmentInfo _env = new();
     private bool _isInnerSidebarExpanded = true;
-    private string _activeSection = "overview"; // overview | gaming | system | services | startup | cleanup | fixes | expert | rollback
+    private string _activeSection = "overview";
     private string _searchQuery = string.Empty;
-    private string _riskFilter = "all"; // all | safe | moderate
+    private string _riskFilter = "all";
     private bool _isBusy;
     private string _statusBanner = string.Empty;
     private bool _isStatusError;
     private bool _isQuestionnaireOpen;
+    private int _wizardStep = 1; // 1..6 step-by-step wizard like BoosterX
     private bool _isSummaryModalOpen;
     private bool _createRestorePointOnApply;
     private int _selectedWin32Priority;
     private string _startupSearchQuery = string.Empty;
+    private bool _showOnlyInstalledAppx = true;
 
-    // Questionnaire answers
-    private bool _qUsesPrinter;
-    private bool _qUsesXbox;
-    private bool _qUsesOneDrive;
-    private bool _qUsesAntiCheats = true;
+    // Step-by-step Questionnaire Answers (auto-initialized from live PC state!)
     private bool _qIsLaptopBattery;
+    private bool _qKeepAnimations = true;
+    private bool _qUsesXbox;
+    private bool _qUsesPrinter;
     private bool _qPauseUpdates;
-    private bool _qKeepAnimations;
+    private bool _qUsesAntiCheats = true;
 
     public ObservableCollection<TweakItemViewModel> VisibleTweaks { get; } = new();
     public ObservableCollection<TweakItemViewModel> PendingSummaryItems { get; } = new();
     public ObservableCollection<StartupItemViewModel> VisibleStartupItems { get; } = new();
-    private readonly List<StartupItemViewModel> _allStartupItems = new();
     public ObservableCollection<CleanupCategoryViewModel> CleanupCategories { get; } = new();
-    public ObservableCollection<AppxItemViewModel> AppxItems { get; } = new();
+    public ObservableCollection<AppxItemViewModel> VisibleAppxItems { get; } = new();
     public ObservableCollection<string> DefenderExclusions { get; } = new();
     public ObservableCollection<SnapshotItemViewModel> Snapshots { get; } = new();
 
     private bool IsEn => string.Equals(_host.CurrentLanguage, "en", StringComparison.OrdinalIgnoreCase);
 
-    // Sidebar & Sections
     public string TitleText => "Boost";
     public bool IsInnerSidebarExpanded
     {
@@ -420,7 +443,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public bool IsRollbackActive => _activeSection == "rollback";
     public bool IsTweakListSection => _activeSection is "gaming" or "system" or "services" or "expert";
 
-    // Warning Gate (Module-level + Expert-level)
+    // Warning Gates
     public bool ShowModuleWarningOverlay => !_configStore.Config.HasAcceptedModuleWarning;
     public bool IsExpertUnlocked
     {
@@ -440,25 +463,70 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public bool ShowExpertGate => IsExpertActive && !IsExpertUnlocked;
     public bool ShowExpertContent => IsExpertActive && IsExpertUnlocked;
 
-    // Environment metrics
+    // Hardware & Overview Metrics
     public string OsDisplay => _env.OsDisplayName;
     public string CpuDisplay => _env.CpuName;
-    public string GpuDisplay => _env.GpuName;
+    public string GpuDisplay => $"{_env.GpuName} ({_env.GpuVendor})";
     public string RamDisplay => $"{_env.TotalRamGb:0.#} GB";
     public string PowerPlanDisplay => _env.ActivePowerPlanName;
     public string DeviceFormDisplay => _env.IsLaptop
-        ? (IsEn ? "Laptop (Battery detected)" : "Ноутбук (обнаружена батарея)")
-        : (IsEn ? "Desktop PC (AC Power)" : "Стационарный ПК (от сети)");
+        ? (IsEn ? "Laptop (Battery)" : "Ноутбук (батарея)")
+        : (IsEn ? "Desktop PC (AC)" : "Стационарный ПК");
+
+    // Overview Quick Clean (RAM + Safe Disk Junk ONLY — zero Recycle Bin, zero Shader Cache!)
+    public int RamUsagePercent => _env.RamUsagePercent;
+    public string RamLiveSummary => IsEn
+        ? $"Used {_env.UsedRamGb:0.0} / {_env.TotalRamGb:0.0} GB · Free {_env.AvailableRamGb:0.0} GB ({_env.RamUsagePercent}%)"
+        : $"Занято {_env.UsedRamGb:0.0} / {_env.TotalRamGb:0.0} ГБ · Свободно {_env.AvailableRamGb:0.0} ГБ ({_env.RamUsagePercent}%)";
+    public long QuickSafeDiskJunkBytes => CleanupCategories.Where(c => c.Info.IsSafeQuickClean).Sum(c => c.Info.SizeBytes);
+    public string QuickSafeDiskJunkDisplay => StartupAndCleanupService.FormatBytes(QuickSafeDiskJunkBytes, IsEn);
+    public string QuickCleanSectionTitle => IsEn ? "Quick Safe Cleanup (No Recycle Bin / No Shaders)" : "Быстрая безопасная очистка";
+    public string QuickCleanDiskNote => IsEn
+        ? "Only temporary files & crash dumps (%TEMP%, Windows\\Temp, WER). Recycle Bin, shader cache & personal files are never touched."
+        : "Только временные файлы и дампы (%TEMP%, Windows\\Temp, WER). Корзина, кэш шейдеров и личные файлы не затрагиваются.";
+    public string QuickCleanRamBtnLabel => IsEn ? "Free Standby RAM" : "Очистить ОЗУ";
+    public string QuickCleanDiskBtnLabel => IsEn ? "Clean temp files" : "Очистить мусор";
+
+    // Human-readable Overview Status Indicators (Point 7!)
+    public string StatusGameModeTitle => IsEn ? "Game Mode" : "Игровой режим";
+    public string StatusGameModeHint => IsEn ? "Prioritizes active games in Windows" : "Приоритет активной игре в Windows";
+    public string QuickStatusGameMode => _env.IsGameModeEnabled ? (IsEn ? "✓ On" : "✓ Включён") : (IsEn ? "Off" : "Выключен");
+    public IBrush QuickStatusGameModeBrush => _env.IsGameModeEnabled ? GreenBrush : AmberBrush;
+
+    public string StatusHagsTitle => IsEn ? "GPU Scheduler (HAGS)" : "Планировщик GPU (HAGS)";
+    public string StatusHagsHint => IsEn ? "Hardware-accelerated GPU queue" : "Очередь кадров силами видеокарты";
+    public string QuickStatusHags => !_env.IsHagsSupported
+        ? (IsEn ? "Unsupported" : "Не поддерживается")
+        : _env.IsHagsEnabled ? (IsEn ? "✓ On" : "✓ Включён") : (IsEn ? "Off" : "Выключен");
+    public IBrush QuickStatusHagsBrush => !_env.IsHagsSupported ? AmberBrush : (_env.IsHagsEnabled ? GreenBrush : MutedBrush);
+
+    public string StatusVbsTitle => IsEn ? "Core Isolation (VBS)" : "Изоляция ядра (VBS)";
+    public string StatusVbsHint => IsEn ? "Kernel security (affects CPU FPS & anti-cheats)" : "Защита ядра (влияет на CPU FPS и античиты)";
+    public string QuickStatusVbs => _env.IsVbsEnabled ? (IsEn ? "Enabled" : "Включена") : (IsEn ? "Off" : "Выключена");
+    public IBrush QuickStatusVbsBrush => _env.IsVbsEnabled ? BlueBrush : MutedBrush;
+
+    public string StatusMsiTitle => IsEn ? "GPU Interrupts (MSI)" : "Прерывания GPU (MSI)";
+    public string StatusMsiHint => IsEn ? "Low-latency message interrupts on GPU" : "Быстрый режим обработки прерываний GPU";
+    public string QuickStatusGpuMsi => !_env.HasGpuMsiCapability
+        ? (IsEn ? "Unavailable" : "Недоступно")
+        : _env.IsGpuMsiEnabled ? (IsEn ? "✓ MSI Active" : "✓ MSI активен") : (IsEn ? "Legacy (Line)" : "Устаревший");
+    public IBrush QuickStatusGpuMsiBrush => !_env.HasGpuMsiCapability ? AmberBrush : (_env.IsGpuMsiEnabled ? GreenBrush : AmberBrush);
+
+    private static readonly IBrush GreenBrush = new SolidColorBrush(Color.Parse("#10B981"));
+    private static readonly IBrush AmberBrush = new SolidColorBrush(Color.Parse("#F59E0B"));
+    private static readonly IBrush BlueBrush = new SolidColorBrush(Color.Parse("#3B82F6"));
+    private static readonly IBrush MutedBrush = new SolidColorBrush(Color.Parse("#94A3B8"));
+
     public bool ShowX3dBanner => _env.IsDualCcdRyzenX3d;
     public string X3dBannerText => IsEn
-        ? "AMD Ryzen Dual-CCD X3D CPU detected! Boost automatically protects Xbox Game Bar so AMD 3D V-Cache core parking keeps working at full FPS."
-        : "Обнаружен процессор AMD Ryzen X3D (Dual-CCD)! Boost автоматически защищает Xbox Game Bar, чтобы драйвер AMD правильно парковал ядра в играх.";
+        ? "AMD Ryzen Dual-CCD X3D CPU detected! Boost protects Xbox Game Bar so AMD 3D V-Cache core parking keeps working."
+        : "Обнаружен процессор AMD Ryzen X3D (Dual-CCD)! Boost защищает Xbox Game Bar, чтобы драйвер AMD правильно парковал ядра в играх.";
     public bool ShowLaptopBanner => _env.IsLaptop;
     public string LaptopBannerText => IsEn
-        ? "Laptop detected: battery-draining tweaks (Ultimate Power Plan, Core Parking, Hibernation) are marked with warnings and excluded from Safe Preset."
+        ? "Laptop detected: battery-draining tweaks (Ultimate Plan, Core Parking, Hibernation) are marked with warnings and excluded from Safe Preset."
         : "Обнаружен ноутбук: твики с повышенным расходом батареи (Ultimate-схема, парковка ядер, гибернация) помечены предупреждением и исключены из безопасного пресета.";
 
-    public int AppliedSafeCount => _allTweaks.Count(t => t.Def.InSafePreset && t.IsCurrentlyApplied);
+    public int AppliedSafeCount => _allTweaks.Count(t => t.Def.InSafePreset && t.IsSupportedOnThisPc && t.IsCurrentlyApplied);
     public int TotalSafeCount => _allTweaks.Count(t => t.Def.InSafePreset && t.IsSupportedOnThisPc);
     public int OptimizationPercent => TotalSafeCount > 0 ? (int)Math.Round(100.0 * AppliedSafeCount / TotalSafeCount) : 0;
     public string OptimizationScoreText => $"{OptimizationPercent}%";
@@ -466,26 +534,12 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         ? $"{AppliedSafeCount} of {TotalSafeCount} safe optimizations active"
         : $"Активно {AppliedSafeCount} из {TotalSafeCount} безопасных оптимизаций";
 
-    public string QuickStatusGameMode => _env.IsGameModeEnabled ? (IsEn ? "On" : "Вкл") : (IsEn ? "Off" : "Выкл");
-    public string QuickStatusHags => _env.IsHagsEnabled ? (IsEn ? "On" : "Вкл") : (IsEn ? "Off" : "Выкл");
-    public string QuickStatusVbs => _env.IsVbsEnabled ? (IsEn ? "Enabled" : "Включён") : (IsEn ? "Off" : "Выкл");
-    public string QuickStatusGpuMsi => _env.IsGpuMsiEnabled ? (IsEn ? "MSI Active" : "MSI активен") : (IsEn ? "Line-based" : "Обычный");
-
     // Search & Filters
     public string SearchQuery
     {
         get => _searchQuery;
-        set
-        {
-            if (_searchQuery != value)
-            {
-                _searchQuery = value;
-                OnPropertyChanged();
-                RebuildVisibleTweaks();
-            }
-        }
+        set { if (_searchQuery != value) { _searchQuery = value; OnPropertyChanged(); RebuildVisibleTweaks(); } }
     }
-
     public string RiskFilter
     {
         get => _riskFilter;
@@ -509,133 +563,205 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public string StartupSearchQuery
     {
         get => _startupSearchQuery;
-        set
-        {
-            if (_startupSearchQuery != value)
-            {
-                _startupSearchQuery = value;
-                OnPropertyChanged();
-                RebuildVisibleStartup();
-            }
-        }
+        set { if (_startupSearchQuery != value) { _startupSearchQuery = value; OnPropertyChanged(); RebuildVisibleStartup(); } }
+    }
+    public string StartupCountSummary => IsEn
+        ? $"Found {_allStartupItems.Count} entries (Registry Run, Run32, Startup folders, Store apps & Task Scheduler)"
+        : $"Найдено элементов: {_allStartupItems.Count} (Run, Run32, папки автозагрузки, Store-приложения и Планировщик задач)";
+
+    public bool ShowOnlyInstalledAppx
+    {
+        get => _showOnlyInstalledAppx;
+        set { if (_showOnlyInstalledAppx != value) { _showOnlyInstalledAppx = value; OnPropertyChanged(); RebuildVisibleAppx(); } }
     }
 
-    // Pending Changes Bar
+    // Pending Changes
     public int PendingChangesCount => _allTweaks.Count(t => t.HasPendingChange) + (HasPendingWin32Priority ? 1 : 0);
     public bool HasPendingChanges => PendingChangesCount > 0;
     public bool HasPendingWin32Priority => _selectedWin32Priority != _env.Win32PrioritySeparationValue && _selectedWin32Priority is 0x02 or 0x26 or 0x1A;
-    public string ApplyBarLabel => IsEn
-        ? $"Review & Apply ({PendingChangesCount})"
-        : $"Проверить и применить ({PendingChangesCount})";
+    public string ApplyBarLabel => IsEn ? $"Review & Apply ({PendingChangesCount})" : $"Проверить и применить ({PendingChangesCount})";
 
-    // Win32PrioritySeparation selector in Expert tab
     public bool IsWin32Default => _selectedWin32Priority == 0x02;
     public bool IsWin32Short => _selectedWin32Priority == 0x26;
     public bool IsWin32Long => _selectedWin32Priority == 0x1A;
 
-    // Modals & Busy
+    // Busy & Banner
     public bool IsBusy
     {
         get => _isBusy;
-        private set
-        {
-            if (_isBusy != value)
-            {
-                _isBusy = value;
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(CanInteract));
-            }
-        }
+        private set { if (_isBusy != value) { _isBusy = value; OnPropertyChanged(); OnPropertyChanged(nameof(CanInteract)); } }
     }
     public bool CanInteract => !_isBusy;
-
     public string StatusBanner
     {
         get => _statusBanner;
-        private set
-        {
-            if (_statusBanner != value)
-            {
-                _statusBanner = value;
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(HasStatusBanner));
-            }
-        }
+        private set { if (_statusBanner != value) { _statusBanner = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasStatusBanner)); } }
     }
     public bool HasStatusBanner => !string.IsNullOrWhiteSpace(_statusBanner);
     public bool IsStatusError
     {
         get => _isStatusError;
-        private set
-        {
-            if (_isStatusError != value)
-            {
-                _isStatusError = value;
-                OnPropertyChanged();
-            }
-        }
+        private set { if (_isStatusError != value) { _isStatusError = value; OnPropertyChanged(); } }
     }
 
+    // Step-by-step Wizard (1..6)
     public bool IsQuestionnaireOpen
     {
         get => _isQuestionnaireOpen;
+        set { if (_isQuestionnaireOpen != value) { _isQuestionnaireOpen = value; OnPropertyChanged(); } }
+    }
+    public int WizardStep
+    {
+        get => _wizardStep;
         set
         {
-            if (_isQuestionnaireOpen != value)
+            var clamped = Math.Clamp(value, 1, 6);
+            if (_wizardStep != clamped)
             {
-                _isQuestionnaireOpen = value;
-                OnPropertyChanged();
+                _wizardStep = clamped;
+                NotifyWizardStepChanged();
             }
         }
     }
+    public int WizardProgressPercent => (int)Math.Round(_wizardStep * 100.0 / 6.0);
+    public string WizardStepCounter => IsEn ? $"Step {_wizardStep} of 6" : $"Шаг {_wizardStep} из 6";
+    public bool CanWizardGoBack => _wizardStep > 1;
+    public bool IsWizardLastStep => _wizardStep == 6;
+    public bool IsWizardNotLastStep => _wizardStep < 6;
+
+    public string WizardStepTitle => _wizardStep switch
+    {
+        1 => IsEn ? "Power & Device Form Factor" : "Питание и тип устройства",
+        2 => IsEn ? "Window Animations & Visual Effects" : "Плавные анимации и визуальные эффекты",
+        3 => IsEn ? "Xbox Game Bar & Background Recording" : "Xbox Game Bar и запись клипов (Win+G)",
+        4 => IsEn ? "Printers & Print to PDF" : "Принтеры и «Печать в PDF»",
+        5 => IsEn ? "Windows Automatic Updates" : "Автоматические обновления Windows",
+        _ => IsEn ? "Anti-Cheats & System Security" : "Античиты и безопасность системы"
+    };
+
+    public string WizardLiveStatusText => _wizardStep switch
+    {
+        1 => IsEn ? $"Detected on your PC: {DeviceFormDisplay} · Plan: {PowerPlanDisplay}" : $"Сейчас на вашем ПК: {DeviceFormDisplay} · Схема: {PowerPlanDisplay}",
+        2 => _env.AreWindowAnimationsEnabled
+            ? (IsEn ? "Currently on your PC: Smooth window animations are ENABLED" : "Сейчас на вашем ПК: Плавные анимации окон ВКЛЮЧЕНЫ")
+            : (IsEn ? "Currently on your PC: Extra window animations are DISABLED" : "Сейчас на вашем ПК: Лишние анимации окон уже ВЫКЛЮЧЕНЫ"),
+        3 => !_env.IsXboxGameBarInstalled
+            ? (IsEn ? "Currently on your PC: Xbox Game Bar app is NOT installed (Win+G is already off)" : "Сейчас на вашем ПК: Приложение Xbox Game Bar НЕ установлено (Win+G уже не открывается)")
+            : _env.IsDualCcdRyzenX3d
+                ? (IsEn ? "Currently on your PC: AMD Ryzen X3D Dual-CCD detected — keeping Game Bar is recommended!" : "Сейчас на вашем ПК: AMD Ryzen X3D (Dual-CCD) — рекомендуется оставить Game Bar!")
+                : (IsEn ? "Currently on your PC: Xbox Game Bar is installed" : "Сейчас на вашем ПК: Xbox Game Bar установлен в системе"),
+        4 => SystemInspector.ReadServiceStartType("Spooler") == 4
+            ? (IsEn ? "Currently on your PC: Print Spooler service is already DISABLED" : "Сейчас на вашем ПК: Служба печати (Spooler) уже ВЫКЛЮЧЕНА")
+            : (IsEn ? "Currently on your PC: Print Spooler service is ENABLED" : "Сейчас на вашем ПК: Служба печати (Spooler) ВКЛЮЧЕНА"),
+        5 => _env.IsWindowsUpdatePaused
+            ? (IsEn ? "Currently on your PC: Automatic Windows updates are PAUSED / Notify-only" : "Сейчас на вашем ПК: Автообновления Windows уже на паузе / в ручном режиме")
+            : (IsEn ? "Currently on your PC: Automatic Windows updates are ENABLED" : "Сейчас на вашем ПК: Автообновления Windows ВКЛЮЧЕНЫ"),
+        _ => _env.IsVbsEnabled
+            ? (IsEn ? "Currently on your PC: Core Isolation (VBS/HVCI) is ENABLED · Safe for Vanguard & FACEIT" : "Сейчас на вашем ПК: Изоляция ядра (VBS) ВКЛЮЧЕНА · Совместимо с Vanguard и FACEIT")
+            : (IsEn ? "Currently on your PC: Core Isolation (VBS/HVCI) is OFF" : "Сейчас на вашем ПК: Изоляция ядра (VBS) ВЫКЛЮЧЕНА")
+    };
+
+    public string WizardOptionATitle => _wizardStep switch
+    {
+        1 => IsEn ? "Maximum PC Performance (Plugged In)" : "Максимум производительности (ПК от сети)",
+        2 => IsEn ? "Keep Smooth Window Animations" : "Оставить плавные анимации окон",
+        3 => IsEn ? "I use Xbox Game Pass / Win+G" : "Пользуюсь Xbox Game Pass / Win+G",
+        4 => IsEn ? "I use a Printer or Print to PDF" : "Пользуюсь принтером или «Печатью в PDF»",
+        5 => IsEn ? "Safe Pause for Automatic Updates" : "Поставить автообновления на безопасную паузу",
+        _ => IsEn ? "Strict Anti-Cheats & Maximum Safety (Recommended)" : "Играю с античитами (Valorant / FACEIT) — максимум безопасности"
+    };
+
+    public string WizardOptionADesc => _wizardStep switch
+    {
+        1 => IsEn
+            ? "Enables: Ultimate Performance plan, disables CPU Core Parking, disables Hibernation (frees 4–16 GB), disables PCIe/USB & NIC power saving."
+            : "Включит: схему «Максимальная производительность», отключение парковки ядер ЦП, отключение гибернации (освободит 4–16 ГБ), отключение энергосбережения PCIe/USB и сетевой карты.",
+        2 => IsEn
+            ? "Leaves Windows animations untouched (only disables Start ads, Widgets, Bing Search & Copilot)."
+            : "Сохранит плавное сворачивание/разворачивание окон и панели задач. Отключит только рекламу, виджеты, Bing-поиск и Copilot.",
+        3 => IsEn
+            ? "Keeps Xbox Game Bar and Game DVR active so Xbox Game Pass overlays and clips keep working."
+            : "Не тронет Xbox Game Bar и фоновую запись Game DVR — оверлей Win+G и Game Pass будут работать как раньше.",
+        4 => IsEn
+            ? "Keeps Print Spooler service active so physical printers and Microsoft Print to PDF work normally."
+            : "Оставит службу печати (Spooler) включённой — принтеры и системная «Печать в PDF» продолжат работать.",
+        5 => IsEn
+            ? "Applies official AUOptions=2 + Update Pause + blocks driver overwrites. Zero service breakage — resume anytime for 26H2+."
+            : "Включит ручной режим уведомлений (AUOptions=2) + официальную паузу обновлений + запрет подмены драйверов. Службы не ломаются — всегда можно обновиться до 26H2.",
+        _ => IsEn
+            ? "Never touches VBS/HVCI or Defender protection. Enables only Safe Quiet Defender (15% CPU cap) + Game Mode + MMCSS + FTH fix."
+            : "Не трогает VBS/HVCI и защиту Defender. Применит только тихий режим Defender (лимит 15% ЦП), Игровой режим, MMCSS и фикс статтеров FTH."
+    };
+
+    public string WizardOptionBTitle => _wizardStep switch
+    {
+        1 => IsEn ? "Laptop / Save Battery Life" : "У меня ноутбук — беречь батарею и нагрев",
+        2 => IsEn ? "Disable Extra Animations (Snappier UI)" : "Отключить лишние анимации (быстрее интерфейс)",
+        3 => IsEn ? "I don't use Xbox — disable DVR & Overlay" : "Не пользуюсь Xbox — отключить DVR и оверлей",
+        4 => IsEn ? "No Printer — disable Print Spooler" : "Принтера нет — отключить службу печати",
+        5 => IsEn ? "Keep Automatic Windows Updates On" : "Оставить автообновления Windows включёнными",
+        _ => IsEn ? "Standard Gaming (no strict kernel anti-cheats)" : "Обычные игры (без жёстких античитов)"
+    };
+
+    public string WizardOptionBDesc => _wizardStep switch
+    {
+        1 => IsEn
+            ? "Skips Ultimate Power Plan, Core Parking, Hibernation & NIC power tweaks so battery life and Sleep stay intact."
+            : "НЕ включает Ultimate-схему, парковку ядер и отключение гибернации — автономность, сон и тихие температуры ноутбука полностью сохраняются.",
+        2 => IsEn
+            ? "Disables window minimize/taskbar animations and Aero Peek while keeping crisp font smoothing and image thumbnails."
+            : "Отключит анимации сворачивания окон, панели задач и Aero Peek, но сохранит чёткое сглаживание шрифтов и превью картинок.",
+        3 => IsEn
+            ? "Disables background Game DVR recording & Game Bar popups (automatically skipped on Dual-CCD AMD Ryzen X3D!)."
+            : "Отключит фоновую запись Game DVR и всплывающий оверлей (на AMD Ryzen X3D Dual-CCD Game Bar автоматически защищён!).",
+        4 => IsEn
+            ? "Disables Print Spooler service in background (saves RAM & closes print spooler attack surface; reversible in 1 click)."
+            : "Отключит фоновую службу Print Spooler (экономит ОЗУ и закрывает лишнюю службу; печать и Print to PDF перестанут работать до включения).",
+        5 => IsEn
+            ? "Keeps automatic security patches active, but still blocks Windows Update from silently overwriting your GPU drivers."
+            : "Автообновления безопасности Windows продолжат приходить, но запрет автоподмены драйверов видеокарты всё равно будет включён.",
+        _ => IsEn
+            ? "Applies all safe & moderate gaming optimizations. Red Expert tweaks (VBS/MSI/MPO) still remain optional in the Expert tab."
+            : "Применит все безопасные игровые оптимизации. Красные экспертные параметры (VBS/MPO/MSI) всё равно останутся на ваше усмотрение во вкладке «Эксперт»."
+    };
+
+    public bool IsWizardOptionASelected => _wizardStep switch
+    {
+        1 => !_qIsLaptopBattery,
+        2 => _qKeepAnimations,
+        3 => _qUsesXbox,
+        4 => _qUsesPrinter,
+        5 => _qPauseUpdates,
+        _ => _qUsesAntiCheats
+    };
+    public bool IsWizardOptionBSelected => !IsWizardOptionASelected;
+    public IBrush WizardOptionABorderBrush => IsWizardOptionASelected ? WizardSelectedBorderBrush : WizardUnselectedBorderBrush;
+    public IBrush WizardOptionBBorderBrush => IsWizardOptionBSelected ? WizardSelectedBorderBrush : WizardUnselectedBorderBrush;
+
+    private static readonly IBrush WizardSelectedBorderBrush = new SolidColorBrush(Color.Parse("#3B82F6"));
+    private static readonly IBrush WizardUnselectedBorderBrush = new SolidColorBrush(Color.Parse("#33888888"));
 
     public bool IsSummaryModalOpen
     {
         get => _isSummaryModalOpen;
-        set
-        {
-            if (_isSummaryModalOpen != value)
-            {
-                _isSummaryModalOpen = value;
-                OnPropertyChanged();
-            }
-        }
+        set { if (_isSummaryModalOpen != value) { _isSummaryModalOpen = value; OnPropertyChanged(); } }
     }
-
     public bool CreateRestorePointOnApply
     {
         get => _createRestorePointOnApply;
-        set
-        {
-            if (_createRestorePointOnApply != value)
-            {
-                _createRestorePointOnApply = value;
-                OnPropertyChanged();
-            }
-        }
+        set { if (_createRestorePointOnApply != value) { _createRestorePointOnApply = value; OnPropertyChanged(); } }
     }
-
     public bool SummaryNeedsReboot => PendingSummaryItems.Any(i => i.Def.RequiresReboot);
-    public bool HasRedSummaryItems => PendingSummaryItems.Any(i => i.Risk == BoostRiskLevel.Expert);
 
-    // Cleanup totals
     public long TotalDetectedJunkBytes => CleanupCategories.Sum(c => c.Info.SizeBytes);
     public string TotalDetectedJunkDisplay => StartupAndCleanupService.FormatBytes(TotalDetectedJunkBytes, IsEn);
-    public int SelectedAppxCount => AppxItems.Count(a => a.IsInstalled && a.IsSelected);
+    public int SelectedAppxCount => _allAppxItems.Count(a => a.IsInstalled && a.IsSelected);
     public bool HasSelectedAppx => SelectedAppxCount > 0;
+    public int InstalledAppxCount => _allAppxItems.Count(a => a.IsInstalled);
     public bool HasDefenderExclusions => DefenderExclusions.Count > 0;
     public bool HasSnapshots => Snapshots.Count > 0;
 
-    // Questionnaire properties
-    public bool QUsesPrinter { get => _qUsesPrinter; set { _qUsesPrinter = value; OnPropertyChanged(); } }
-    public bool QUsesXbox { get => _qUsesXbox; set { _qUsesXbox = value; OnPropertyChanged(); } }
-    public bool QUsesOneDrive { get => _qUsesOneDrive; set { _qUsesOneDrive = value; OnPropertyChanged(); } }
-    public bool QUsesAntiCheats { get => _qUsesAntiCheats; set { _qUsesAntiCheats = value; OnPropertyChanged(); } }
-    public bool QIsLaptopBattery { get => _qIsLaptopBattery; set { _qIsLaptopBattery = value; OnPropertyChanged(); } }
-    public bool QPauseUpdates { get => _qPauseUpdates; set { _qPauseUpdates = value; OnPropertyChanged(); } }
-    public bool QKeepAnimations { get => _qKeepAnimations; set { _qKeepAnimations = value; OnPropertyChanged(); } }
-
-    // Settings properties
+    // Settings
     public bool CreateRestorePointByDefault
     {
         get => _configStore.Config.CreateRestorePointByDefault;
@@ -654,32 +780,15 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public bool AutoBackupBeforeApply
     {
         get => _configStore.Config.AutoBackupBeforeApply;
-        set
-        {
-            if (_configStore.Config.AutoBackupBeforeApply != value)
-            {
-                _configStore.Config.AutoBackupBeforeApply = value;
-                _configStore.SaveConfig();
-                OnPropertyChanged();
-            }
-        }
+        set { if (_configStore.Config.AutoBackupBeforeApply != value) { _configStore.Config.AutoBackupBeforeApply = value; _configStore.SaveConfig(); OnPropertyChanged(); } }
     }
     public int WindowsUpdatePauseDays
     {
         get => _configStore.Config.WindowsUpdatePauseDays;
-        set
-        {
-            var clamped = Math.Clamp(value, 7, 365);
-            if (_configStore.Config.WindowsUpdatePauseDays != clamped)
-            {
-                _configStore.Config.WindowsUpdatePauseDays = clamped;
-                _configStore.SaveConfig();
-                OnPropertyChanged();
-            }
-        }
+        set { var c = Math.Clamp(value, 7, 365); if (_configStore.Config.WindowsUpdatePauseDays != c) { _configStore.Config.WindowsUpdatePauseDays = c; _configStore.SaveConfig(); OnPropertyChanged(); } }
     }
 
-    // Localized Labels
+    // Labels
     public string NavOverviewLabel => IsEn ? "Overview" : "Обзор";
     public string NavGamingLabel => IsEn ? "Gaming & Input" : "Игры и ввод";
     public string NavSystemLabel => IsEn ? "System & Power" : "Система и питание";
@@ -692,32 +801,33 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
 
     public string ModuleWarningTitle => IsEn ? "Windows System Tweaker — Read Before Use" : "Твикер Windows (Boost) — важно перед началом";
     public string ModuleWarningBody => IsEn
-        ? "Boost modifies real Windows registry keys, services, and power plans. Every tweak shows its impact level, risk badge, and exact side effects. Before applying changes, Boost automatically saves a JSON snapshot of your exact current values and offers to create a Windows System Restore Point. Administrator rights (UAC) are requested only once when you click Apply."
-        : "Boost изменяет реальные параметры реестра, службы и схемы питания Windows. У каждого пункта указана степень влияния, цветовой риск и что именно может перестать работать. Перед применением Boost автоматически сохраняет JSON-снимок ваших исходных значений и предлагает создать Точку восстановления Windows. Права администратора (UAC) запрашиваются только один раз в момент нажатия «Применить».";
+        ? "Boost modifies real Windows registry keys, services, and power plans. Every tweak displays its impact, risk level, current live state, and exact side effects. Before applying changes, Boost automatically saves a JSON snapshot of your exact current values and offers a Windows System Restore Point. UAC elevation is requested only once when you click Apply."
+        : "Boost изменяет реальные параметры реестра, службы и схемы питания Windows. У каждого пункта показаны реальный статус, влияние, цветовой риск и что именно может измениться. Перед применением Boost автоматически сохраняет JSON-снимок ваших исходных значений и предлагает создать Точку восстановления Windows. Права администратора (UAC) запрашиваются один раз при нажатии «Применить».";
     public string ModuleWarningAcceptLabel => IsEn ? "I understand, open Boost" : "Понятно, открыть Boost";
 
     public string ExpertGateTitle => IsEn ? "Expert Section — Proceed With Caution" : "Экспертный раздел — повышенный риск";
     public string ExpertGateBody => IsEn
-        ? "Tweaks in this section affect Windows kernel isolation (VBS/HVCI), GPU interrupts (MSI Mode), DWM overlays (MPO), and scheduler timings. Disabling VBS/HVCI lowers OS security and may be required by strict anti-cheats (Valorant Vanguard on Win11, FACEIT AC). Everything here is OFF by default and fully reversible."
-        : "Параметры в этом разделе затрагивают изоляцию ядра Windows (VBS/HVCI), прерывания видеокарты (MSI Mode), оверлей DWM (MPO) и планировщик ЦП. Отключение VBS/HVCI снижает защиту ОС и может потребоваться строгим античитам (Valorant Vanguard на Win11, FACEIT AC). Всё здесь выключено по умолчанию и откатывается.";
+        ? "Tweaks here affect kernel isolation (VBS/HVCI), GPU interrupts (MSI Mode), DWM overlays (MPO), and scheduler timings. Disabling VBS/HVCI lowers OS security and may be required by strict anti-cheats (Valorant Vanguard on Win11, FACEIT AC). Everything here is OFF by default and fully reversible."
+        : "Параметры здесь затрагивают изоляцию ядра (VBS/HVCI), прерывания GPU (MSI Mode), оверлей DWM (MPO) и планировщик ЦП. Отключение VBS/HVCI снижает защиту ОС и может потребоваться строгим античитам (Valorant Vanguard на Win11, FACEIT AC). Всё здесь выключено по умолчанию и откатывается.";
     public string ExpertGateUnlockLabel => IsEn ? "I understand the risks — unlock Expert" : "Я понимаю риски — открыть Эксперт";
 
-    public string StartQuestionnaireLabel => IsEn ? "Run Setup Wizard" : "Пройти опросник";
-    public string ApplySafePresetLabel => IsEn ? "Select Safe Preset" : "Выбрать безопасный пресет";
+    public string StartQuestionnaireLabel => IsEn ? "Run Setup Wizard (6 steps)" : "Пройти опросник (6 шагов)";
+    public string ApplySafePresetLabel => IsEn ? "Select Safe Preset" : "Безопасный пресет";
     public string RescanSystemLabel => IsEn ? "Rescan" : "Обновить статус";
-    public string SearchTweaksWatermark => IsEn ? "Search tweaks..." : "Поиск твиков...";
+    public string SearchTweaksWatermark => IsEn ? "Search..." : "Поиск...";
     public string FilterAllLabel => IsEn ? "All" : "Все";
     public string FilterSafeLabel => IsEn ? "Safe" : "Безопасно";
     public string FilterModerateLabel => IsEn ? "Trade-off" : "Компромисс";
     public string ResetPendingLabel => IsEn ? "Reset selection" : "Сбросить";
     public string ConfirmApplyLabel => IsEn ? "Apply changes (UAC)" : "Применить (UAC)";
     public string CancelLabel => IsEn ? "Cancel" : "Отмена";
+    public string BackLabel => IsEn ? "Back" : "Назад";
+    public string NextLabel => IsEn ? "Next" : "Далее";
     public string SummaryTitle => IsEn ? "Review consequences before applying" : "Проверка последствий перед применением";
     public string SummaryCreateRpLabel => IsEn ? "Create Windows System Restore Point before applying (recommended)" : "Создать Точку восстановления Windows перед применением (рекомендуется)";
     public string SummaryRebootNote => IsEn ? "Some selected tweaks require a Windows restart to take full effect." : "Часть выбранных параметров вступит в полную силу после перезагрузки ПК.";
-    public string QuestionnaireTitle => IsEn ? "Smart Optimization Wizard" : "Умный опросник настройки";
-    public string QuestionnaireSubtitle => IsEn ? "Answer a few quick questions so Boost never disables features you actually use." : "Ответьте на пару вопросов, чтобы Boost не отключил нужные вам функции Windows.";
-    public string QuestionnaireApplyLabel => IsEn ? "Build recommended plan" : "Подобрать настройки";
+    public string QuestionnaireTitle => IsEn ? "Smart Optimization Wizard" : "Пошаговый опросник настройки";
+    public string QuestionnaireFinishLabel => IsEn ? "Review recommended plan" : "Показать итог изменений";
 
     public string DefenderExclTitle => IsEn ? "Windows Defender — Game Folder Exclusions & Settings" : "Windows Defender — Исключения папок игр и настройки";
     public string DefenderExclHint => IsEn
@@ -727,16 +837,18 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public string OpenDefenderUiLabel => IsEn ? "Open Windows Security" : "Открыть Безопасность Windows";
 
     public string CleanupRunLabel => IsEn ? "Clean selected" : "Очистить выбранное";
-    public string PurgeStandbyLabel => IsEn ? "Purge Standby RAM" : "Очистить Standby RAM";
-    public string AppxRemoveLabel => IsEn ? $"Remove selected apps ({SelectedAppxCount})" : $"Удалить выбранные ({SelectedAppxCount})";
+    public string PurgeStandbyLabel => IsEn ? "Purge Standby RAM" : "Очистить ОЗУ";
+    public string AppxSelectOptimalLabel => IsEn ? "Select optimal junk" : "Выбрать оптимальный мусор";
+    public string AppxOnlyInstalledLabel => IsEn ? $"Installed only ({InstalledAppxCount})" : $"Только установленные ({InstalledAppxCount})";
+    public string AppxRemoveLabel => IsEn ? $"Remove selected ({SelectedAppxCount})" : $"Удалить выбранные ({SelectedAppxCount})";
     public string AppxWarningText => IsEn
-        ? "Only safe pre-installed bloatware is listed (Store, Calculator, Photos & Snipping Tool are protected). Removed apps are not restored by rollback profiles — re-download anytime from Microsoft Store."
-        : "В списке только безопасный предустановленный мусор (Store, Калькулятор, Фото и Ножницы защищены). Удалённые приложения не возвращаются бэкапом, но их всегда можно скачать из Microsoft Store.";
-    public string CreateRestorePointLabel => IsEn ? "Create Restore Point now" : "Создать точку восстановления";
-    public string ExportPresetLabel => IsEn ? "Export preset (.json)" : "Экспорт пресета";
-    public string ImportPresetLabel => IsEn ? "Import preset (.json)" : "Импорт пресета";
+        ? "Store & Calculator are protected. Optimal preset selects only safe bloatware (never Xbox/Paint/Photos/Snipping Tool). Removed apps can be reinstalled anytime from Microsoft Store."
+        : "Microsoft Store и Калькулятор защищены. Кнопка «Оптимальный мусор» выбирает только безопасный хлам (НЕ трогает Xbox, Paint, Фото и Ножницы). Удалённое можно вернуть из Microsoft Store.";
+    public string CreateRestorePointLabel => IsEn ? "Create Restore Point" : "Создать точку восстановления";
+    public string ExportPresetLabel => IsEn ? "Export preset" : "Экспорт пресета";
+    public string ImportPresetLabel => IsEn ? "Import preset" : "Импорт пресета";
     public string RollbackBtnLabel => IsEn ? "Rollback" : "Откатить";
-    public string EmptySnapshotsText => IsEn ? "No rollback snapshots saved yet. A snapshot is created automatically whenever you apply tweaks." : "Снимков отката пока нет. Снимок сохраняется автоматически при каждом применении твиков.";
+    public string EmptySnapshotsText => IsEn ? "No rollback snapshots saved yet. A snapshot is saved automatically whenever you apply tweaks." : "Снимков отката пока нет. Снимок сохраняется автоматически при каждом применении твиков.";
 
     // Commands
     public ICommand ToggleInnerSidebarCommand { get; }
@@ -747,6 +859,9 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public ICommand RescanAllCommand { get; }
     public ICommand OpenQuestionnaireCommand { get; }
     public ICommand CloseQuestionnaireCommand { get; }
+    public ICommand WizardSelectOptionCommand { get; }
+    public ICommand WizardPrevCommand { get; }
+    public ICommand WizardNextCommand { get; }
     public ICommand ApplyQuestionnaireCommand { get; }
     public ICommand SelectSafePresetCommand { get; }
     public ICommand ResetPendingCommand { get; }
@@ -756,8 +871,10 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public ICommand SetWin32PriorityCommand { get; }
     public ICommand OpenDefenderSettingsCommand { get; }
     public ICommand RemoveDefenderExclusionCommand { get; }
+    public ICommand RunQuickSafeDiskCleanupCommand { get; }
     public ICommand RunCleanupCommand { get; }
     public ICommand PurgeStandbyRamCommand { get; }
+    public ICommand SelectOptimalAppxCommand { get; }
     public ICommand RemoveSelectedAppxCommand { get; }
     public ICommand RunFixCommand { get; }
     public ICommand CreateRestorePointCommand { get; }
@@ -783,12 +900,11 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         UnlockExpertCommand = new SimpleCommand(_ => IsExpertUnlocked = true);
         SetRiskFilterCommand = new SimpleCommand(p => RiskFilter = p?.ToString() ?? "all");
         RescanAllCommand = new SimpleCommand(_ => _ = RefreshAllAsync());
-        OpenQuestionnaireCommand = new SimpleCommand(_ =>
-        {
-            QIsLaptopBattery = _env.IsLaptop;
-            IsQuestionnaireOpen = true;
-        });
+        OpenQuestionnaireCommand = new SimpleCommand(_ => OpenWizardInitializedFromLiveState());
         CloseQuestionnaireCommand = new SimpleCommand(_ => IsQuestionnaireOpen = false);
+        WizardSelectOptionCommand = new SimpleCommand(p => SelectWizardOption(p?.ToString() == "A"));
+        WizardPrevCommand = new SimpleCommand(_ => { if (_wizardStep > 1) WizardStep--; });
+        WizardNextCommand = new SimpleCommand(_ => { if (_wizardStep < 6) WizardStep++; });
         ApplyQuestionnaireCommand = new SimpleCommand(_ => ApplyQuestionnairePlan());
         SelectSafePresetCommand = new SimpleCommand(_ => SelectSafePreset());
         ResetPendingCommand = new SimpleCommand(_ => ResetPendingSelections());
@@ -807,33 +923,16 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
             }
         });
         OpenDefenderSettingsCommand = new SimpleCommand(_ => StartupAndCleanupService.OpenWindowsDefenderSettings());
-        RemoveDefenderExclusionCommand = new SimpleCommand(p =>
-        {
-            if (p is string path && !string.IsNullOrWhiteSpace(path))
-                _ = RemoveDefenderExclusionAsync(path);
-        });
+        RemoveDefenderExclusionCommand = new SimpleCommand(p => { if (p is string path && !string.IsNullOrWhiteSpace(path)) _ = RemoveDefenderExclusionAsync(path); });
+        RunQuickSafeDiskCleanupCommand = new SimpleCommand(_ => _ = RunQuickSafeDiskCleanupAsync());
         RunCleanupCommand = new SimpleCommand(_ => _ = RunSelectedCleanupAsync());
         PurgeStandbyRamCommand = new SimpleCommand(_ => _ = PurgeStandbyRamAsync());
+        SelectOptimalAppxCommand = new SimpleCommand(_ => SelectOptimalAppx());
         RemoveSelectedAppxCommand = new SimpleCommand(_ => _ = RemoveSelectedAppxAsync());
-        RunFixCommand = new SimpleCommand(p =>
-        {
-            if (p is string fixId)
-                _ = RunFixAsync(fixId);
-        });
+        RunFixCommand = new SimpleCommand(p => { if (p is string fixId) _ = RunFixAsync(fixId); });
         CreateRestorePointCommand = new SimpleCommand(_ => _ = CreateRestorePointNowAsync());
-        RollbackSnapshotCommand = new SimpleCommand(p =>
-        {
-            if (p is SnapshotItemViewModel snapVm)
-                _ = RollbackSnapshotAsync(snapVm);
-        });
-        DeleteSnapshotCommand = new SimpleCommand(p =>
-        {
-            if (p is SnapshotItemViewModel snapVm)
-            {
-                _configStore.DeleteSnapshot(snapVm.Id);
-                ReloadSnapshots();
-            }
-        });
+        RollbackSnapshotCommand = new SimpleCommand(p => { if (p is SnapshotItemViewModel snapVm) _ = RollbackSnapshotAsync(snapVm); });
+        DeleteSnapshotCommand = new SimpleCommand(p => { if (p is SnapshotItemViewModel snapVm) { _configStore.DeleteSnapshot(snapVm.Id); ReloadSnapshots(); } });
         OpenModuleSettingsCommand = new SimpleCommand(_ => _host.RequestOpenModuleSettings());
 
         _host.LanguageChanged += (_, _) => Dispatcher.UIThread.Post(RefreshLocalization);
@@ -842,6 +941,54 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
             _ = RefreshAllAsync();
         else
             BuildTweaksFromCurrentEnv();
+    }
+
+    private void OpenWizardInitializedFromLiveState()
+    {
+        // Initialize EVERY wizard question from actual live PC state so switches never contradict reality!
+        _qIsLaptopBattery = _env.IsLaptop;
+        _qKeepAnimations = _env.AreWindowAnimationsEnabled;
+        _qUsesXbox = _env.IsDualCcdRyzenX3d;
+        _qUsesPrinter = SystemInspector.ReadServiceStartType("Spooler") != 4;
+        _qPauseUpdates = _env.IsWindowsUpdatePaused;
+        _qUsesAntiCheats = true;
+        _wizardStep = 1;
+        NotifyWizardStepChanged();
+        IsQuestionnaireOpen = true;
+    }
+
+    private void SelectWizardOption(bool optionA)
+    {
+        switch (_wizardStep)
+        {
+            case 1: _qIsLaptopBattery = !optionA; break;
+            case 2: _qKeepAnimations = optionA; break;
+            case 3: _qUsesXbox = optionA; break;
+            case 4: _qUsesPrinter = optionA; break;
+            case 5: _qPauseUpdates = optionA; break;
+            case 6: _qUsesAntiCheats = optionA; break;
+        }
+        NotifyWizardStepChanged();
+    }
+
+    private void NotifyWizardStepChanged()
+    {
+        OnPropertyChanged(nameof(WizardStep));
+        OnPropertyChanged(nameof(WizardProgressPercent));
+        OnPropertyChanged(nameof(WizardStepCounter));
+        OnPropertyChanged(nameof(CanWizardGoBack));
+        OnPropertyChanged(nameof(IsWizardLastStep));
+        OnPropertyChanged(nameof(IsWizardNotLastStep));
+        OnPropertyChanged(nameof(WizardStepTitle));
+        OnPropertyChanged(nameof(WizardLiveStatusText));
+        OnPropertyChanged(nameof(WizardOptionATitle));
+        OnPropertyChanged(nameof(WizardOptionADesc));
+        OnPropertyChanged(nameof(WizardOptionBTitle));
+        OnPropertyChanged(nameof(WizardOptionBDesc));
+        OnPropertyChanged(nameof(IsWizardOptionASelected));
+        OnPropertyChanged(nameof(IsWizardOptionBSelected));
+        OnPropertyChanged(nameof(WizardOptionABorderBrush));
+        OnPropertyChanged(nameof(WizardOptionBBorderBrush));
     }
 
     public async Task RefreshAllAsync()
@@ -868,13 +1015,15 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
                 foreach (var s in startup)
                     _allStartupItems.Add(new StartupItemViewModel(s, ToggleStartupItemAsync));
                 RebuildVisibleStartup();
+                OnPropertyChanged(nameof(StartupCountSummary));
 
                 CleanupCategories.Clear();
                 foreach (var c in cleanup)
                     CleanupCategories.Add(new CleanupCategoryViewModel(c, IsEn));
                 OnPropertyChanged(nameof(TotalDetectedJunkDisplay));
+                OnPropertyChanged(nameof(QuickSafeDiskJunkDisplay));
 
-                AppxItems.Clear();
+                _allAppxItems.Clear();
                 foreach (var a in appx)
                 {
                     var vm = new AppxItemViewModel(a, IsEn);
@@ -884,8 +1033,11 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
                         OnPropertyChanged(nameof(HasSelectedAppx));
                         OnPropertyChanged(nameof(AppxRemoveLabel));
                     };
-                    AppxItems.Add(vm);
+                    _allAppxItems.Add(vm);
                 }
+                RebuildVisibleAppx();
+                OnPropertyChanged(nameof(InstalledAppxCount));
+                OnPropertyChanged(nameof(AppxOnlyInstalledLabel));
                 OnPropertyChanged(nameof(SelectedAppxCount));
                 OnPropertyChanged(nameof(HasSelectedAppx));
                 OnPropertyChanged(nameof(AppxRemoveLabel));
@@ -982,7 +1134,8 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         {
             if (!string.IsNullOrWhiteSpace(q) &&
                 !item.Name.Contains(q, StringComparison.OrdinalIgnoreCase) &&
-                !item.Command.Contains(q, StringComparison.OrdinalIgnoreCase))
+                !item.Command.Contains(q, StringComparison.OrdinalIgnoreCase) &&
+                !item.SourceLabel.Contains(q, StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }
@@ -990,14 +1143,41 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
+    private void RebuildVisibleAppx()
+    {
+        VisibleAppxItems.Clear();
+        foreach (var item in _allAppxItems)
+        {
+            if (_showOnlyInstalledAppx && !item.IsInstalled)
+                continue;
+            VisibleAppxItems.Add(item);
+        }
+    }
+
+    private void SelectOptimalAppx()
+    {
+        var count = 0;
+        foreach (var item in _allAppxItems)
+        {
+            if (item.IsInstalled && item.InOptimalPreset)
+            {
+                item.IsSelected = true;
+                count++;
+            }
+        }
+        SetStatus(count > 0
+            ? (IsEn ? $"Selected {count} optimal bloatware app(s) for removal." : $"Выбрано оптимального мусора: {count}.")
+            : (IsEn ? "No optimal bloatware apps found on your PC — system is already clean!" : "На вашем ПК не найдено лишнего мусора из оптимального списка — система уже чистая!"),
+            isError: false);
+    }
+
     public void SelectSafePreset()
     {
         foreach (var t in _allTweaks)
         {
-            if (t.Risk == BoostRiskLevel.Expert) continue;
-            if (t.Def.InSafePreset && t.IsSupportedOnThisPc)
+            if (t.Risk == BoostRiskLevel.Expert || !t.IsSupportedOnThisPc) continue;
+            if (t.Def.InSafePreset)
             {
-                // Auto-protect laptops from power-heavy tweaks & Dual-CCD X3D from Game Bar disable
                 if (_env.IsLaptop && t.Def.LaptopSensitive) continue;
                 if (_env.IsDualCcdRyzenX3d && t.Def.IsDualCcdX3dWarning) continue;
                 t.SetSelectedSilent(true);
@@ -1007,26 +1187,25 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         if (HasPendingChanges)
             OpenSummaryModal();
         else
-            SetStatus(IsEn ? "All Safe Preset optimizations are already active!" : "Все оптимизации безопасного пресета уже активны!", isError: false);
+            SetStatus(IsEn ? "All available Safe Preset optimizations are already active!" : "Все доступные оптимизации безопасного пресета уже активны!", isError: false);
     }
 
     private void ApplyQuestionnairePlan()
     {
         var answers = new QuestionnaireAnswers
         {
-            UsesPrinter = QUsesPrinter,
-            UsesXboxOrGamePass = QUsesXbox,
-            UsesOneDrive = QUsesOneDrive,
-            UsesStrictAntiCheats = QUsesAntiCheats,
-            IsLaptopOnBattery = QIsLaptopBattery,
-            PauseWindowsUpdates = QPauseUpdates,
-            KeepVisualAnimations = QKeepAnimations
+            UsesPrinter = _qUsesPrinter,
+            UsesXboxOrGamePass = _qUsesXbox,
+            UsesStrictAntiCheats = _qUsesAntiCheats,
+            IsLaptopOnBattery = _qIsLaptopBattery,
+            PauseWindowsUpdates = _qPauseUpdates,
+            KeepVisualAnimations = _qKeepAnimations
         };
 
         var recommended = TweakCatalog.EvaluateQuestionnaire(answers, _env);
         foreach (var t in _allTweaks)
         {
-            if (t.Risk == BoostRiskLevel.Expert) continue;
+            if (t.Risk == BoostRiskLevel.Expert || !t.IsSupportedOnThisPc) continue;
             if (recommended.Contains(t.Id))
                 t.SetSelectedSilent(true);
         }
@@ -1036,7 +1215,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         if (HasPendingChanges)
             OpenSummaryModal();
         else
-            SetStatus(IsEn ? "Your PC already matches the recommended wizard settings!" : "Ваш ПК уже соответствует рекомендациям опросника!", isError: false);
+            SetStatus(IsEn ? "Your PC already matches every recommendation from the wizard!" : "Ваш ПК уже соответствует всем рекомендациям опросника!", isError: false);
     }
 
     private void ResetPendingSelections()
@@ -1057,7 +1236,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         PendingSummaryItems.Clear();
         var pending = _allTweaks
             .Where(t => t.HasPendingChange)
-            .OrderByDescending(t => t.Risk) // Red -> Yellow -> Blue (just like BoosterX!)
+            .OrderByDescending(t => t.Risk)
             .ThenBy(t => t.Title, StringComparer.OrdinalIgnoreCase);
 
         foreach (var item in pending)
@@ -1067,7 +1246,6 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
             return;
 
         OnPropertyChanged(nameof(SummaryNeedsReboot));
-        OnPropertyChanged(nameof(HasRedSummaryItems));
         IsSummaryModalOpen = true;
     }
 
@@ -1087,12 +1265,8 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
             int? win32Prio = HasPendingWin32Priority ? _selectedWin32Priority : null;
 
             var (result, _) = await _engine.ApplyChangesAsync(
-                changes,
-                _env,
-                win32Prio,
-                CreateRestorePointOnApply,
-                _configStore.Config.AutoBackupBeforeApply,
-                _configStore.Config.WindowsUpdatePauseDays).ConfigureAwait(false);
+                changes, _env, win32Prio, CreateRestorePointOnApply,
+                _configStore.Config.AutoBackupBeforeApply, _configStore.Config.WindowsUpdatePauseDays).ConfigureAwait(false);
 
             if (result.WasCancelledByUser)
             {
@@ -1101,7 +1275,6 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
             }
 
             await RefreshAllAsync().ConfigureAwait(false);
-
             Dispatcher.UIThread.Post(() =>
             {
                 if (result.Success)
@@ -1143,7 +1316,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
                     if (res.Success)
                     {
                         item.Info.IsEnabled = enable;
-                        SetStatus(IsEn ? $"Updated system startup: {item.Name}" : $"Системная автозагрузка обновлена: {item.Name}", isError: false);
+                        SetStatus(IsEn ? $"Updated startup: {item.Name}" : $"Автозагрузка обновлена: {item.Name}", isError: false);
                     }
                     else
                     {
@@ -1154,10 +1327,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
                     }
                 });
             }
-            finally
-            {
-                Dispatcher.UIThread.Post(() => IsBusy = false);
-            }
+            finally { Dispatcher.UIThread.Post(() => IsBusy = false); }
             return;
         }
 
@@ -1170,7 +1340,6 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     {
         if (string.IsNullOrWhiteSpace(folderPath) || !Directory.Exists(folderPath) || IsBusy)
             return;
-
         IsBusy = true;
         try
         {
@@ -1179,7 +1348,6 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
                 Action = "defender_add_excl",
                 StringArg = Path.GetFullPath(folderPath)
             }).ConfigureAwait(false);
-
             var updated = await _maintService.GetDefenderExclusionsAsync().ConfigureAwait(false);
             Dispatcher.UIThread.Post(() =>
             {
@@ -1192,10 +1360,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
                     isError: !res.Success && !res.WasCancelledByUser);
             });
         }
-        finally
-        {
-            Dispatcher.UIThread.Post(() => IsBusy = false);
-        }
+        finally { Dispatcher.UIThread.Post(() => IsBusy = false); }
     }
 
     private async Task RemoveDefenderExclusionAsync(string folderPath)
@@ -1204,27 +1369,49 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         IsBusy = true;
         try
         {
-            var res = await _engine.ExecuteSingleActionAsync(new BoostPlanStep
-            {
-                Action = "defender_remove_excl",
-                StringArg = folderPath
-            }).ConfigureAwait(false);
-
+            var res = await _engine.ExecuteSingleActionAsync(new BoostPlanStep { Action = "defender_remove_excl", StringArg = folderPath }).ConfigureAwait(false);
             var updated = await _maintService.GetDefenderExclusionsAsync().ConfigureAwait(false);
             Dispatcher.UIThread.Post(() =>
             {
                 DefenderExclusions.Clear();
                 foreach (var p in updated) DefenderExclusions.Add(p);
                 OnPropertyChanged(nameof(HasDefenderExclusions));
-                SetStatus(res.Success
-                    ? (IsEn ? $"Removed exclusion: {folderPath}" : $"Исключение удалено: {folderPath}")
-                    : res.Message, isError: !res.Success && !res.WasCancelledByUser);
+                SetStatus(res.Success ? (IsEn ? $"Removed exclusion: {folderPath}" : $"Исключение удалено: {folderPath}") : res.Message, isError: !res.Success && !res.WasCancelledByUser);
             });
         }
-        finally
+        finally { Dispatcher.UIThread.Post(() => IsBusy = false); }
+    }
+
+    /// <summary>
+    /// Overview 1-click safe disk cleanup: ONLY %TEMP%, Windows\Temp and crash minidumps.
+    /// NEVER empties Recycle Bin and NEVER deletes GPU Shader Cache!
+    /// </summary>
+    private async Task RunQuickSafeDiskCleanupAsync()
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        SetStatus(IsEn ? "Cleaning safe temporary files..." : "Очистка безопасных временных файлов...", isError: false);
+        try
         {
-            Dispatcher.UIThread.Post(() => IsBusy = false);
+            var safeIds = new HashSet<string> { "user_temp", "win_temp", "minidumps" };
+            var (freedUser, elevatedSteps) = await Task.Run(() => _maintService.RunCleanup(safeIds)).ConfigureAwait(false);
+            if (elevatedSteps.Count > 0)
+                await _engine.ExecuteStepsAsync(elevatedSteps).ConfigureAwait(false);
+
+            var rescanned = await Task.Run(() => _maintService.ScanCleanupCategories()).ConfigureAwait(false);
+            Dispatcher.UIThread.Post(() =>
+            {
+                CleanupCategories.Clear();
+                foreach (var c in rescanned) CleanupCategories.Add(new CleanupCategoryViewModel(c, IsEn));
+                OnPropertyChanged(nameof(TotalDetectedJunkDisplay));
+                OnPropertyChanged(nameof(QuickSafeDiskJunkDisplay));
+                var freedTxt = StartupAndCleanupService.FormatBytes(freedUser, IsEn);
+                SetStatus(IsEn
+                    ? $"Safe quick clean done (freed {freedTxt} in temp + system temp). Recycle Bin untouched."
+                    : $"Быстрая очистка завершена (освобождено {freedTxt} + системный Temp). Корзина и шейдеры не тронуты.", isError: false);
+            });
         }
+        finally { Dispatcher.UIThread.Post(() => IsBusy = false); }
     }
 
     private async Task RunSelectedCleanupAsync()
@@ -1232,9 +1419,8 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         if (IsBusy) return;
         var selectedIds = CleanupCategories.Where(c => c.IsSelected).Select(c => c.Id).ToHashSet();
         if (selectedIds.Count == 0) return;
-
         IsBusy = true;
-        SetStatus(IsEn ? "Cleaning temporary files..." : "Очистка временных файлов...", isError: false);
+        SetStatus(IsEn ? "Cleaning selected categories..." : "Очистка выбранных категорий...", isError: false);
         try
         {
             var (freedUser, elevatedSteps) = await Task.Run(() => _maintService.RunCleanup(selectedIds)).ConfigureAwait(false);
@@ -1245,17 +1431,14 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
             Dispatcher.UIThread.Post(() =>
             {
                 CleanupCategories.Clear();
-                foreach (var c in rescanned)
-                    CleanupCategories.Add(new CleanupCategoryViewModel(c, IsEn));
+                foreach (var c in rescanned) CleanupCategories.Add(new CleanupCategoryViewModel(c, IsEn));
                 OnPropertyChanged(nameof(TotalDetectedJunkDisplay));
+                OnPropertyChanged(nameof(QuickSafeDiskJunkDisplay));
                 var freedTxt = StartupAndCleanupService.FormatBytes(freedUser, IsEn);
-                SetStatus(IsEn ? $"Cleanup finished (freed {freedTxt} in user caches + system caches cleared)." : $"Очистка завершена (освобождено {freedTxt} в кэшах + системные папки).", isError: false);
+                SetStatus(IsEn ? $"Cleanup finished (freed {freedTxt} + system caches)." : $"Очистка завершена (освобождено {freedTxt} + системные кэши).", isError: false);
             });
         }
-        finally
-        {
-            Dispatcher.UIThread.Post(() => IsBusy = false);
-        }
+        finally { Dispatcher.UIThread.Post(() => IsBusy = false); }
     }
 
     private async Task PurgeStandbyRamAsync()
@@ -1265,39 +1448,37 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         try
         {
             var res = await _engine.ExecuteSingleActionAsync(new BoostPlanStep { Action = "purge_standby" }).ConfigureAwait(false);
-            Dispatcher.UIThread.Post(() => SetStatus(
-                res.Success
-                    ? (IsEn ? "Standby RAM cache purged cleanly." : "Standby-кэш ОЗУ успешно очищен.")
+            var env = await Task.Run(() => _inspector.Inspect()).ConfigureAwait(false);
+            Dispatcher.UIThread.Post(() =>
+            {
+                _env = env;
+                NotifyEnvProperties();
+                SetStatus(res.Success
+                    ? (IsEn ? $"Standby RAM purged cleanly. Free RAM: {env.AvailableRamGb:F1} GB." : $"Standby-кэш ОЗУ очищен. Свободно ОЗУ: {env.AvailableRamGb:F1} ГБ.")
                     : (res.WasCancelledByUser ? (IsEn ? "Cancelled." : "Отменено.") : res.Message),
-                isError: !res.Success && !res.WasCancelledByUser));
+                    isError: !res.Success && !res.WasCancelledByUser);
+            });
         }
-        finally
-        {
-            Dispatcher.UIThread.Post(() => IsBusy = false);
-        }
+        finally { Dispatcher.UIThread.Post(() => IsBusy = false); }
     }
 
     private async Task RemoveSelectedAppxAsync()
     {
         if (IsBusy) return;
-        var targets = AppxItems.Where(a => a.IsInstalled && a.IsSelected).ToList();
+        var targets = _allAppxItems.Where(a => a.IsInstalled && a.IsSelected).ToList();
         if (targets.Count == 0) return;
 
         IsBusy = true;
         SetStatus(IsEn ? $"Removing {targets.Count} Store app(s)..." : $"Удаление {targets.Count} приложений...", isError: false);
         try
         {
-            var steps = targets.Select(t => new BoostPlanStep
-            {
-                Action = "appx_remove",
-                StringArg = t.Pattern
-            });
+            var steps = targets.Select(t => new BoostPlanStep { Action = "appx_remove", StringArg = t.Pattern });
             var res = await _engine.ExecuteStepsAsync(steps).ConfigureAwait(false);
             var rescanned = await _maintService.ScanInstalledBloatwareAsync().ConfigureAwait(false);
 
             Dispatcher.UIThread.Post(() =>
             {
-                AppxItems.Clear();
+                _allAppxItems.Clear();
                 foreach (var a in rescanned)
                 {
                     var vm = new AppxItemViewModel(a, IsEn);
@@ -1307,8 +1488,11 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
                         OnPropertyChanged(nameof(HasSelectedAppx));
                         OnPropertyChanged(nameof(AppxRemoveLabel));
                     };
-                    AppxItems.Add(vm);
+                    _allAppxItems.Add(vm);
                 }
+                RebuildVisibleAppx();
+                OnPropertyChanged(nameof(InstalledAppxCount));
+                OnPropertyChanged(nameof(AppxOnlyInstalledLabel));
                 OnPropertyChanged(nameof(SelectedAppxCount));
                 OnPropertyChanged(nameof(HasSelectedAppx));
                 OnPropertyChanged(nameof(AppxRemoveLabel));
@@ -1318,10 +1502,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
                     isError: !res.Success && !res.WasCancelledByUser);
             });
         }
-        finally
-        {
-            Dispatcher.UIThread.Post(() => IsBusy = false);
-        }
+        finally { Dispatcher.UIThread.Post(() => IsBusy = false); }
     }
 
     private async Task RunFixAsync(string fixAction)
@@ -1332,15 +1513,10 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         {
             var res = await _engine.ExecuteSingleActionAsync(new BoostPlanStep { Action = fixAction }).ConfigureAwait(false);
             Dispatcher.UIThread.Post(() => SetStatus(
-                res.Success
-                    ? (IsEn ? "Fix executed successfully." : "Исправление успешно выполнено.")
-                    : (res.WasCancelledByUser ? (IsEn ? "Cancelled." : "Отменено.") : res.Message),
+                res.Success ? (IsEn ? "Fix executed successfully." : "Исправление успешно выполнено.") : (res.WasCancelledByUser ? (IsEn ? "Cancelled." : "Отменено.") : res.Message),
                 isError: !res.Success && !res.WasCancelledByUser));
         }
-        finally
-        {
-            Dispatcher.UIThread.Post(() => IsBusy = false);
-        }
+        finally { Dispatcher.UIThread.Post(() => IsBusy = false); }
     }
 
     private async Task CreateRestorePointNowAsync()
@@ -1356,13 +1532,10 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
                     ? (IsEn ? "Windows System Restore Point created." : "Точка восстановления Windows успешно создана.")
                     : (res.WasCancelledByUser
                         ? (IsEn ? "Cancelled (UAC declined)." : "Отменено (UAC отклонён).")
-                        : (IsEn ? "Could not create restore point (check System Protection on C:)." : "Не удалось создать точку восстановления (проверьте Защиту системы на диске C:).")),
+                        : (IsEn ? "Could not create restore point (check System Protection on C:)." : "Не удалось создать точку восстановления (проверьте Защиту системы на C:).")),
                 isError: !res.RestorePointCreated && !res.WasCancelledByUser));
         }
-        finally
-        {
-            Dispatcher.UIThread.Post(() => IsBusy = false);
-        }
+        finally { Dispatcher.UIThread.Post(() => IsBusy = false); }
     }
 
     private async Task RollbackSnapshotAsync(SnapshotItemViewModel snapVm)
@@ -1382,10 +1555,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
                     : (res.WasCancelledByUser ? (IsEn ? "Cancelled." : "Отменено.") : res.Message),
                 isError: !res.Success && !res.WasCancelledByUser));
         }
-        finally
-        {
-            Dispatcher.UIThread.Post(() => IsBusy = false);
-        }
+        finally { Dispatcher.UIThread.Post(() => IsBusy = false); }
     }
 
     public void ExportCurrentPreset(string filePath)
@@ -1393,7 +1563,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         var preset = new BoostPresetFile
         {
             Name = $"LivenBoost_{DateTime.Now:yyyyMMdd}",
-            EnabledTweakIds = _allTweaks.Where(t => t.IsSelected).Select(t => t.Id).ToList(),
+            EnabledTweakIds = _allTweaks.Where(t => t.IsSupportedOnThisPc && t.IsSelected).Select(t => t.Id).ToList(),
             Win32PrioritySeparation = _selectedWin32Priority
         };
         BoostConfigStore.ExportPreset(filePath, preset);
@@ -1408,6 +1578,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
             var set = preset.EnabledTweakIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
             foreach (var t in _allTweaks)
             {
+                if (!t.IsSupportedOnThisPc) continue;
                 if (t.Risk == BoostRiskLevel.Expert && !IsExpertUnlocked) continue;
                 t.SetSelectedSilent(set.Contains(t.Id));
             }
@@ -1424,10 +1595,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
             else
                 SetStatus(IsEn ? $"Imported '{preset.Name}': all settings already match." : $"Пресет «{preset.Name}» уже совпадает с текущими настройками.", isError: false);
         }
-        catch (Exception ex)
-        {
-            SetStatus(ex.Message, isError: true);
-        }
+        catch (Exception ex) { SetStatus(ex.Message, isError: true); }
     }
 
     private void ReloadSnapshots()
@@ -1457,6 +1625,8 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         OnPropertyChanged(nameof(CpuDisplay));
         OnPropertyChanged(nameof(GpuDisplay));
         OnPropertyChanged(nameof(RamDisplay));
+        OnPropertyChanged(nameof(RamUsagePercent));
+        OnPropertyChanged(nameof(RamLiveSummary));
         OnPropertyChanged(nameof(PowerPlanDisplay));
         OnPropertyChanged(nameof(DeviceFormDisplay));
         OnPropertyChanged(nameof(ShowX3dBanner));
@@ -1464,9 +1634,13 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         OnPropertyChanged(nameof(ShowLaptopBanner));
         OnPropertyChanged(nameof(LaptopBannerText));
         OnPropertyChanged(nameof(QuickStatusGameMode));
+        OnPropertyChanged(nameof(QuickStatusGameModeBrush));
         OnPropertyChanged(nameof(QuickStatusHags));
+        OnPropertyChanged(nameof(QuickStatusHagsBrush));
         OnPropertyChanged(nameof(QuickStatusVbs));
+        OnPropertyChanged(nameof(QuickStatusVbsBrush));
         OnPropertyChanged(nameof(QuickStatusGpuMsi));
+        OnPropertyChanged(nameof(QuickStatusGpuMsiBrush));
         OnPropertyChanged(nameof(IsWin32Default));
         OnPropertyChanged(nameof(IsWin32Short));
         OnPropertyChanged(nameof(IsWin32Long));
@@ -1482,8 +1656,9 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     {
         foreach (var t in _allTweaks) t.SetLanguage(IsEn);
         foreach (var c in CleanupCategories) c.SetLanguage(IsEn);
-        foreach (var a in AppxItems) a.SetLanguage(IsEn);
+        foreach (var a in _allAppxItems) a.SetLanguage(IsEn);
         ReloadSnapshots();
+        NotifyWizardStepChanged();
         OnPropertyChanged(string.Empty);
     }
 

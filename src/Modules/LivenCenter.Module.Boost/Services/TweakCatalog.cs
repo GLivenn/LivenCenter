@@ -85,6 +85,12 @@ public static class TweakCatalog
                 Risk = BoostRiskLevel.Moderate,
                 IsDualCcdX3dWarning = true,
                 SourceTag = "BoosterX + LLC",
+                CustomProbe = env => !env.IsXboxGameBarInstalled ||
+                    SystemInspector.ReadRegistryDWord("HKCU", @"SOFTWARE\Microsoft\GameBar", "UseNexusForGameBarEnabled") == 0 ||
+                    SystemInspector.ReadRegistryDWord("HKCU", @"SOFTWARE\Microsoft\GameBar", "ShowStartupPanel") == 0,
+                CapabilityCheck = env => env.IsXboxGameBarInstalled
+                    ? (true, string.Empty, string.Empty)
+                    : (false, "Приложение Xbox Game Bar не установлено в системе (Win+G уже отключён)", "Xbox Game Bar app is not installed on this PC (Win+G is already off)"),
                 Operations = new[]
                 {
                     RegDword("HKCU", @"SOFTWARE\Microsoft\GameBar", "UseNexusForGameBarEnabled", 0, 1),
@@ -129,8 +135,8 @@ public static class TweakCatalog
                 SubGroupEn = "Gaming & Graphics",
                 TitleRu = "Аппаратное планирование GPU (HAGS)",
                 TitleEn = "Hardware-Accelerated GPU Scheduling (HAGS)",
-                DescriptionRu = "Передаёт управление видеопамятью и очередью кадров самой видеокарте. Обязателен для DLSS Frame Generation на RTX 40/50.",
-                DescriptionEn = "Offloads GPU frame scheduling directly to the graphics card. Required for DLSS Frame Generation on RTX 40/50.",
+                DescriptionRu = "Передаёт управление видеопамятью и очередью кадров самой видеокарте. На NVIDIA RTX 40/50 нужен для DLSS Frame Generation; на AMD поддерживается не всеми картами/драйверами.",
+                DescriptionEn = "Offloads GPU frame scheduling directly to the graphics card. Required for NVIDIA DLSS Frame Gen; only supported on select AMD drivers/cards.",
                 WhatBreaksRu = "На старых видеокартах (GTX 16 / RTX 20) при одновременном стриме через OBS иногда вызывает статтеры (легко выключить обратно).",
                 WhatBreaksEn = "On older GPUs (GTX 16 / RTX 20) while streaming in OBS it can occasionally cause stutters (easily reversible).",
                 Impact = BoostImpactLevel.Medium,
@@ -141,6 +147,10 @@ public static class TweakCatalog
                 RequiresReboot = true,
                 SourceTag = "BoosterX",
                 CustomProbe = env => env.IsHagsEnabled,
+                CapabilityCheck = env => env.IsHagsSupported
+                    ? (true, string.Empty, string.Empty)
+                    : (false, $"Драйвер вашей видеокарты ({env.GpuName}) не активировал поддержку HAGS в Windows — параметр недоступен на этой системе",
+                              $"Your GPU driver ({env.GpuName}) does not expose HAGS support to Windows on this system"),
                 Operations = new[]
                 {
                     RegDword("HKLM", @"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode", 2, 1)
@@ -266,6 +276,7 @@ public static class TweakCatalog
                 ImpactTagEn = "UI Snappiness",
                 Risk = BoostRiskLevel.Safe,
                 SourceTag = "BoosterX + LLC",
+                CustomProbe = env => !env.AreWindowAnimationsEnabled,
                 Operations = new[]
                 {
                     RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects", "VisualFXSetting", 3, 0),
