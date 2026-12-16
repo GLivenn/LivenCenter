@@ -21,14 +21,60 @@ public sealed class TweakItemViewModel : INotifyPropertyChanged
     private readonly string _unsupportedRu;
     private readonly string _unsupportedEn;
 
-    private static readonly Geometry ChevronRightGeom = Geometry.Parse("M9 6L15 12L9 18");
     private static readonly Geometry ChevronDownGeom = Geometry.Parse("M6 9L12 15L18 9");
+    private static readonly Geometry ChevronUpGeom = Geometry.Parse("M6 15L12 9L18 15");
+
+    private static readonly Dictionary<string, Geometry> IconGeometries = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["gamepad"] = Geometry.Parse("M6 12H10M8 10V14M15 13H15.01M18 11H18.01M6.5 6H17.5A4.5 4.5 0 0 1 22 10.5V13.5A4.5 4.5 0 0 1 17.5 18H16L14 15.5H10L8 18H6.5A4.5 4.5 0 0 1 2 13.5V10.5A4.5 4.5 0 0 1 6.5 6Z"),
+        ["video-off"] = Geometry.Parse("M15 10L21 7V17L15 14M3 7A2 2 0 0 1 5 5H13A2 2 0 0 1 15 7V17A2 2 0 0 1 13 19H5A2 2 0 0 1 3 17V7ZM2 2L22 22"),
+        ["overlay"] = Geometry.Parse("M3 5A2 2 0 0 1 5 3H19A2 2 0 0 1 21 5V15A2 2 0 0 1 19 17H5A2 2 0 0 1 3 15V5ZM8 21H16M12 17V21M7 9H13M7 12H11"),
+        ["cpu"] = Geometry.Parse("M7 7H17V17H7ZM9 2V5M15 2V5M9 19V22M15 19V22M2 9H5M2 15H5M19 9H22M19 15H22M10 10H14V14H10Z"),
+        ["gpu"] = Geometry.Parse("M3 7H21V16H3ZM7 11.5A2.5 2.5 0 1 0 12 11.5A2.5 2.5 0 1 0 7 11.5M16 10V13M18.5 10V13M6 16V19M11 16V19M16 16V19"),
+        ["monitor"] = Geometry.Parse("M3 5A2 2 0 0 1 5 3H19A2 2 0 0 1 21 5V14A2 2 0 0 1 19 16H5A2 2 0 0 1 3 14V5ZM8 20H16M12 16V20"),
+        ["timer"] = Geometry.Parse("M10 2H14M12 14L15 11M12 6A7 7 0 1 0 12 20A7 7 0 1 0 12 6"),
+        ["mouse"] = Geometry.Parse("M12 2C8.7 2 6 4.7 6 8V15C6 18.3 8.7 21 12 21C15.3 21 18 18.3 18 15V8C18 4.7 15.3 2 12 2ZM12 6V10M6 10H18"),
+        ["keyboard"] = Geometry.Parse("M3 7A2 2 0 0 1 5 5H19A2 2 0 0 1 21 7V17A2 2 0 0 1 19 19H5A2 2 0 0 1 3 17V7ZM7 9H7.01M10 9H10.01M13 9H13.01M16 9H16.01M7 12H7.01M10 12H10.01M13 12H13.01M16 12H16.01M8 15H16"),
+        ["sparkles"] = Geometry.Parse("M12 3L14 9L20 11L14 13L12 19L10 13L4 11L10 9L12 3ZM19 3V7M17 5H21M5 17V21M3 19H7"),
+        ["zap"] = Geometry.Parse("M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z"),
+        ["bolt"] = Geometry.Parse("M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z"),
+        ["menu"] = Geometry.Parse("M4 6H20M4 12H20M4 18H14"),
+        ["widget"] = Geometry.Parse("M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z"),
+        ["megaphone"] = Geometry.Parse("M3 11V13A2 2 0 0 0 5 15H7L12 19V5L7 9H5A2 2 0 0 0 3 11ZM16 8.5A5 5 0 0 1 16 15.5M19 6A9 9 0 0 1 19 18"),
+        ["bot"] = Geometry.Parse("M12 3V6M5 9A2 2 0 0 1 7 7H17A2 2 0 0 1 19 9V17A2 2 0 0 1 17 19H7A2 2 0 0 1 5 17V9ZM9 12H9.01M15 12H15.01M9 15.5H15"),
+        ["usb"] = Geometry.Parse("M12 3V17M12 3L9 6M12 3L15 6M7 10V13L12 16M17 11V14L12 17M10 19A2 2 0 1 0 14 19A2 2 0 1 0 10 19"),
+        ["moon"] = Geometry.Parse("M20 14.5A8 8 0 0 1 9.5 4A8 8 0 1 0 20 14.5Z"),
+        ["power"] = Geometry.Parse("M12 3V11M6.3 6.3A8 8 0 1 0 17.7 6.3"),
+        ["harddrive"] = Geometry.Parse("M3 13L5.5 6A2 2 0 0 1 7.4 4.5H16.6A2 2 0 0 1 18.5 6L21 13M3 13H21V18A2 2 0 0 1 19 20H5A2 2 0 0 1 3 18V13ZM7 16.5H7.01M10 16.5H10.01"),
+        ["eye-off"] = Geometry.Parse("M3 3L21 21M10.6 10.6A2 2 0 0 0 13.4 13.4M9.9 5.2A10.4 10.4 0 0 1 12 5C17 5 20.3 9.3 21.5 12C20.9 13.3 19.9 14.8 18.6 16M6.5 6.6C4.6 8 3.2 10 2.5 12C3.7 14.7 7 19 12 19C13.6 19 15 18.6 16.3 17.9"),
+        ["bug"] = Geometry.Parse("M8 6A4 4 0 0 1 16 6V14A4 4 0 0 1 8 14V6ZM4 10H8M16 10H20M4 15H8M16 15H20M9 3L10.5 5M15 3L13.5 5M12 10V18"),
+        ["map-pin"] = Geometry.Parse("M12 21C12 21 18 15.2 18 10A6 6 0 0 0 6 10C6 15.2 12 21 12 21ZM12 8A2 2 0 1 0 12 12A2 2 0 1 0 12 8"),
+        ["cloud-off"] = Geometry.Parse("M3 3L21 21M17.5 18H7A4.5 4.5 0 0 1 6.5 9.1M10 6.2A5.5 5.5 0 0 1 19.3 10.5A3.5 3.5 0 0 1 20.8 15.8"),
+        ["globe"] = Geometry.Parse("M12 2A10 10 0 1 0 12 22A10 10 0 1 0 12 2ZM2 12H22M12 2A15 15 0 0 1 16 12A15 15 0 0 1 12 22A15 15 0 0 1 8 12A15 15 0 0 1 12 2Z"),
+        ["search"] = Geometry.Parse("M11 4A7 7 0 1 0 11 18A7 7 0 1 0 11 4ZM16.5 16.5L21 21"),
+        ["layers"] = Geometry.Parse("M12 3L2 8L12 13L22 8L12 3ZM2 13L12 18L22 13M2 17L12 22L22 17"),
+        ["refresh-cw"] = Geometry.Parse("M21 4V10H15M3 20V14H9M20.4 14A8.5 8.5 0 0 1 5.6 17.4L3 14M3.6 10A8.5 8.5 0 0 1 18.4 6.6L21 10"),
+        ["pause-circle"] = Geometry.Parse("M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3ZM10 9V15M14 9V15"),
+        ["download"] = Geometry.Parse("M12 3V15M7 10L12 15L17 10M4 19H20"),
+        ["share"] = Geometry.Parse("M18 5A2.5 2.5 0 1 0 18 10A2.5 2.5 0 1 0 18 5M6 10A2.5 2.5 0 1 0 6 15A2.5 2.5 0 1 0 6 10M18 15A2.5 2.5 0 1 0 18 20A2.5 2.5 0 1 0 18 15M8.3 11.4L15.7 8.4M8.3 13.6L15.7 16.6"),
+        ["shield"] = Geometry.Parse("M12 3L19 6V12C19 16.5 16 19.8 12 21C8 19.8 5 16.5 5 12V6L12 3ZM9.5 12L11.2 13.7L14.8 10"),
+        ["shield-alert"] = Geometry.Parse("M12 3L19 6V12C19 16.5 16 19.8 12 21C8 19.8 5 16.5 5 12V6L12 3ZM12 8.5V12.5M12 15.5V15.6"),
+        ["wrench"] = Geometry.Parse("M14.7 6.3A1 1 0 0 0 14.7 7.7L16.3 9.3A1 1 0 0 0 17.7 9.3L21.5 5.5A6 6 0 0 1 13.5 13.5L6.6 20.4A2.1 2.1 0 0 1 3.6 17.4L10.5 10.5A6 6 0 0 1 18.5 2.5L14.7 6.3Z"),
+        ["database"] = Geometry.Parse("M5 6A7 3 0 1 0 19 6A7 3 0 1 0 5 6M5 6V18A7 3 0 0 0 19 18V6M5 12A7 3 0 0 0 19 12"),
+        ["printer"] = Geometry.Parse("M6 9V4H18V9M6 15H4A2 2 0 0 1 2 13V11A2 2 0 0 1 4 9H20A2 2 0 0 1 22 11V13A2 2 0 0 1 20 15H18M6 13H18V20H6V13Z"),
+        ["disc"] = Geometry.Parse("M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3ZM12 9A3 3 0 1 0 12 15A3 3 0 1 0 12 9"),
+        ["wifi"] = Geometry.Parse("M5 12.5A10 10 0 0 1 19 12.5M8.5 16A5 5 0 0 1 15.5 16M2 9A14.5 14.5 0 0 1 22 9M12 19.5H12.01"),
+        ["lock"] = Geometry.Parse("M6 11H18V20H6V11ZM8 11V7A4 4 0 0 1 16 7V11"),
+        ["alert"] = Geometry.Parse("M12 3L21 19H3L12 3ZM12 9V13M12 16.5V16.6"),
+        ["sliders"] = Geometry.Parse("M4 7H20M4 12H20M4 17H20M9 5V9M15 10V14M10 15V19")
+    };
 
     public TweakDefinition Def { get; }
     public string Id => Def.Id;
     public BoostSectionGroup Group => Def.Group;
     public BoostRiskLevel Risk => Def.Risk;
     public BoostImpactLevel Impact => Def.Impact;
+    public Geometry IconGeometry => IconGeometries.TryGetValue(Def.IconKey, out var g) ? g : IconGeometries["sliders"];
 
     public string SubGroup => _isEn ? Def.SubGroupEn : Def.SubGroupRu;
     public string Title => _isEn ? Def.TitleEn : Def.TitleRu;
@@ -53,7 +99,7 @@ public sealed class TweakItemViewModel : INotifyPropertyChanged
             }
         }
     }
-    public Geometry ChevronGeometry => _isExpanded ? ChevronDownGeom : ChevronRightGeom;
+    public Geometry ChevronGeometry => _isExpanded ? ChevronUpGeom : ChevronDownGeom;
     public string ExpandToggleTooltip => _isExpanded
         ? (_isEn ? "Hide details" : "Свернуть описание")
         : (_isEn ? "Show details" : "Показать описание");
@@ -140,10 +186,10 @@ public sealed class TweakItemViewModel : INotifyPropertyChanged
                 return _isEn ? "Unavailable" : "Недоступно";
             if (HasPendingChange)
                 return _isSelected
-                    ? (_isEn ? "+ Will apply" : "+ Включит")
-                    : (_isEn ? "− Will revert" : "− Отключит");
+                    ? (_isEn ? "Queued" : "В очереди")
+                    : (_isEn ? "Will revert" : "Будет сброшено");
             return _isCurrentlyApplied
-                ? (_isEn ? "✓ Applied" : "✓ Применено")
+                ? (_isEn ? "Applied" : "Применено")
                 : (_isEn ? "Default" : "По умолчанию");
         }
     }
@@ -208,8 +254,8 @@ public sealed class TweakItemViewModel : INotifyPropertyChanged
     public bool HasPendingChange => _isSupported && _isSelected != _isCurrentlyApplied;
 
     public string PendingActionText => _isSelected
-        ? (_isEn ? "Will enable" : "Будет применено")
-        : (_isEn ? "Will revert" : "Будет отключено");
+        ? (_isEn ? "Enable" : "Включить")
+        : (_isEn ? "Revert" : "Сбросить");
 
     public event EventHandler? SelectionChanged;
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -426,6 +472,8 @@ public sealed class SnapshotItemViewModel
     public RollbackSnapshot Snapshot { get; }
     public string Id => Snapshot.Id;
     public string Label => Snapshot.Label;
+    public string Title => $"{Snapshot.Label} · {DateDisplay}";
+    public string Subtitle => DetailsDisplay;
     public string DateDisplay => Snapshot.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm");
     public string DetailsDisplay { get; }
 
@@ -465,6 +513,17 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     private string _startupSearchQuery = string.Empty;
     private bool _showOnlyInstalledAppx = true;
 
+    // BoosterX-style Live Apply Progress & Revert Overlay
+    private bool _isApplyOverlayOpen;
+    private bool _isApplyInProgress;
+    private bool _isApplyFinished;
+    private bool _applyHasErrors;
+    private int _applyOverlayProgress;
+    private string _applyOverlayTitle = string.Empty;
+    private string _applyOverlaySubtitle = string.Empty;
+    private RollbackSnapshot? _lastAppliedSnapshot;
+    private bool _lastApplyReverted;
+
     // Step-by-step Questionnaire Answers (auto-initialized from live PC state!)
     private bool _qIsLaptopBattery;
     private bool _qKeepAnimations = true;
@@ -474,7 +533,9 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     private bool _qUsesAntiCheats = true;
 
     public ObservableCollection<TweakItemViewModel> VisibleTweaks { get; } = new();
+    public ObservableCollection<TweakItemViewModel> DefenderTweaks { get; } = new();
     public ObservableCollection<TweakItemViewModel> PendingSummaryItems { get; } = new();
+    public ObservableCollection<string> ApplyLogLines { get; } = new();
     public ObservableCollection<StartupItemViewModel> VisibleStartupItems { get; } = new();
     public ObservableCollection<CleanupCategoryViewModel> CleanupCategories { get; } = new();
     public ObservableCollection<AppxItemViewModel> VisibleAppxItems { get; } = new();
@@ -502,13 +563,15 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public bool IsOverviewActive => _activeSection == "overview";
     public bool IsGamingActive => _activeSection == "gaming";
     public bool IsSystemActive => _activeSection == "system";
+    public bool IsTelemetryActive => _activeSection == "telemetry";
     public bool IsServicesActive => _activeSection == "services";
+    public bool IsDefenderActive => _activeSection == "defender";
     public bool IsStartupActive => _activeSection == "startup";
     public bool IsCleanupActive => _activeSection == "cleanup";
     public bool IsFixesActive => _activeSection == "fixes";
     public bool IsExpertActive => _activeSection == "expert";
     public bool IsRollbackActive => _activeSection == "rollback";
-    public bool IsTweakListSection => _activeSection is "gaming" or "system" or "services" or "expert";
+    public bool IsTweakListSection => _activeSection is "gaming" or "system" or "telemetry" or "services" or "expert";
 
     // Warning Gates
     public bool ShowModuleWarningOverlay => !_configStore.Config.HasAcceptedModuleWarning;
@@ -859,6 +922,83 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     }
     public bool SummaryNeedsReboot => PendingSummaryItems.Any(i => i.Def.RequiresReboot);
 
+    // BoosterX-style Live Apply Overlay properties
+    public bool IsApplyOverlayOpen
+    {
+        get => _isApplyOverlayOpen;
+        private set { if (_isApplyOverlayOpen != value) { _isApplyOverlayOpen = value; OnPropertyChanged(); } }
+    }
+    public bool IsApplyInProgress
+    {
+        get => _isApplyInProgress;
+        private set
+        {
+            if (_isApplyInProgress != value)
+            {
+                _isApplyInProgress = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(CanRevertLastApply));
+            }
+        }
+    }
+    public bool IsApplyFinished
+    {
+        get => _isApplyFinished;
+        private set
+        {
+            if (_isApplyFinished != value)
+            {
+                _isApplyFinished = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(ApplySucceeded));
+                OnPropertyChanged(nameof(CanRevertLastApply));
+            }
+        }
+    }
+    public bool ApplyHasErrors
+    {
+        get => _applyHasErrors;
+        private set
+        {
+            if (_applyHasErrors != value)
+            {
+                _applyHasErrors = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(ApplySucceeded));
+            }
+        }
+    }
+    public bool ApplySucceeded => _isApplyFinished && !_applyHasErrors;
+    public int ApplyOverlayProgress
+    {
+        get => _applyOverlayProgress;
+        private set
+        {
+            var clamped = Math.Clamp(value, 0, 100);
+            if (_applyOverlayProgress != clamped)
+            {
+                _applyOverlayProgress = clamped;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(ApplyOverlayPercentText));
+            }
+        }
+    }
+    public string ApplyOverlayPercentText => $"{_applyOverlayProgress}%";
+    public string ApplyOverlayTitle
+    {
+        get => _applyOverlayTitle;
+        private set { if (_applyOverlayTitle != value) { _applyOverlayTitle = value; OnPropertyChanged(); } }
+    }
+    public string ApplyOverlaySubtitle
+    {
+        get => _applyOverlaySubtitle;
+        private set { if (_applyOverlaySubtitle != value) { _applyOverlaySubtitle = value; OnPropertyChanged(); } }
+    }
+    public bool CanRevertLastApply => _isApplyFinished && !_isApplyInProgress && _lastAppliedSnapshot != null && !_lastApplyReverted;
+    public string RevertLastApplyLabel => IsEn ? "Revert" : "Вернуть";
+    public string ContinueAfterApplyLabel => IsEn ? "Continue" : "Продолжить";
+    public string ApplyLogHeading => IsEn ? "LIVE EXECUTION LOG" : "ЖУРНАЛ ВЫПОЛНЕНИЯ";
+
     public long TotalDetectedJunkBytes => CleanupCategories.Sum(c => c.Info.SizeBytes);
     public string TotalDetectedJunkDisplay => StartupAndCleanupService.FormatBytes(TotalDetectedJunkBytes, IsEn);
     public int SelectedAppxCount => _allAppxItems.Count(a => a.IsInstalled && a.IsSelected);
@@ -903,7 +1043,9 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     {
         "gaming" => NavGamingLabel,
         "system" => NavSystemLabel,
+        "telemetry" => NavTelemetryLabel,
         "services" => NavServicesLabel,
+        "defender" => NavDefenderLabel,
         "expert" => NavExpertLabel,
         _ => NavOverviewLabel
     };
@@ -911,14 +1053,20 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public string ActiveSectionSubtitle => _activeSection switch
     {
         "gaming" => IsEn
-            ? "Frame pacing, input latency, Game Mode, GPU scheduler and overlay settings."
-            : "Плавность кадров, задержка ввода, Игровой режим, планировщик GPU и оверлеи.",
+            ? "Frame pacing, input latency, Game Mode, GPU scheduler, mouse & visual effects."
+            : "Плавность кадров, задержка ввода, Игровой режим, планировщик GPU, мышь и анимации.",
         "system" => IsEn
-            ? "Power plans, Windows Update pause, telemetry reduction, UI responsiveness and Defender exclusions."
-            : "Питание, пауза обновлений Windows, снижение телеметрии, отклик интерфейса и исключения Defender.",
+            ? "Power plans, SSD health, Windows Update pause, Microsoft Store and background apps."
+            : "Питание, ресурс SSD, безопасная пауза обновлений Windows, Store и фоновые приложения.",
+        "telemetry" => IsEn
+            ? "Diagnostics, advertising ID, location, Bing search, widgets, ads, Copilot and Recall."
+            : "Диагностика Microsoft, рекламный ID, геолокация, поиск Bing, виджеты, реклама, Copilot и Recall.",
         "services" => IsEn
-            ? "Background Windows services and network adapter latency optimizations."
-            : "Фоновые службы Windows и сетевые параметры для стабильного отклика.",
+            ? "Background Windows services, Fault Tolerant Heap (FTH) and network adapter stability."
+            : "Фоновые службы Windows, фикс статтеров FTH и стабильность сетевого адаптера.",
+        "defender" => IsEn
+            ? "Safe CPU limits, game folder exclusions, and a transparent manual guide if you want full control."
+            : "Тихий режим без детектов антивируса, исключения папок игр и ручная инструкция по полному отключению.",
         "expert" => IsEn
             ? "Kernel isolation (VBS/HVCI), GPU MSI interrupts, DWM MPO and CPU scheduler quantums."
             : "Изоляция ядра (VBS/HVCI), прерывания GPU MSI, DWM MPO и кванты планировщика ЦП.",
@@ -929,12 +1077,34 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public string NavOverviewLabel => IsEn ? "Overview" : "Обзор";
     public string NavGamingLabel => IsEn ? "Gaming & Input" : "Игры и ввод";
     public string NavSystemLabel => IsEn ? "System & Power" : "Система и питание";
+    public string NavTelemetryLabel => IsEn ? "Telemetry" : "Телеметрия";
     public string NavServicesLabel => IsEn ? "Services & Net" : "Службы и сеть";
+    public string NavDefenderLabel => "Windows Defender";
     public string NavStartupLabel => IsEn ? "Startup" : "Автозагрузка";
     public string NavCleanupLabel => IsEn ? "Cleanup & Debloat" : "Очистка и Debloat";
     public string NavFixesLabel => IsEn ? "Fixes" : "Исправления";
     public string NavExpertLabel => IsEn ? "Expert" : "Эксперт";
     public string NavRollbackLabel => IsEn ? "Rollback & Presets" : "Откат и пресеты";
+
+    // Windows Defender Dedicated Section Labels
+    public string DefenderSubtitle => IsEn
+        ? "Safe CPU limits, game folder exclusions, and a transparent manual guide if you want full control."
+        : "Тихий режим без детектов антивируса, исключения папок игр и ручная инструкция по полному отключению.";
+    public string DefenderSoftSectionTitle => IsEn ? "Safe Built-In Tuning (Zero AV False Positives)" : "Мягкая настройка (0 ложных срабатываний)";
+    public string DefenderManualTitle => IsEn ? "Full Manual Disable Guide (Windows Security)" : "Полное ручное отключение Windows Defender";
+    public string DefenderManualIntro => IsEn
+        ? "Boost intentionally never patches Defender services or Tamper Protection programmatically — doing so flags apps as trojans and breaks Windows 25H2/26H2 updates. If you specifically want Defender off, follow these 4 official steps:"
+        : "Boost намеренно не ломает службы Defender и Tamper Protection программно — иначе приложение начинает определяться как вирус, а крупные апдейты Windows (25H2 → 26H2) могут сломаться. Если вам нужно полностью выключить Defender, сделайте это вручную за 4 шага:";
+    public string DefenderStep1 => IsEn ? "1. Click «Open Windows Security» below → open «Virus & threat protection»." : "1. Нажмите «Открыть Безопасность Windows» ниже → перейдите в «Защита от вирусов и угроз».";
+    public string DefenderStep2 => IsEn ? "2. Under «Virus & threat protection settings» click «Manage settings»." : "2. В блоке «Параметры защиты от вирусов и других угроз» нажмите «Управление настройками».";
+    public string DefenderStep3 => IsEn ? "3. Toggle off: Real-time protection, Cloud-delivered protection, Automatic sample submission, and Tamper Protection." : "3. Выключите по очереди: «Защита в режиме реального времени», «Облачная защита», «Автоматическая отправка образцов» и «Защита от подделки».";
+    public string DefenderStep4 => IsEn ? "4. Keep in mind: Windows may re-enable Real-time protection after a reboot or major feature update — add game folders above if you just want zero FPS stutters permanently." : "4. Важно: после перезагрузки или крупного обновления Windows защита может включиться обратно. Если ваша цель — просто убрать фризы в играх навсегда, достаточно тихого режима и исключений папок выше.";
+    public string DefenderManualCaution => IsEn
+        ? "Disabling Real-time protection leaves Windows without built-in antivirus protection unless you install a third-party antivirus."
+        : "Отключение защиты в реальном времени оставляет Windows без встроенного антивируса, если у вас не установлен сторонний.";
+
+    public string RollbackHeading => IsEn ? "Saved Rollback Snapshots" : "Сохранённые снимки отката";
+    public string NoSnapshotsText => EmptySnapshotsText;
 
     public string ModuleWarningTitle => IsEn ? "Windows System Tweaker — Read Before Use" : "Твикер Windows (Boost) — важно перед началом";
     public string ModuleWarningBody => IsEn
@@ -1006,6 +1176,8 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     public ICommand OpenSummaryModalCommand { get; }
     public ICommand CloseSummaryModalCommand { get; }
     public ICommand ConfirmApplyChangesCommand { get; }
+    public ICommand RevertLastApplyCommand { get; }
+    public ICommand ContinueAfterApplyCommand { get; }
     public ICommand SetWin32PriorityCommand { get; }
     public ICommand OpenDefenderSettingsCommand { get; }
     public ICommand RemoveDefenderExclusionCommand { get; }
@@ -1050,6 +1222,12 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         OpenSummaryModalCommand = new SimpleCommand(_ => OpenSummaryModal());
         CloseSummaryModalCommand = new SimpleCommand(_ => IsSummaryModalOpen = false);
         ConfirmApplyChangesCommand = new SimpleCommand(_ => _ = ExecuteApplyChangesAsync());
+        RevertLastApplyCommand = new SimpleCommand(_ => _ = RevertLastApplyAsync());
+        ContinueAfterApplyCommand = new SimpleCommand(_ =>
+        {
+            if (!IsApplyInProgress)
+                IsApplyOverlayOpen = false;
+        });
         SetWin32PriorityCommand = new SimpleCommand(p =>
         {
             if (int.TryParse(p?.ToString(), out var val) && val is 0x02 or 0x26 or 0x1A)
@@ -1209,6 +1387,9 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         }
 
         RebuildVisibleTweaks();
+        DefenderTweaks.Clear();
+        foreach (var dt in _allTweaks.Where(t => t.Group == BoostSectionGroup.Defender))
+            DefenderTweaks.Add(dt);
         NotifyPendingCounts();
     }
 
@@ -1218,7 +1399,9 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         OnPropertyChanged(nameof(IsOverviewActive));
         OnPropertyChanged(nameof(IsGamingActive));
         OnPropertyChanged(nameof(IsSystemActive));
+        OnPropertyChanged(nameof(IsTelemetryActive));
         OnPropertyChanged(nameof(IsServicesActive));
+        OnPropertyChanged(nameof(IsDefenderActive));
         OnPropertyChanged(nameof(IsStartupActive));
         OnPropertyChanged(nameof(IsCleanupActive));
         OnPropertyChanged(nameof(IsFixesActive));
@@ -1242,6 +1425,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         {
             "gaming" => BoostSectionGroup.GamingInput,
             "system" => BoostSectionGroup.SystemPower,
+            "telemetry" => BoostSectionGroup.Telemetry,
             "services" => BoostSectionGroup.ServicesNetwork,
             _ => BoostSectionGroup.Expert
         };
@@ -1424,49 +1608,182 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         IsSummaryModalOpen = true;
     }
 
+    private void AppendApplyLog(int progress, string message)
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (progress >= 0)
+                ApplyOverlayProgress = progress;
+            if (!string.IsNullOrWhiteSpace(message))
+                ApplyLogLines.Add($"[{DateTime.Now:HH:mm:ss}]  {message}");
+        });
+    }
+
     private async Task ExecuteApplyChangesAsync()
     {
         if (IsBusy) return;
         IsSummaryModalOpen = false;
         IsBusy = true;
-        SetStatus(IsEn ? "Applying changes (waiting for UAC)..." : "Применение настроек (ожидание UAC)...", isError: false);
+
+        var changes = _allTweaks
+            .Where(t => t.HasPendingChange)
+            .Select(t => (t.Def, t.IsSelected))
+            .ToList();
+        int? win32Prio = HasPendingWin32Priority ? _selectedWin32Priority : null;
+        var totalChangeCount = changes.Count + (win32Prio.HasValue ? 1 : 0);
+
+        _lastAppliedSnapshot = null;
+        _lastApplyReverted = false;
+        ApplyLogLines.Clear();
+        ApplyHasErrors = false;
+        IsApplyFinished = false;
+        IsApplyInProgress = true;
+        ApplyOverlayProgress = 2;
+        ApplyOverlayTitle = IsEn ? "Applying optimizations..." : "Применение изменений...";
+        ApplyOverlaySubtitle = IsEn
+            ? $"Processing {totalChangeCount} selected change(s). Please keep this window open."
+            : $"Выполняется изменений: {totalChangeCount}. Не закрывайте окно до завершения.";
+        IsApplyOverlayOpen = true;
 
         try
         {
-            var changes = _allTweaks
-                .Where(t => t.HasPendingChange)
-                .Select(t => (t.Def, t.IsSelected))
-                .ToList();
-            int? win32Prio = HasPendingWin32Priority ? _selectedWin32Priority : null;
-
-            var (result, _) = await _engine.ApplyChangesAsync(
-                changes, _env, win32Prio, CreateRestorePointOnApply,
-                _configStore.Config.AutoBackupBeforeApply, _configStore.Config.WindowsUpdatePauseDays).ConfigureAwait(false);
+            var (result, savedSnap) = await _engine.ApplyChangesAsync(
+                changes,
+                _env,
+                win32Prio,
+                CreateRestorePointOnApply,
+                _configStore.Config.AutoBackupBeforeApply,
+                _configStore.Config.WindowsUpdatePauseDays,
+                isEn: IsEn,
+                onProgress: AppendApplyLog).ConfigureAwait(false);
 
             if (result.WasCancelledByUser)
             {
-                Dispatcher.UIThread.Post(() => SetStatus(IsEn ? "Operation cancelled (UAC declined)." : "Отменено пользователем (UAC отклонён).", isError: false));
+                Dispatcher.UIThread.Post(() =>
+                {
+                    IsApplyInProgress = false;
+                    IsApplyOverlayOpen = false;
+                    SetStatus(IsEn ? "Operation cancelled (UAC declined)." : "Отменено пользователем (UAC отклонён).", isError: false);
+                });
                 return;
             }
 
+            AppendApplyLog(95, IsEn ? "Verifying applied parameters on live system..." : "Проверка применённых параметров в системе...");
             await RefreshAllAsync().ConfigureAwait(false);
+
             Dispatcher.UIThread.Post(() =>
             {
+                _lastAppliedSnapshot = savedSnap;
+                _lastApplyReverted = false;
+                ApplyOverlayProgress = 100;
+                IsApplyInProgress = false;
+
                 if (result.Success)
                 {
+                    ApplyHasErrors = false;
                     var rpNote = result.RestorePointCreated ? (IsEn ? " · Restore point created" : " · Точка восстановления создана") : "";
                     var rebootNote = result.RequiresReboot ? (IsEn ? " · Reboot recommended" : " · Рекомендуется перезагрузка") : "";
-                    SetStatus((IsEn ? $"Applied cleanly ({changes.Count} tweaks)" : $"Успешно применено ({changes.Count})") + rpNote + rebootNote, isError: false);
+                    var summaryLine = (IsEn ? $"Applied cleanly ({totalChangeCount})" : $"Успешно применено параметров: {totalChangeCount}") + rpNote + rebootNote;
+
+                    ApplyLogLines.Add($"[{DateTime.Now:HH:mm:ss}]  ✓ {summaryLine}");
+                    ApplyOverlayTitle = IsEn ? "Applied" : "Применено";
+                    ApplyOverlaySubtitle = summaryLine;
+                    SetStatus(summaryLine, isError: false);
                 }
                 else
                 {
+                    ApplyHasErrors = true;
+                    foreach (var err in result.Errors)
+                        ApplyLogLines.Add($"[{DateTime.Now:HH:mm:ss}]  ! {err}");
+                    ApplyOverlayTitle = IsEn ? "Applied with warnings" : "Выполнено с замечаниями";
+                    ApplyOverlaySubtitle = result.Message;
                     SetStatus(result.Message, isError: true);
                 }
+
+                IsApplyFinished = true;
+                OnPropertyChanged(nameof(CanRevertLastApply));
             });
         }
         finally
         {
-            Dispatcher.UIThread.Post(() => IsBusy = false);
+            Dispatcher.UIThread.Post(() =>
+            {
+                IsApplyInProgress = false;
+                IsBusy = false;
+                OnPropertyChanged(nameof(CanRevertLastApply));
+            });
+        }
+    }
+
+    private async Task RevertLastApplyAsync()
+    {
+        if (IsBusy || _lastAppliedSnapshot == null || _lastApplyReverted) return;
+        var snap = _lastAppliedSnapshot;
+        IsBusy = true;
+
+        ApplyHasErrors = false;
+        IsApplyFinished = false;
+        IsApplyInProgress = true;
+        ApplyOverlayProgress = 4;
+        ApplyOverlayTitle = IsEn ? "Reverting changes..." : "Возврат изменений...";
+        ApplyOverlaySubtitle = IsEn
+            ? $"Restoring previous system state from snapshot #{snap.Id}."
+            : $"Восстанавливаем исходные параметры из снимка #{snap.Id}.";
+        ApplyLogLines.Add($"[{DateTime.Now:HH:mm:ss}]  — {(IsEn ? "Starting rollback..." : "Запуск возврата изменений...")}");
+
+        try
+        {
+            var res = await _engine.RollbackSnapshotAsync(snap, isEn: IsEn, onProgress: AppendApplyLog).ConfigureAwait(false);
+            if (res.WasCancelledByUser)
+            {
+                Dispatcher.UIThread.Post(() =>
+                {
+                    IsApplyInProgress = false;
+                    IsApplyFinished = true;
+                    ApplyOverlayTitle = IsEn ? "Applied" : "Применено";
+                    ApplyOverlaySubtitle = IsEn ? "Rollback cancelled (UAC declined)." : "Возврат отменён (UAC отклонён).";
+                    ApplyLogLines.Add($"[{DateTime.Now:HH:mm:ss}]  • {(IsEn ? "Rollback cancelled (UAC)." : "Возврат отменён (UAC).")}");
+                    OnPropertyChanged(nameof(CanRevertLastApply));
+                });
+                return;
+            }
+
+            AppendApplyLog(95, IsEn ? "Verifying restored values..." : "Проверка восстановленных значений...");
+            await RefreshAllAsync().ConfigureAwait(false);
+
+            Dispatcher.UIThread.Post(() =>
+            {
+                ApplyOverlayProgress = 100;
+                IsApplyInProgress = false;
+                if (res.Success)
+                {
+                    _lastApplyReverted = true;
+                    ApplyHasErrors = false;
+                    var msg = IsEn ? "All previous values have been restored." : "Все исходные параметры успешно возвращены.";
+                    ApplyLogLines.Add($"[{DateTime.Now:HH:mm:ss}]  ✓ {msg}");
+                    ApplyOverlayTitle = IsEn ? "Reverted" : "Изменения возвращены";
+                    ApplyOverlaySubtitle = msg;
+                    SetStatus(msg, isError: false);
+                }
+                else
+                {
+                    ApplyHasErrors = true;
+                    ApplyOverlayTitle = IsEn ? "Rollback warning" : "Возврат с замечаниями";
+                    ApplyOverlaySubtitle = res.Message;
+                    SetStatus(res.Message, isError: true);
+                }
+                IsApplyFinished = true;
+                OnPropertyChanged(nameof(CanRevertLastApply));
+            });
+        }
+        finally
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                IsApplyInProgress = false;
+                IsBusy = false;
+                OnPropertyChanged(nameof(CanRevertLastApply));
+            });
         }
     }
 

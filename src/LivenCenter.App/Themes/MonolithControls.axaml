@@ -257,6 +257,13 @@
     <Setter Property="FontSize" Value="14" />
     <Setter Property="Cursor" Value="Hand" />
   </Style>
+  <Style Selector="Button.nav-item.compact">
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
   <Style Selector="Button.nav-item:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Surface2Brush}" />
     <Setter Property="TextBlock.Foreground" Value="{DynamicResource InkPrimaryBrush}" />
@@ -543,6 +550,12 @@
   <!-- ====================================================================== -->
   <!-- LIQUID GLASS OVERRIDES (Smooth Apple Concentric Geometry + Crisp Ink)  -->
   <!-- ====================================================================== -->
+  <!-- Liquid Glass Workspace Stage: clean single translucent rim with zero corner darkening -->
+  <Style Selector="Window.liquid-glass Border.workspace-stage-rim">
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+    <Setter Property="Opacity" Value="0.65" />
+  </Style>
+
   <Style Selector="Window.liquid-glass Border.monolith-card">
     <Setter Property="CornerRadius" Value="20" />
     <Setter Property="BoxShadow" Value="0 12 34 0 #24000000" />

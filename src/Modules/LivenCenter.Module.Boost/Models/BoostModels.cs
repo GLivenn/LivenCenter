@@ -18,10 +18,12 @@ public enum BoostImpactLevel
 
 public enum BoostSectionGroup
 {
-    GamingInput = 0,    // Block 1 (Games/GPU) + Block 3 (Mouse/Input/UI)
-    SystemPower = 1,    // Block 2 (Power/SSD) + Block 4 (Privacy) + Block 5 (Updates/Defender)
-    ServicesNetwork = 2,// Block 6 (Services/FTH) + Block 7 (Network)
-    Expert = 3          // Block 9 (VBS, GPU MSI Mode, MPO, UAC Secure Desktop, Win32PrioritySeparation)
+    GamingInput = 0,    // Games, GPU, Mouse, Input, Visual FX
+    SystemPower = 1,    // Power plans, SSD, Hibernation, Windows Update, Store, UWP BG, Context Menu
+    Telemetry = 2,      // Telemetry, WER, Location, Cloud Sync, Edge BG, Bing, Widgets, Ads, Copilot/Recall
+    ServicesNetwork = 3,// Services, FTH, Network
+    Defender = 4,       // Windows Defender quiet mode (+ dedicated Exclusions & Manual Disable Guide)
+    Expert = 5          // VBS, GPU MSI Mode, MPO, UAC Secure Desktop, Win32PrioritySeparation
 }
 
 public enum BoostRegValueKind
@@ -92,6 +94,7 @@ public sealed class TweakDefinition
     public bool IsDualCcdX3dWarning { get; init; }
     public bool SkipOnArm64 { get; init; }
     public string SourceTag { get; init; } = "Boost"; // "BoosterX" | "LLC" | "BoosterX + LLC" | "Boost"
+    public string IconKey { get; init; } = "sliders";
 
     public required IReadOnlyList<TweakOperation> Operations { get; init; }
 
@@ -247,6 +250,7 @@ public sealed class BoostExecutionPlan
 public sealed class BoostPlanStep
 {
     public string Action { get; set; } = string.Empty;
+    public string? DisplayLabel { get; set; }
     public string? Hive { get; set; }
     public string? SubKey { get; set; }
     public string? ValueName { get; set; }

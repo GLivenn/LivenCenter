@@ -63,19 +63,11 @@ public sealed class MainWindowViewModel : ViewModelBase
 
     public bool IsSidebarExpanded
     {
-        get => _sidebarState.IsExpanded;
-        set
-        {
-            if (_sidebarState.IsExpanded != value)
-            {
-                _sidebarState.SetManual(value);
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(SidebarWidth));
-            }
-        }
+        get => true;
+        set { }
     }
 
-    public double SidebarWidth => _sidebarState.IsExpanded ? 224 : 68;
+    public double SidebarWidth => 200;
     public bool HasActiveModules => ActiveModules.Count > 0;
 
     public bool IsRestartBannerVisible
@@ -486,23 +478,9 @@ public sealed class MainWindowViewModel : ViewModelBase
 
     private void Navigate(string route)
     {
-        var prevExpanded = _sidebarState.IsExpanded;
         _activeRoute = route;
-        if (IsModuleActive)
-        {
-            _sidebarState.OnEnterModule();
-        }
-        else
-        {
+        if (!IsModuleActive)
             ActiveModuleView = null;
-            _sidebarState.OnLeaveModule();
-        }
-
-        if (_sidebarState.IsExpanded != prevExpanded)
-        {
-            OnPropertyChanged(nameof(IsSidebarExpanded));
-            OnPropertyChanged(nameof(SidebarWidth));
-        }
 
         foreach (var item in ActiveModules)
             item.IsActive = _activeRoute.Equals("module:" + item.Id, StringComparison.OrdinalIgnoreCase);

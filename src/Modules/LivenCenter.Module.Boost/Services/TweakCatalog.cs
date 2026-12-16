@@ -21,6 +21,7 @@ public static class TweakCatalog
             {
                 Id = "game-mode",
                 Group = BoostSectionGroup.GamingInput,
+                IconKey = "gamepad",
                 SubGroupRu = "Игры и графика",
                 SubGroupEn = "Gaming & Graphics",
                 TitleRu = "Игровой режим Windows (Game Mode)",
@@ -46,6 +47,7 @@ public static class TweakCatalog
             {
                 Id = "disable-game-dvr",
                 Group = BoostSectionGroup.GamingInput,
+                IconKey = "video-off",
                 SubGroupRu = "Игры и графика",
                 SubGroupEn = "Gaming & Graphics",
                 TitleRu = "Отключить фоновую запись Game DVR",
@@ -71,6 +73,7 @@ public static class TweakCatalog
             {
                 Id = "disable-game-bar",
                 Group = BoostSectionGroup.GamingInput,
+                IconKey = "overlay",
                 SubGroupRu = "Игры и графика",
                 SubGroupEn = "Gaming & Graphics",
                 TitleRu = "Отключить оверлей Xbox Game Bar",
@@ -102,6 +105,7 @@ public static class TweakCatalog
             {
                 Id = "mmcss-gaming",
                 Group = BoostSectionGroup.GamingInput,
+                IconKey = "cpu",
                 SubGroupRu = "Игры и графика",
                 SubGroupEn = "Gaming & Graphics",
                 TitleRu = "Настройка MMCSS (Приоритет игр и сети)",
@@ -131,6 +135,7 @@ public static class TweakCatalog
             {
                 Id = "enable-hags",
                 Group = BoostSectionGroup.GamingInput,
+                IconKey = "gpu",
                 SubGroupRu = "Игры и графика",
                 SubGroupEn = "Gaming & Graphics",
                 TitleRu = "Аппаратное планирование GPU (HAGS)",
@@ -160,6 +165,7 @@ public static class TweakCatalog
             {
                 Id = "disable-fso",
                 Group = BoostSectionGroup.GamingInput,
+                IconKey = "monitor",
                 SubGroupRu = "Игры и графика",
                 SubGroupEn = "Gaming & Graphics",
                 TitleRu = "Отключить глобальные Fullscreen Optimizations (FSO)",
@@ -184,6 +190,7 @@ public static class TweakCatalog
             {
                 Id = "win11-global-timer",
                 Group = BoostSectionGroup.GamingInput,
+                IconKey = "timer",
                 SubGroupRu = "Игры и графика",
                 SubGroupEn = "Gaming & Graphics",
                 TitleRu = "Глобальное разрешение таймера Win11",
@@ -213,6 +220,7 @@ public static class TweakCatalog
             {
                 Id = "disable-mouse-accel",
                 Group = BoostSectionGroup.GamingInput,
+                IconKey = "mouse",
                 SubGroupRu = "Мышь, ввод и интерфейс",
                 SubGroupEn = "Mouse, Input & Interface",
                 TitleRu = "Отключить акселерацию мыши (1:1 Raw)",
@@ -238,6 +246,7 @@ public static class TweakCatalog
             {
                 Id = "disable-sticky-keys",
                 Group = BoostSectionGroup.GamingInput,
+                IconKey = "keyboard",
                 SubGroupRu = "Мышь, ввод и интерфейс",
                 SubGroupEn = "Mouse, Input & Interface",
                 TitleRu = "Отключить залипание и фильтрацию клавиш",
@@ -263,6 +272,7 @@ public static class TweakCatalog
             {
                 Id = "optimize-visual-fx",
                 Group = BoostSectionGroup.GamingInput,
+                IconKey = "sparkles",
                 SubGroupRu = "Мышь, ввод и интерфейс",
                 SubGroupEn = "Mouse, Input & Interface",
                 TitleRu = "Оптимизация визуальных эффектов",
@@ -293,6 +303,7 @@ public static class TweakCatalog
             {
                 Id = "fast-menu-delay",
                 Group = BoostSectionGroup.GamingInput,
+                IconKey = "zap",
                 SubGroupRu = "Мышь, ввод и интерфейс",
                 SubGroupEn = "Mouse, Input & Interface",
                 TitleRu = "Убрать задержку раскрытия меню",
@@ -315,9 +326,10 @@ public static class TweakCatalog
             new()
             {
                 Id = "classic-context-menu",
-                Group = BoostSectionGroup.GamingInput,
-                SubGroupRu = "Мышь, ввод и интерфейс",
-                SubGroupEn = "Mouse, Input & Interface",
+                Group = BoostSectionGroup.SystemPower,
+                IconKey = "menu",
+                SubGroupRu = "Интерфейс и удобство",
+                SubGroupEn = "UI & Usability",
                 TitleRu = "Классическое контекстное меню (Win11)",
                 TitleEn = "Classic Right-Click Context Menu (Win11)",
                 DescriptionRu = "Возвращает полное классическое меню по правой кнопке мыши на Windows 11 без лишнего клика «Показать дополнительные параметры».",
@@ -338,9 +350,10 @@ public static class TweakCatalog
             new()
             {
                 Id = "disable-widgets",
-                Group = BoostSectionGroup.GamingInput,
-                SubGroupRu = "Мышь, ввод и интерфейс",
-                SubGroupEn = "Mouse, Input & Interface",
+                Group = BoostSectionGroup.Telemetry,
+                IconKey = "widget",
+                SubGroupRu = "Телеметрия и реклама",
+                SubGroupEn = "Telemetry & Ads",
                 TitleRu = "Отключить Виджеты и Новости",
                 TitleEn = "Disable Widgets & News Feed",
                 DescriptionRu = "Через официальные групповые политики отключает панель виджетов и ленту «Новости и интересы», освобождая ОЗУ без вмешательства в защитные драйверы.",
@@ -362,9 +375,10 @@ public static class TweakCatalog
             new()
             {
                 Id = "disable-ads-spotlight",
-                Group = BoostSectionGroup.GamingInput,
-                SubGroupRu = "Мышь, ввод и интерфейс",
-                SubGroupEn = "Mouse, Input & Interface",
+                Group = BoostSectionGroup.Telemetry,
+                IconKey = "megaphone",
+                SubGroupRu = "Телеметрия и реклама",
+                SubGroupEn = "Telemetry & Ads",
                 TitleRu = "Отключить рекламу, советы и Spotlight",
                 TitleEn = "Disable Ads, Tips & Spotlight",
                 DescriptionRu = "Отключает рекламные предложения в «Пуске», Проводнике, на экране блокировки, советы Windows и скрытую автоустановку рекламных приложений.",
@@ -395,9 +409,10 @@ public static class TweakCatalog
             new()
             {
                 Id = "disable-copilot-recall",
-                Group = BoostSectionGroup.GamingInput,
-                SubGroupRu = "Мышь, ввод и интерфейс",
-                SubGroupEn = "Mouse, Input & Interface",
+                Group = BoostSectionGroup.Telemetry,
+                IconKey = "bot",
+                SubGroupRu = "Телеметрия и ИИ",
+                SubGroupEn = "Telemetry & AI",
                 TitleRu = "Отключить Windows Copilot и Recall (AI)",
                 TitleEn = "Disable Windows Copilot & Recall (AI)",
                 DescriptionRu = "Через официальные политики Windows 11 отключает встроенного ИИ-ассистента Copilot и фоновый сбор снимков экрана Windows Recall (24H2+).",
@@ -427,6 +442,7 @@ public static class TweakCatalog
             {
                 Id = "power-ultimate",
                 Group = BoostSectionGroup.SystemPower,
+                IconKey = "bolt",
                 SubGroupRu = "Электропитание и накопители",
                 SubGroupEn = "Power & Storage",
                 TitleRu = "Схема «Максимальная производительность»",
@@ -451,6 +467,7 @@ public static class TweakCatalog
             {
                 Id = "disable-core-parking",
                 Group = BoostSectionGroup.SystemPower,
+                IconKey = "cpu",
                 SubGroupRu = "Электропитание и накопители",
                 SubGroupEn = "Power & Storage",
                 TitleRu = "Отключить парковку ядер CPU",
@@ -475,6 +492,7 @@ public static class TweakCatalog
             {
                 Id = "disable-pcie-usb-saving",
                 Group = BoostSectionGroup.SystemPower,
+                IconKey = "usb",
                 SubGroupRu = "Электропитание и накопители",
                 SubGroupEn = "Power & Storage",
                 TitleRu = "Отключить энергосбережение PCIe и USB",
@@ -500,6 +518,7 @@ public static class TweakCatalog
             {
                 Id = "disable-hibernation",
                 Group = BoostSectionGroup.SystemPower,
+                IconKey = "moon",
                 SubGroupRu = "Электропитание и накопители",
                 SubGroupEn = "Power & Storage",
                 TitleRu = "Отключить гибернацию (освободить 4–16 ГБ)",
@@ -524,6 +543,7 @@ public static class TweakCatalog
             {
                 Id = "disable-fast-startup",
                 Group = BoostSectionGroup.SystemPower,
+                IconKey = "power",
                 SubGroupRu = "Электропитание и накопители",
                 SubGroupEn = "Power & Storage",
                 TitleRu = "Отключить Быстрый запуск (Fast Startup)",
@@ -547,6 +567,7 @@ public static class TweakCatalog
             {
                 Id = "optimize-ssd-ntfs",
                 Group = BoostSectionGroup.SystemPower,
+                IconKey = "harddrive",
                 SubGroupRu = "Электропитание и накопители",
                 SubGroupEn = "Power & Storage",
                 TitleRu = "Оптимизация SSD (TRIM + NTFS Last Access + 8.3)",
@@ -575,7 +596,8 @@ public static class TweakCatalog
             new()
             {
                 Id = "disable-telemetry",
-                Group = BoostSectionGroup.SystemPower,
+                Group = BoostSectionGroup.Telemetry,
+                IconKey = "eye-off",
                 SubGroupRu = "Приватность и телеметрия",
                 SubGroupEn = "Privacy & Telemetry",
                 TitleRu = "Телеметрия, диагностика и рекламный ID",
@@ -605,7 +627,8 @@ public static class TweakCatalog
             new()
             {
                 Id = "disable-wer",
-                Group = BoostSectionGroup.SystemPower,
+                Group = BoostSectionGroup.Telemetry,
+                IconKey = "bug",
                 SubGroupRu = "Приватность и телеметрия",
                 SubGroupEn = "Privacy & Telemetry",
                 TitleRu = "Отключить отчёты об ошибках (WER)",
@@ -629,7 +652,8 @@ public static class TweakCatalog
             new()
             {
                 Id = "disable-location",
-                Group = BoostSectionGroup.SystemPower,
+                Group = BoostSectionGroup.Telemetry,
+                IconKey = "map-pin",
                 SubGroupRu = "Приватность и телеметрия",
                 SubGroupEn = "Privacy & Telemetry",
                 TitleRu = "Отключить геолокацию Windows",
@@ -653,7 +677,8 @@ public static class TweakCatalog
             new()
             {
                 Id = "disable-cloud-sync",
-                Group = BoostSectionGroup.SystemPower,
+                Group = BoostSectionGroup.Telemetry,
+                IconKey = "cloud-off",
                 SubGroupRu = "Приватность и телеметрия",
                 SubGroupEn = "Privacy & Telemetry",
                 TitleRu = "Отключить облачную синхронизацию Microsoft",
@@ -678,7 +703,8 @@ public static class TweakCatalog
             new()
             {
                 Id = "disable-edge-background",
-                Group = BoostSectionGroup.SystemPower,
+                Group = BoostSectionGroup.Telemetry,
+                IconKey = "globe",
                 SubGroupRu = "Приватность и телеметрия",
                 SubGroupEn = "Privacy & Telemetry",
                 TitleRu = "Отключить фон и Startup Boost для Edge",
@@ -702,7 +728,8 @@ public static class TweakCatalog
             new()
             {
                 Id = "disable-bing-search",
-                Group = BoostSectionGroup.SystemPower,
+                Group = BoostSectionGroup.Telemetry,
+                IconKey = "search",
                 SubGroupRu = "Приватность и телеметрия",
                 SubGroupEn = "Privacy & Telemetry",
                 TitleRu = "Убрать веб-поиск Bing из меню «Пуск»",
@@ -727,8 +754,9 @@ public static class TweakCatalog
             {
                 Id = "disable-uwp-background",
                 Group = BoostSectionGroup.SystemPower,
-                SubGroupRu = "Приватность и телеметрия",
-                SubGroupEn = "Privacy & Telemetry",
+                IconKey = "layers",
+                SubGroupRu = "Фоновая активность",
+                SubGroupEn = "Background Activity",
                 TitleRu = "Ограничить фоновую работу UWP-приложений",
                 TitleEn = "Restrict Background UWP Store Apps",
                 DescriptionRu = "Запрещает приложениям из Microsoft Store крутиться в фоне, пока вы их сами не откроете (с правильным флагом GlobalUserDisabled=1).",
@@ -754,8 +782,9 @@ public static class TweakCatalog
             {
                 Id = "disable-wu-drivers",
                 Group = BoostSectionGroup.SystemPower,
-                SubGroupRu = "Обновления и Windows Defender",
-                SubGroupEn = "Updates & Windows Defender",
+                IconKey = "refresh-cw",
+                SubGroupRu = "Обновления и драйверы",
+                SubGroupEn = "Updates & Drivers",
                 TitleRu = "Запретить автоподмену драйверов через Windows Update",
                 TitleEn = "Block Driver Overwrites via Windows Update",
                 DescriptionRu = "Официальные политики ExcludeWUDriversInQualityUpdate=1 — Windows больше не будет втихую перезатирать ваши свежие драйверы GPU и чипсета старыми версиями.",
@@ -780,8 +809,9 @@ public static class TweakCatalog
             {
                 Id = "pause-windows-updates",
                 Group = BoostSectionGroup.SystemPower,
-                SubGroupRu = "Обновления и Windows Defender",
-                SubGroupEn = "Updates & Windows Defender",
+                IconKey = "pause-circle",
+                SubGroupRu = "Обновления и драйверы",
+                SubGroupEn = "Updates & Drivers",
                 TitleRu = "Безопасная пауза автообновлений Windows",
                 TitleEn = "Safe Pause for Automatic Windows Updates",
                 DescriptionRu = "Переводит Центр обновлений в ручной режим уведомлений (AUOptions=2) и ставит официальную паузу обновлений без вырезания служб и без IFEO-хаков. 100% безопасно для будущего апдейта до 26H2!",
@@ -808,8 +838,9 @@ public static class TweakCatalog
             {
                 Id = "disable-store-autoupdates",
                 Group = BoostSectionGroup.SystemPower,
-                SubGroupRu = "Обновления и Windows Defender",
-                SubGroupEn = "Updates & Windows Defender",
+                IconKey = "download",
+                SubGroupRu = "Обновления и драйверы",
+                SubGroupEn = "Updates & Drivers",
                 TitleRu = "Отключить автообновления Microsoft Store",
                 TitleEn = "Disable Microsoft Store Auto-Updates",
                 DescriptionRu = "Запрещает Microsoft Store внезапно выкачивать гигабайты обновлений в фоне во время онлайн-игры.",
@@ -831,8 +862,9 @@ public static class TweakCatalog
             {
                 Id = "disable-delivery-opt",
                 Group = BoostSectionGroup.SystemPower,
-                SubGroupRu = "Обновления и Windows Defender",
-                SubGroupEn = "Updates & Windows Defender",
+                IconKey = "share",
+                SubGroupRu = "Обновления и драйверы",
+                SubGroupEn = "Updates & Drivers",
                 TitleRu = "Отключить P2P-раздачу обновлений (Delivery Optimization)",
                 TitleEn = "Disable Delivery Optimization P2P Uploads",
                 DescriptionRu = "Запрещает Windows использовать ваш интернет-канал для фоновой раздачи обновлений другим ПК (DODownloadMode=0).",
@@ -853,9 +885,10 @@ public static class TweakCatalog
             new()
             {
                 Id = "defender-quiet-mode",
-                Group = BoostSectionGroup.SystemPower,
-                SubGroupRu = "Обновления и Windows Defender",
-                SubGroupEn = "Updates & Windows Defender",
+                Group = BoostSectionGroup.Defender,
+                IconKey = "shield",
+                SubGroupRu = "Windows Defender",
+                SubGroupEn = "Windows Defender",
                 TitleRu = "Тихий режим Windows Defender (лимит 15% CPU)",
                 TitleEn = "Quiet Windows Defender (15% CPU Cap)",
                 DescriptionRu = "Через официальный Set-MpPreference ограничивает фоновое сканирование до 15% ЦП, отключает догоняющие сканы и облачную телеметрию MAPS. Не выключает защиту и имеет 0 детектов антивируса!",
@@ -885,6 +918,7 @@ public static class TweakCatalog
             {
                 Id = "disable-fth",
                 Group = BoostSectionGroup.ServicesNetwork,
+                IconKey = "wrench",
                 SubGroupRu = "Службы и стабильность",
                 SubGroupEn = "Services & Stability",
                 TitleRu = "Отключить Fault Tolerant Heap (FTH)",
@@ -910,6 +944,7 @@ public static class TweakCatalog
             {
                 Id = "disable-sysmain",
                 Group = BoostSectionGroup.ServicesNetwork,
+                IconKey = "database",
                 SubGroupRu = "Службы и стабильность",
                 SubGroupEn = "Services & Stability",
                 TitleRu = "Отключить SysMain (Superfetch)",
@@ -932,6 +967,7 @@ public static class TweakCatalog
             {
                 Id = "disable-search-indexing",
                 Group = BoostSectionGroup.ServicesNetwork,
+                IconKey = "search",
                 SubGroupRu = "Службы и стабильность",
                 SubGroupEn = "Services & Stability",
                 TitleRu = "Отключить индексирование поиска (WSearch)",
@@ -954,6 +990,7 @@ public static class TweakCatalog
             {
                 Id = "disable-print-spooler",
                 Group = BoostSectionGroup.ServicesNetwork,
+                IconKey = "printer",
                 SubGroupRu = "Службы и стабильность",
                 SubGroupEn = "Services & Stability",
                 TitleRu = "Отключить службу печати (Print Spooler)",
@@ -976,6 +1013,7 @@ public static class TweakCatalog
             {
                 Id = "disable-shell-autorun",
                 Group = BoostSectionGroup.ServicesNetwork,
+                IconKey = "disc",
                 SubGroupRu = "Службы и стабильность",
                 SubGroupEn = "Services & Stability",
                 TitleRu = "Отключить автозапуск съёмных носителей",
@@ -998,6 +1036,7 @@ public static class TweakCatalog
             {
                 Id = "network-disable-powersaving",
                 Group = BoostSectionGroup.ServicesNetwork,
+                IconKey = "wifi",
                 SubGroupRu = "Сеть (без плацебо)",
                 SubGroupEn = "Network (No Placebo)",
                 TitleRu = "Отключить энергосбережение сетевой карты",
@@ -1025,6 +1064,7 @@ public static class TweakCatalog
             {
                 Id = "network-harden-legacy",
                 Group = BoostSectionGroup.ServicesNetwork,
+                IconKey = "lock",
                 SubGroupRu = "Сеть (без плацебо)",
                 SubGroupEn = "Network (No Placebo)",
                 TitleRu = "Отключить устаревшие дырявые протоколы (SMBv1 / LLMNR / WPAD / WDigest)",
@@ -1055,6 +1095,7 @@ public static class TweakCatalog
             {
                 Id = "expert-disable-vbs",
                 Group = BoostSectionGroup.Expert,
+                IconKey = "shield-alert",
                 SubGroupRu = "Экспертный блок (с риском)",
                 SubGroupEn = "Expert Tweaks (Use With Caution)",
                 TitleRu = "Отключить VBS и Изоляцию ядра (HVCI)",
@@ -1080,6 +1121,7 @@ public static class TweakCatalog
             {
                 Id = "expert-gpu-msi-mode",
                 Group = BoostSectionGroup.Expert,
+                IconKey = "gpu",
                 SubGroupRu = "Экспертный блок (с риском)",
                 SubGroupEn = "Expert Tweaks (Use With Caution)",
                 TitleRu = "Включить MSI Mode (ТОЛЬКО для видеокарты)",
@@ -1107,6 +1149,7 @@ public static class TweakCatalog
             {
                 Id = "expert-disable-mpo",
                 Group = BoostSectionGroup.Expert,
+                IconKey = "monitor",
                 SubGroupRu = "Экспертный блок (с риском)",
                 SubGroupEn = "Expert Tweaks (Use With Caution)",
                 TitleRu = "Отключить Multi-Plane Overlay (MPO)",
@@ -1130,6 +1173,7 @@ public static class TweakCatalog
             {
                 Id = "expert-uac-no-dim",
                 Group = BoostSectionGroup.Expert,
+                IconKey = "alert",
                 SubGroupRu = "Экспертный блок (с риском)",
                 SubGroupEn = "Expert Tweaks (Use With Caution)",
                 TitleRu = "UAC без затемнения экрана (Secure Desktop Off)",

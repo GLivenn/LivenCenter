@@ -127,8 +127,12 @@ public sealed partial class BoostEngine
         bool createRestorePoint,
         bool saveRollbackSnapshot,
         int wuPauseDays,
+        bool isEn = false,
+        Action<int, string>? onProgress = null,
         CancellationToken ct = default)
     {
+        onProgress?.Invoke(4, isEn ? "Building execution plan..." : "Подготовка плана изменений...");
+
         var plan = new BoostExecutionPlan
         {
             CreateRestorePoint = createRestorePoint,
@@ -141,10 +145,24 @@ public sealed partial class BoostEngine
             if (tweak.RequiresReboot)
                 requiresReboot = true;
 
+            var labelPrefix = enable ? (isEn ? "Applying" : "Применение") : (isEn ? "Reverting" : "Сброс");
+            var labelTitle = isEn ? tweak.TitleEn : tweak.TitleRu;
+            var stepLabel = $"{labelPrefix}: {labelTitle}";
+
+            var firstOp = true;
             foreach (var op in tweak.Operations)
             {
                 if (op.DesktopOnly && env.IsLaptop) continue;
+                var prevCount = plan.Steps.Count;
                 AddOperationSteps(plan, op, enable, env, wuPauseDays);
+                for (var i = prevCount; i < plan.Steps.Count; i++)
+                {
+                    if (firstOp && i == prevCount)
+                    {
+                        plan.Steps[i].DisplayLabel = stepLabel;
+                        firstOp = false;
+                    }
+                }
             }
         }
 
@@ -153,6 +171,9 @@ public sealed partial class BoostEngine
             plan.Steps.Add(new BoostPlanStep
             {
                 Action = "reg_set",
+                DisplayLabel = isEn
+                    ? $"Applying: Win32PrioritySeparation (0x{newWin32PrioritySeparation.Value:X2})"
+                    : $"Применение: Win32PrioritySeparation (0x{newWin32PrioritySeparation.Value:X2})",
                 Hive = "HKLM",
                 SubKey = @"SYSTEM\CurrentControlSet\Control\PriorityControl",
                 ValueName = "Win32PrioritySeparation",
@@ -169,24 +190,38 @@ public sealed partial class BoostEngine
         RollbackSnapshot? snapshot = null;
         if (saveRollbackSnapshot && (changes.Count > 0 || newWin32PrioritySeparation.HasValue))
         {
+            onProgress?.Invoke(10, isEn
+                ? "Saving local rollback snapshot of original keys..."
+                : "Сохранение снимка исходных значений для отката...");
             snapshot = CaptureSnapshot(changes, env, newWin32PrioritySeparation,
                 $"{changes.Count} tweak(s) · {DateTime.Now:dd.MM HH:mm}");
         }
 
-        var result = await ExecutePlanAsync(plan, ct).ConfigureAwait(false);
+        var result = await ExecutePlanAsync(plan, isEn, onProgress, ct).ConfigureAwait(false);
         result.RequiresReboot = requiresReboot;
 
         if (result.Success && snapshot != null)
         {
             _store.SaveSnapshot(snapshot);
+            onProgress?.Invoke(92, isEn
+                ? $"Rollback snapshot #{snapshot.Id} saved."
+                : $"Снимок отката #{snapshot.Id} сохранён.");
             return (result, snapshot);
         }
 
         return (result, null);
     }
 
-    public Task<BoostExecutionResult> RollbackSnapshotAsync(RollbackSnapshot snapshot, CancellationToken ct = default)
+    public Task<BoostExecutionResult> RollbackSnapshotAsync(
+        RollbackSnapshot snapshot,
+        bool isEn = false,
+        Action<int, string>? onProgress = null,
+        CancellationToken ct = default)
     {
+        onProgress?.Invoke(5, isEn
+            ? $"Preparing rollback for snapshot #{snapshot.Id}..."
+            : $"Подготовка отката снимка #{snapshot.Id}...");
+
         var plan = new BoostExecutionPlan { CreateRestorePoint = false };
 
         foreach (var rb in snapshot.RegistryBackups)
@@ -194,11 +229,17 @@ public sealed partial class BoostEngine
             if (!IsSafeHive(rb.Hive) || string.IsNullOrWhiteSpace(rb.SubKey))
                 continue;
 
+            var shortKey = rb.SubKey.Contains('\\') ? rb.SubKey[(rb.SubKey.LastIndexOf('\\') + 1)..] : rb.SubKey;
+            var label = isEn
+                ? $"Restoring registry: {shortKey}\\{rb.ValueName}"
+                : $"Восстановление реестра: {shortKey}\\{rb.ValueName}";
+
             if (rb.Existed)
             {
                 plan.Steps.Add(new BoostPlanStep
                 {
                     Action = "reg_set",
+                    DisplayLabel = label,
                     Hive = rb.Hive,
                     SubKey = rb.SubKey,
                     ValueName = rb.ValueName,
@@ -211,6 +252,7 @@ public sealed partial class BoostEngine
                 plan.Steps.Add(new BoostPlanStep
                 {
                     Action = "reg_del",
+                    DisplayLabel = label,
                     Hive = rb.Hive,
                     SubKey = rb.SubKey,
                     ValueName = rb.ValueName
@@ -224,6 +266,9 @@ public sealed partial class BoostEngine
             plan.Steps.Add(new BoostPlanStep
             {
                 Action = "svc_start",
+                DisplayLabel = isEn
+                    ? $"Restoring service: {sb.ServiceName}"
+                    : $"Восстановление службы: {sb.ServiceName}",
                 ServiceName = sb.ServiceName,
                 IntArg = Math.Clamp(sb.OriginalStartType, 2, 4)
             });
@@ -234,6 +279,7 @@ public sealed partial class BoostEngine
             plan.Steps.Add(new BoostPlanStep
             {
                 Action = "power_restore",
+                DisplayLabel = isEn ? "Restoring previous power plan..." : "Восстановление исходной схемы питания...",
                 StringArg = snapshot.OriginalPowerPlanGuid
             });
         }
@@ -242,11 +288,12 @@ public sealed partial class BoostEngine
         {
             plan.Steps.Add(new BoostPlanStep
             {
-                Action = snapshot.OriginalHibernationEnabled.Value ? "hiber_on" : "hiber_off"
+                Action = snapshot.OriginalHibernationEnabled.Value ? "hiber_on" : "hiber_off",
+                DisplayLabel = isEn ? "Restoring hibernation state..." : "Восстановление режима гибернации..."
             });
         }
 
-        return ExecutePlanAsync(plan, ct);
+        return ExecutePlanAsync(plan, isEn, onProgress, ct);
     }
 
     public Task<BoostExecutionResult> CreateRestorePointOnlyAsync(string name, CancellationToken ct = default)
@@ -256,21 +303,21 @@ public sealed partial class BoostEngine
             CreateRestorePoint = true,
             RestorePointName = string.IsNullOrWhiteSpace(name) ? $"LivenCenter Boost ({DateTime.Now:yyyy-MM-dd HH:mm})" : name.Trim()
         };
-        return ExecutePlanAsync(plan, ct);
+        return ExecutePlanAsync(plan, ct: ct);
     }
 
     public Task<BoostExecutionResult> ExecuteSingleActionAsync(BoostPlanStep step, CancellationToken ct = default)
     {
         var plan = new BoostExecutionPlan { CreateRestorePoint = false };
         plan.Steps.Add(step);
-        return ExecutePlanAsync(plan, ct);
+        return ExecutePlanAsync(plan, ct: ct);
     }
 
     public Task<BoostExecutionResult> ExecuteStepsAsync(IEnumerable<BoostPlanStep> steps, CancellationToken ct = default)
     {
         var plan = new BoostExecutionPlan { CreateRestorePoint = false };
         plan.Steps.AddRange(steps);
-        return ExecutePlanAsync(plan, ct);
+        return ExecutePlanAsync(plan, ct: ct);
     }
 
     private static void AddOperationSteps(
@@ -412,7 +459,11 @@ public sealed partial class BoostEngine
         }
     }
 
-    private async Task<BoostExecutionResult> ExecutePlanAsync(BoostExecutionPlan plan, CancellationToken ct)
+    private async Task<BoostExecutionResult> ExecutePlanAsync(
+        BoostExecutionPlan plan,
+        bool isEn = false,
+        Action<int, string>? onProgress = null,
+        CancellationToken ct = default)
     {
         var token = Guid.NewGuid().ToString("N");
         var tempRoot = Path.Combine(Path.GetTempPath(), $"liven_boost_{token}");
@@ -420,6 +471,7 @@ public sealed partial class BoostEngine
 
         var planPath = Path.Combine(tempRoot, "plan.json");
         var resultPath = Path.Combine(tempRoot, "result.json");
+        var progressPath = Path.Combine(tempRoot, "progress.log");
         var scriptPath = Path.Combine(tempRoot, "runner.ps1");
 
         try
@@ -428,10 +480,23 @@ public sealed partial class BoostEngine
             await File.WriteAllTextAsync(scriptPath, BuildHardenedRunnerScript(), new UTF8Encoding(false), ct).ConfigureAwait(false);
 
             var isAdmin = SystemInspector.CheckIsAdministrator();
+            if (!isAdmin)
+            {
+                onProgress?.Invoke(14, isEn
+                    ? "Waiting for administrator confirmation (UAC)..."
+                    : "Ожидание подтверждения прав администратора (UAC)...");
+            }
+            else
+            {
+                onProgress?.Invoke(16, isEn
+                    ? "Starting elevated system runner..."
+                    : "Запуск системного исполнителя...");
+            }
+
             var psi = new ProcessStartInfo
             {
                 FileName = "powershell.exe",
-                Arguments = $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"{scriptPath}\" -PlanPath \"{planPath}\" -ResultPath \"{resultPath}\"",
+                Arguments = $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"{scriptPath}\" -PlanPath \"{planPath}\" -ResultPath \"{resultPath}\" -ProgressPath \"{progressPath}\"",
                 UseShellExecute = !isAdmin,
                 CreateNoWindow = isAdmin,
                 WindowStyle = ProcessWindowStyle.Hidden
@@ -460,7 +525,48 @@ public sealed partial class BoostEngine
 
             using (proc)
             {
+                var readLines = 0;
+                var totalSteps = Math.Max(1, plan.Steps.Count + (plan.CreateRestorePoint ? 1 : 0));
+
+                void DrainProgress()
+                {
+                    if (onProgress == null || !File.Exists(progressPath)) return;
+                    try
+                    {
+                        using var fs = new FileStream(progressPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                        using var sr = new StreamReader(fs, Encoding.UTF8);
+                        var allLines = new List<string>();
+                        while (sr.ReadLine() is { } ln)
+                            allLines.Add(ln);
+
+                        while (readLines < allLines.Count)
+                        {
+                            var line = allLines[readLines++];
+                            if (string.IsNullOrWhiteSpace(line)) continue;
+                            var parts = line.Split('|', 3);
+                            if (parts.Length == 3 && int.TryParse(parts[0], out var idx) && int.TryParse(parts[1], out var tot))
+                            {
+                                var denom = Math.Max(1, tot > 0 ? tot : totalSteps);
+                                var pct = 18 + (int)Math.Round(70.0 * Math.Clamp(idx, 0, denom) / denom);
+                                onProgress(Math.Clamp(pct, 18, 90), parts[2]);
+                            }
+                            else
+                            {
+                                onProgress(Math.Clamp(18 + readLines * 3, 18, 88), line);
+                            }
+                        }
+                    }
+                    catch { }
+                }
+
+                while (!proc.HasExited)
+                {
+                    DrainProgress();
+                    await Task.Delay(75, ct).ConfigureAwait(false);
+                }
+
                 await proc.WaitForExitAsync(ct).ConfigureAwait(false);
+                DrainProgress();
             }
 
             if (File.Exists(resultPath))
@@ -516,7 +622,8 @@ public sealed partial class BoostEngine
         return """
 param(
     [Parameter(Mandatory=$true)][string]$PlanPath,
-    [Parameter(Mandatory=$true)][string]$ResultPath
+    [Parameter(Mandatory=$true)][string]$ResultPath,
+    [string]$ProgressPath = ""
 )
 
 $ErrorActionPreference = 'Continue'
@@ -524,6 +631,18 @@ $plan = Get-Content -Path $PlanPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $errors = New-Object System.Collections.Generic.List[string]
 $applied = 0
 $rpCreated = $false
+$totalProgressUnits = $plan.Steps.Count + $(if ($plan.CreateRestorePoint) { 1 } else { 0 })
+if ($totalProgressUnits -lt 1) { $totalProgressUnits = 1 }
+$progressIndex = 0
+
+function Write-LiveProgress([string]$msg) {
+    if (-not [string]::IsNullOrWhiteSpace($ProgressPath) -and -not [string]::IsNullOrWhiteSpace($msg)) {
+        try {
+            $utf8 = New-Object System.Text.UTF8Encoding($false)
+            [System.IO.File]::AppendAllText($ProgressPath, "$progressIndex|$totalProgressUnits|$msg`n", $utf8)
+        } catch {}
+    }
+}
 
 function Get-RegRoot([string]$hive) {
     if ($hive -eq 'HKCU') { return [Microsoft.Win32.Registry]::CurrentUser }
@@ -629,10 +748,21 @@ public static class LivenSrNative {
 }
 
 if ($plan.CreateRestorePoint) {
+    Write-LiveProgress "Создание Точки восстановления Windows..."
     $rpCreated = Create-NativeRestorePoint $plan.RestorePointName
+    $progressIndex++
+    if ($rpCreated) {
+        Write-LiveProgress "✓ Точка восстановления Windows создана"
+    } else {
+        Write-LiveProgress "• Точка восстановления пропущена (Защита системы не активна)"
+    }
 }
 
 foreach ($step in $plan.Steps) {
+    if (-not [string]::IsNullOrWhiteSpace($step.DisplayLabel)) {
+        Write-LiveProgress $step.DisplayLabel
+    }
+    $progressIndex++
     try {
         switch ($step.Action) {
             'reg_set' {

@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using LivenCenter.Module.Boost.ViewModels;
@@ -10,6 +11,18 @@ public partial class BoostView : UserControl
     public BoostView()
     {
         InitializeComponent();
+    }
+
+    private void OnTweakHeaderPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+
+        if (sender is Control { DataContext: TweakItemViewModel item })
+        {
+            item.IsExpanded = !item.IsExpanded;
+            e.Handled = true;
+        }
     }
 
     private async void OnAddDefenderExclusionClick(object? sender, RoutedEventArgs e)
