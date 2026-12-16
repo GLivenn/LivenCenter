@@ -175,12 +175,31 @@ try {
     $regJson = Get-Content $regPath -Raw -Encoding UTF8 | ConvertFrom-Json
     $repoBase = $regJson.repository.TrimEnd('/')
 
+    # Record latest core version & GitHub Release URL for automatic startup update checks
+    if ($regJson.PSObject.Properties['latestCoreVersion']) {
+        $regJson.latestCoreVersion = $coreVersion
+    } else {
+        $regJson | Add-Member -NotePropertyName 'latestCoreVersion' -NotePropertyValue $coreVersion
+    }
+    $coreReleaseUrl = "$repoBase/releases/tag/v$coreVersion"
+    if ($regJson.PSObject.Properties['coreReleaseUrl']) {
+        $regJson.coreReleaseUrl = $coreReleaseUrl
+    } else {
+        $regJson | Add-Member -NotePropertyName 'coreReleaseUrl' -NotePropertyValue $coreReleaseUrl
+    }
+
     foreach ($entry in $regJson.modules) {
         if ($moduleHashes.ContainsKey($entry.id)) {
             $ver = $moduleVersions[$entry.id]
-            $entry.version = $ver
-            $entry.sha256 = $moduleHashes[$entry.id]
-            $entry.downloadUrl = "$repoBase/releases/download/mod-$($entry.id)-v$ver/$($entry.id)-$ver.zip"
+            $expectedUrl = "$repoBase/releases/download/mod-$($entry.id)-v$ver/$($entry.id)-$ver.zip"
+            # Only overwrite sha256 when the module version changed or sha256 is empty,
+            # so untouched modules keep matching their already-published GitHub Releases!
+            $versionChanged = ($entry.version -ne $ver) -or [string]::IsNullOrWhiteSpace($entry.sha256)
+            if ($versionChanged) {
+                $entry.version = $ver
+                $entry.sha256 = $moduleHashes[$entry.id]
+                $entry.downloadUrl = $expectedUrl
+            }
         }
     }
 

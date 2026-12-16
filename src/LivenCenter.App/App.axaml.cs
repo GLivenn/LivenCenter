@@ -263,25 +263,27 @@ public partial class App : Application
                     settingsVm.GlassDensityPercent = 100;
                 }, logger);
 
-                // 6. Settings in Dark Liquid Glass PEAK (100% density)
-                await CaptureAsync(Path.Combine(outDir, "06_settings_liquid_glass_dark_100.png"), () =>
+                // 6. Settings in Dark Liquid Glass (scrolled / checking bottom About + Telegram & GitHub!)
+                await CaptureAsync(Path.Combine(outDir, "06_settings_bottom_v11.png"), () =>
                 {
+                    settingsVm.SetThemeCommand.Execute("Dark");
                     mainVm.NavigateSettingsCommand.Execute(null);
                 }, logger);
 
-                // 7. Home in Ultra-Clear Dark Liquid Glass (15% density — tests text visibility at low density!)
-                await CaptureAsync(Path.Combine(outDir, "07_home_liquid_glass_dark_15.png"), () =>
+                // 7. AppHub v1.1.0 with new Gaming (Steam/Epic/Riot), Music (Spotify/Yandex/SoundCloud), Opera & OBS!
+                await CaptureAsync(Path.Combine(outDir, "07_apphub_v11_dark.png"), () =>
                 {
-                    settingsVm.GlassDensityPercent = 15;
-                    mainVm.NavigateHomeCommand.Execute(null);
+                    settingsVm.SetThemeCommand.Execute("Dark");
+                    settingsVm.SelectAccentCommand.Execute("prism");
+                    mainVm.OpenModuleCommand.Execute("AppHub");
                 }, logger);
 
-                // 8. Home in Light Liquid Glass PEAK (100% density + Cobalt)
-                await CaptureAsync(Path.Combine(outDir, "08_home_liquid_glass_light_100.png"), () =>
+                // 8. AppHub v1.1.0 in Liquid Glass!
+                await CaptureAsync(Path.Combine(outDir, "08_apphub_v11_glass.png"), () =>
                 {
-                    settingsVm.SetGlassToneCommand.Execute("Light");
-                    settingsVm.SelectAccentCommand.Execute("blue");
-                    settingsVm.GlassDensityPercent = 100;
+                    settingsVm.SetThemeCommand.Execute("LiquidGlass");
+                    settingsVm.SetGlassToneCommand.Execute("Dark");
+                    settingsVm.GlassDensityPercent = 55;
                 }, logger);
             }
         }

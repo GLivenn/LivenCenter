@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Windows.Input;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -40,6 +41,10 @@ public sealed class MainWindowViewModel : ViewModelBase
     private readonly SidebarStateMachine _sidebarState = new(initialExpanded: false);
 
     private bool _isRestartBannerVisible;
+    private bool _isUpdateBannerDismissed;
+    private string _updateBannerMessage = string.Empty;
+    private string _updateBannerActionLabel = string.Empty;
+    private bool _updateBannerIsCore;
     private string _activeRoute = "home"; // "home" | "settings" | "module:<id>"
     private Control? _activeModuleView;
     private Control? _activeModuleSettingsView;
@@ -71,7 +76,30 @@ public sealed class MainWindowViewModel : ViewModelBase
     public bool IsRestartBannerVisible
     {
         get => _isRestartBannerVisible;
-        set => SetProperty(ref _isRestartBannerVisible, value);
+        set
+        {
+            if (SetProperty(ref _isRestartBannerVisible, value))
+                OnPropertyChanged(nameof(IsUpdateBannerVisible));
+        }
+    }
+
+    public bool IsUpdateBannerVisible =>
+        !_isRestartBannerVisible && !_isUpdateBannerDismissed && !string.IsNullOrWhiteSpace(_updateBannerMessage);
+
+    public string UpdateBannerMessage
+    {
+        get => _updateBannerMessage;
+        private set
+        {
+            if (SetProperty(ref _updateBannerMessage, value))
+                OnPropertyChanged(nameof(IsUpdateBannerVisible));
+        }
+    }
+
+    public string UpdateBannerActionLabel
+    {
+        get => _updateBannerActionLabel;
+        private set => SetProperty(ref _updateBannerActionLabel, value);
     }
 
     public bool IsHomeActive => _activeRoute == "home";
@@ -108,6 +136,8 @@ public sealed class MainWindowViewModel : ViewModelBase
     public ICommand OpenModuleCommand { get; }
     public ICommand CloseModuleSettingsModalCommand { get; }
     public ICommand RestartAppCommand { get; }
+    public ICommand ExecuteUpdateBannerActionCommand { get; }
+    public ICommand DismissUpdateBannerCommand { get; }
 
     public MainWindowViewModel(
         ModuleManager moduleManager,
@@ -137,10 +167,63 @@ public sealed class MainWindowViewModel : ViewModelBase
         });
         CloseModuleSettingsModalCommand = new RelayCommand(CloseModuleSettingsModal);
         RestartAppCommand = new RelayCommand(restartApplication);
+        ExecuteUpdateBannerActionCommand = new RelayCommand(ExecuteUpdateBannerAction);
+        DismissUpdateBannerCommand = new RelayCommand(() =>
+        {
+            _isUpdateBannerDismissed = true;
+            OnPropertyChanged(nameof(IsUpdateBannerVisible));
+        });
 
-        _moduleManager.ModulesChanged += (_, _) => Dispatcher.UIThread.Post(RebuildSidebarModules);
+        _moduleManager.ModulesChanged += (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            RebuildSidebarModules();
+            RefreshAutoUpdateBanner();
+        });
+        _moduleManager.UpdateStatusChanged += (_, _) => Dispatcher.UIThread.Post(RefreshAutoUpdateBanner);
+        _loc.LanguageChanged += (_, _) => Dispatcher.UIThread.Post(RefreshAutoUpdateBanner);
         _moduleManager.ModuleSettingsModalRequested += (_, moduleId) => Dispatcher.UIThread.Post(() => OpenModuleSettingsModal(moduleId));
         RebuildSidebarModules();
+    }
+
+    private void RefreshAutoUpdateBanner()
+    {
+        if (_moduleManager.HasCoreUpdate && !string.IsNullOrWhiteSpace(_moduleManager.LatestCoreVersion))
+        {
+            _updateBannerIsCore = true;
+            UpdateBannerMessage = $"{_loc["CoreUpdateAvailable"]} v{_moduleManager.LatestCoreVersion}";
+            UpdateBannerActionLabel = _loc["DownloadUpdate"];
+        }
+        else if (_moduleManager.ModuleUpdatesCount > 0)
+        {
+            _updateBannerIsCore = false;
+            UpdateBannerMessage = $"{_loc["ModuleUpdatesAvailable"]}: {_moduleManager.ModuleUpdatesCount}";
+            UpdateBannerActionLabel = _loc["ViewUpdates"];
+        }
+        else
+        {
+            UpdateBannerMessage = string.Empty;
+        }
+    }
+
+    private void ExecuteUpdateBannerAction()
+    {
+        if (_updateBannerIsCore)
+        {
+            var url = _moduleManager.CoreReleaseUrl ?? "https://github.com/GLivenn/LivenCenter/releases/latest";
+            try
+            {
+                if (Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps)
+                    Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
+            }
+            catch { }
+        }
+        else
+        {
+            Navigate("home");
+            Home.SetFilterCommand.Execute("updates");
+            _isUpdateBannerDismissed = true;
+            OnPropertyChanged(nameof(IsUpdateBannerVisible));
+        }
     }
 
     public void OpenModule(string moduleId)

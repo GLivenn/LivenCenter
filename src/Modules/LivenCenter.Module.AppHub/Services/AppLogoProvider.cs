@@ -74,11 +74,18 @@ public static class AppLogoProvider
         if (displayName.Contains("Zen Browser", StringComparison.OrdinalIgnoreCase) || displayName.Equals("Zen", StringComparison.OrdinalIgnoreCase)) return "zen-browser";
         if (displayName.Contains("Mozilla Firefox", StringComparison.OrdinalIgnoreCase) || displayName.StartsWith("Firefox", StringComparison.OrdinalIgnoreCase)) return "firefox";
         if (displayName.Contains("Google Chrome", StringComparison.OrdinalIgnoreCase)) return "chrome";
+        if (displayName.StartsWith("Opera", StringComparison.OrdinalIgnoreCase)) return "opera";
         if (displayName.Contains("Telegram", StringComparison.OrdinalIgnoreCase)) return "telegram";
         if (displayName.Equals("Discord", StringComparison.OrdinalIgnoreCase) || displayName.StartsWith("Discord ", StringComparison.OrdinalIgnoreCase)) return "discord";
         if (displayName.Equals("Steam", StringComparison.OrdinalIgnoreCase)) return "steam";
+        if (displayName.Contains("Epic Games", StringComparison.OrdinalIgnoreCase)) return "epic-games";
+        if (displayName.Contains("Riot Client", StringComparison.OrdinalIgnoreCase) || displayName.Contains("VALORANT", StringComparison.OrdinalIgnoreCase)) return "riot-games";
+        if (displayName.Equals("Spotify", StringComparison.OrdinalIgnoreCase) || displayName.StartsWith("Spotify ", StringComparison.OrdinalIgnoreCase)) return "spotify";
+        if (displayName.Contains("Яндекс Музыка", StringComparison.OrdinalIgnoreCase) || displayName.Contains("Yandex Music", StringComparison.OrdinalIgnoreCase)) return "yandex-music";
+        if (displayName.Contains("SoundCloud", StringComparison.OrdinalIgnoreCase)) return "soundcloud";
         if (displayName.Equals("Happ", StringComparison.OrdinalIgnoreCase) || displayName.StartsWith("Happ ", StringComparison.OrdinalIgnoreCase)) return "happ";
         if (displayName.Equals("INCY", StringComparison.OrdinalIgnoreCase) || displayName.StartsWith("INCY ", StringComparison.OrdinalIgnoreCase)) return "incy";
+        if (displayName.Contains("OBS Studio", StringComparison.OrdinalIgnoreCase)) return "obs-studio";
         if (displayName.Equals("Figma", StringComparison.OrdinalIgnoreCase) || displayName.StartsWith("Figma ", StringComparison.OrdinalIgnoreCase)) return "figma";
         if (displayName.Contains("CapCut", StringComparison.OrdinalIgnoreCase)) return "capcut";
         if (displayName.Contains("DaVinci Resolve", StringComparison.OrdinalIgnoreCase)) return "davinci-resolve";
@@ -90,11 +97,18 @@ public static class AppLogoProvider
         "zen-browser" => BuildZenBrowser(),
         "firefox" => BuildFirefox(),
         "chrome" => BuildChrome(),
+        "opera" => BuildOpera(),
         "telegram" => BuildTelegram(),
         "discord" => BuildDiscord(),
         "steam" => BuildSteam(),
+        "epic-games" => BuildEpicGames(),
+        "riot-games" => BuildRiotGames(),
+        "spotify" => BuildSpotify(),
+        "yandex-music" => BuildYandexMusic(),
+        "soundcloud" => BuildSoundCloud(),
         "happ" => BuildHapp(),
         "incy" => BuildIncy(),
+        "obs-studio" => BuildObsStudio(),
         "figma" => BuildFigma(),
         "capcut" => BuildCapCut(),
         "davinci-resolve" => BuildDaVinciResolve(),
@@ -378,6 +392,102 @@ public static class AppLogoProvider
             PathLayer("M 25.003 20.382 c -0.020 0.514 0.072 1.077 0.223 1.639 c 0.289 1.070 0.767 2.051 1.332 2.978 c 1.286 2.107 2.906 3.910 4.664 5.585 c 0.144 0.138 0.315 0.254 0.499 0.343 c 0.184 0.096 0.367 0.096 0.557 0.014 c 0.184 -0.082 0.348 -0.199 0.486 -0.350 c 0.610 -0.631 1.213 -1.263 1.791 -1.915 c 0.813 -0.926 1.588 -1.879 2.290 -2.902 c 0.637 -0.926 1.207 -1.901 1.627 -2.957 c 0.419 -1.050 0.623 -2.133 0.486 -3.272 c -0.230 -1.879 -0.997 -3.472 -2.368 -4.720 c -1.622 -1.474 -3.510 -2.064 -5.636 -1.735 c -3.457 0.536 -5.964 3.719 -5.950 7.293 z", bluePetal),
             PathLayer("M 42.895 45.998 c -0.435 0.013 -0.924 -0.041 -1.412 -0.144 c -1.445 -0.316 -2.673 -0.973 -3.616 -2.138 c -0.574 -0.710 -1.056 -1.480 -1.472 -2.290 c -0.489 -0.954 -0.897 -1.948 -1.253 -2.954 c -0.435 -1.217 -0.805 -2.461 -1.089 -3.718 c -0.158 -0.704 0.020 -1.145 0.798 -1.388 c 0.989 -0.309 1.986 -0.586 3.002 -0.810 c 1.682 -0.369 3.378 -0.605 5.107 -0.547 c 0.489 0.020 0.976 0.072 1.458 0.158 c 1.399 0.244 2.586 0.889 3.556 1.908 c 1.657 1.737 2.315 3.810 1.907 6.173 c -0.587 3.376 -3.583 5.777 -6.987 5.751 z", redPetal),
             PathLayer("M 21.105 45.998 c 0.435 0.013 0.924 -0.041 1.412 -0.144 c 1.445 -0.316 2.673 -0.973 3.616 -2.138 c 0.574 -0.710 1.056 -1.480 1.472 -2.290 c 0.489 -0.954 0.897 -1.948 1.253 -2.954 c 0.435 -1.217 0.805 -2.461 1.089 -3.718 c 0.158 -0.704 -0.020 -1.145 -0.798 -1.388 c -0.989 -0.309 -1.986 -0.586 -3.002 -0.810 c -1.682 -0.369 -3.378 -0.605 -5.107 -0.547 c -0.489 0.020 -0.976 0.072 -1.458 0.158 c -1.399 0.244 -2.586 0.889 -3.556 1.908 c -1.657 1.737 -2.315 3.810 -1.907 6.173 c 0.587 3.376 3.583 5.777 6.987 5.751 z", greenPetal));
+    }
+
+    // 12. Opera — iconic crimson-red 3D ring on crisp dark-neutral circle
+    private static DrawingImage BuildOpera()
+    {
+        var redOuter = Linear(new Point(0.5, 0), new Point(0.5, 1), (0, "#FF1B2D"), (0.55, "#FA1E2E"), (1, "#A70014"));
+        var redInner = Linear(new Point(0.5, 0), new Point(0.5, 1), (0, "#9C0000"), (0.7, "#FF4B4B"), (1, "#FF1B2D"));
+        return WrapSquare(64,
+            // Full crimson outer O with elliptical inner cutout (even-odd)
+            PathLayer("M 32 4 A 28 28 0 1 0 32 60 A 28 28 0 1 0 32 4 Z M 32 13 C 39.5 13 44 21.5 44 32 C 44 42.5 39.5 51 32 51 C 24.5 51 20 42.5 20 32 C 20 21.5 24.5 13 32 13 Z", redOuter, evenOdd: true),
+            // Right inner dimensional crescent highlight
+            PathLayer("M 32 10 C 42 10 51 19 51 32 C 51 45 42 54 32 54 C 39.5 52 44.5 43.5 44.5 32 C 44.5 20.5 39.5 12 32 10 Z", redInner));
+    }
+
+    // 13. OBS Studio — iconic 3-blade aperture swirl on sleek dark studio circle
+    private static DrawingImage BuildObsStudio()
+    {
+        var bg = Radial(new Point(0.5, 0.35), 0.72, (0, "#3A3F4B"), (0.75, "#1E2128"), (1, "#121419"));
+        var ringPen = new Pen(Solid("#FFFFFF"), 3.6);
+        var swirl = Solid("#FFFFFF");
+        return WrapSquare(64,
+            new GeometryDrawing { Brush = bg, Geometry = new EllipseGeometry(new Rect(2, 2, 60, 60)) },
+            new GeometryDrawing { Brush = Brushes.Transparent, Pen = ringPen, Geometry = new EllipseGeometry(new Rect(6, 6, 52, 52)) },
+            // 3 symmetric comma-like aperture blades
+            PathLayer("M 33.5 11 C 25.5 11 19.5 17 19.5 24.5 C 19.5 28.8 21.8 32.5 25.5 34.4 C 24.2 31.2 25.2 26.8 28.4 24.6 C 32.2 22 37.4 23.2 40.2 27 C 41.8 20.2 39.5 11.5 33.5 11 Z", swirl),
+            PathLayer("M 15.8 42.5 C 19.8 49.4 28 51.6 34.5 47.8 C 38.2 45.6 40.3 41.8 40.1 37.6 C 38 40.4 33.7 41.6 30.2 39.9 C 26 37.8 24.5 32.8 26.5 28.4 C 19.8 30.4 13.2 36.8 15.8 42.5 Z", swirl),
+            PathLayer("M 49.5 41.2 C 53.5 34.3 51.2 26.1 44.7 22.4 C 41 20.2 36.6 20.4 33.2 22.7 C 36.6 23.2 39.8 26.2 40 30.2 C 40.2 34.8 36.6 38.6 31.9 39.1 C 37 44 45.6 46.6 49.5 41.2 Z", swirl));
+    }
+
+    // 14. Spotify — iconic green circle (#1ED760) + 3 bold curved sound waves
+    private static DrawingImage BuildSpotify()
+    {
+        var green = Linear(new Point(0.2, 0), new Point(0.85, 1), (0, "#24E367"), (1, "#18B850"));
+        var wavePen1 = new Pen(Solid("#111315"), 5.4) { LineCap = PenLineCap.Round };
+        var wavePen2 = new Pen(Solid("#111315"), 4.6) { LineCap = PenLineCap.Round };
+        var wavePen3 = new Pen(Solid("#111315"), 4.0) { LineCap = PenLineCap.Round };
+        return WrapSquare(64,
+            new GeometryDrawing { Brush = green, Geometry = new EllipseGeometry(new Rect(2, 2, 60, 60)) },
+            new GeometryDrawing { Brush = Brushes.Transparent, Pen = wavePen1, Geometry = Geometry.Parse("M 16 25.5 C 26.5 22.2 39.5 23.2 48.8 28.4") },
+            new GeometryDrawing { Brush = Brushes.Transparent, Pen = wavePen2, Geometry = Geometry.Parse("M 18.8 34.6 C 27.6 32.0 38.2 32.8 45.6 37.2") },
+            new GeometryDrawing { Brush = Brushes.Transparent, Pen = wavePen3, Geometry = Geometry.Parse("M 21.6 43.2 C 28.8 41.2 37.0 41.9 42.6 45.4") });
+    }
+
+    // 15. Yandex Music — signature vibrant gold-amber gradient disc + sleek stylized music beam mark
+    private static DrawingImage BuildYandexMusic()
+    {
+        var bg = Linear(new Point(0.15, 0.1), new Point(0.88, 0.92), (0, "#FFE033"), (0.55, "#FFBE0B"), (1, "#FF8A00"));
+        var dark = Solid("#141418");
+        return WrapSquare(64,
+            new GeometryDrawing { Brush = bg, Geometry = new EllipseGeometry(new Rect(2, 2, 60, 60)) },
+            // Crisp modern beamed eighth-note silhouette
+            PathLayer("M 27 41.5 A 6.5 5.2 0 1 1 20.5 36.3 A 6.5 5.2 0 0 1 27 41.5 Z M 45 37.5 A 6.5 5.2 0 1 1 38.5 32.3 A 6.5 5.2 0 0 1 45 37.5 Z", dark),
+            PathLayer("M 24 41 V 21.5 L 45 16.5 V 37 H 40.5 V 22.8 L 28.5 25.6 V 41 Z", dark));
+    }
+
+    // 16. SoundCloud — vibrant orange gradient rounded badge + iconic white cloud & vertical bars
+    private static DrawingImage BuildSoundCloud()
+    {
+        var bg = Linear(new Point(0.5, 0), new Point(0.5, 1), (0, "#FF7E00"), (1, "#FF3A00"));
+        var white = Solid("#FFFFFF");
+        return WrapSquare(64,
+            RoundedBadge(64, 16, bg),
+            // Left vertical waveform bars
+            PathLayer("M 11 33 H 14 V 42 H 11 Z M 16.5 29 H 19.5 V 42 H 16.5 Z M 22 31 H 25 V 42 H 22 Z", white),
+            // Right iconic SoundCloud cloud silhouette
+            PathLayer("M 28 24.5 C 29.8 23.6 31.8 23 34 23 C 40.5 23 45.6 27.9 46 34.1 C 46.8 33.8 47.7 33.6 48.6 33.6 C 52.4 33.6 55.4 36.5 55.4 40 C 55.4 41.2 54.4 42 53.2 42 H 28 Z", white));
+    }
+
+    // 17. Epic Games — clean matte charcoal badge + white shield & crisp bold "E"
+    private static DrawingImage BuildEpicGames()
+    {
+        var bg = Linear(new Point(0, 0), new Point(1, 1), (0, "#2F3136"), (1, "#16171A"));
+        var shieldPen = new Pen(Solid("#FFFFFF"), 2.4) { LineJoin = PenLineJoin.Round };
+        var white = Solid("#FFFFFF");
+        return WrapSquare(64,
+            RoundedBadge(64, 16, bg),
+            new GeometryDrawing
+            {
+                Brush = Brushes.Transparent,
+                Pen = shieldPen,
+                Geometry = Geometry.Parse("M 16 12 H 48 V 41 L 32 52 L 16 41 Z")
+            },
+            // Bold geometric E + top accent bar
+            PathLayer("M 24 20 H 40 V 24.5 H 29.2 V 29 H 38.2 V 33.3 H 29.2 V 38 H 40.4 V 42.5 H 24 Z", white));
+    }
+
+    // 18. Riot Games — signature Riot crimson badge (#EB0029) + crisp stylized fist mark
+    private static DrawingImage BuildRiotGames()
+    {
+        var bg = Linear(new Point(0, 0), new Point(1, 1), (0, "#F5163B"), (1, "#C80022"));
+        var white = Solid("#FFFFFF");
+        return WrapSquare(64,
+            RoundedBadge(64, 16, bg),
+            // Iconic angular Riot fist silhouette + bottom bar
+            PathLayer("M 15 31 L 20.5 16 L 26 20 L 25 29 L 27.5 29 L 28.5 15 L 34.5 17.5 L 33.5 29 L 36 29 L 37.5 17.5 L 43 20 L 41.8 29.5 L 44.2 29.5 L 45.8 21.5 L 50.5 24 L 47.5 40.5 L 22 40.5 L 18 35.5 Z", white),
+            PathLayer("M 23.5 44 H 46.5 L 45 49 L 25 47 Z", white));
     }
 
     private static DrawingImage BuildFallback()

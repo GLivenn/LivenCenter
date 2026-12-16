@@ -739,7 +739,8 @@ public sealed class AppHubViewModel : INotifyPropertyChanged, IDisposable
 
         CategoryOptions.Add(new CategoryFilterOption("all", IsEn ? "All" : "Все"));
         CategoryOptions.Add(new CategoryFilterOption("browsers", IsEn ? "Browsers" : "Браузеры"));
-        CategoryOptions.Add(new CategoryFilterOption("social", IsEn ? "Social & Games" : "Общение"));
+        CategoryOptions.Add(new CategoryFilterOption("social", IsEn ? "Social & Games" : "Общение и игры"));
+        CategoryOptions.Add(new CategoryFilterOption("music", IsEn ? "Music" : "Музыка"));
         CategoryOptions.Add(new CategoryFilterOption("vpn", "VPN"));
         CategoryOptions.Add(new CategoryFilterOption("creative", IsEn ? "Creative" : "Креатив"));
         _selectedCategoryOption = CategoryOptions[0];
@@ -914,6 +915,7 @@ public sealed class AppHubViewModel : INotifyPropertyChanged, IDisposable
             {
                 "browsers" => row.Category == AppCategory.Browsers,
                 "social" => row.Category == AppCategory.SocialGaming,
+                "music" => row.Category == AppCategory.Music,
                 "vpn" => row.Category == AppCategory.VpnProxy,
                 "creative" => row.Category == AppCategory.Creative,
                 _ => true
@@ -1191,7 +1193,8 @@ public sealed class AppHubViewModel : INotifyPropertyChanged, IDisposable
             opt.Label = opt.Key switch
             {
                 "browsers" => IsEn ? "Browsers" : "Браузеры",
-                "social" => IsEn ? "Social & Games" : "Общение",
+                "social" => IsEn ? "Social & Games" : "Общение и игры",
+                "music" => IsEn ? "Music" : "Музыка",
                 "vpn" => "VPN",
                 "creative" => IsEn ? "Creative" : "Креатив",
                 _ => IsEn ? "All" : "Все"

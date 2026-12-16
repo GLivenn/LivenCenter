@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Windows.Input;
 using Avalonia.Media;
+using Avalonia.Threading;
 using LivenCenter.App.Services;
 using LivenCenter.Core.Localization;
 using LivenCenter.Core.Modules;
@@ -65,9 +66,30 @@ public sealed class SettingsViewModel : ViewModelBase
     private bool _minimizeToTrayOnClose;
     private string _proxyStatusMessage = string.Empty;
     private bool _proxyStatusSuccess;
+    private bool _isCheckingUpdates;
+    private string _updateStatusText = string.Empty;
+
+    public const string TelegramUrl = "https://t.me/LivenCenter";
+    public const string GitHubUrl = "https://github.com/GLivenn/LivenCenter";
 
     public LocalizationService Loc => _loc;
     public string AppVersionText { get; }
+    public bool HasCoreUpdate => _moduleManager.HasCoreUpdate;
+    public bool IsCheckingUpdates
+    {
+        get => _isCheckingUpdates;
+        private set => SetProperty(ref _isCheckingUpdates, value);
+    }
+    public string UpdateStatusText
+    {
+        get => _updateStatusText;
+        private set
+        {
+            if (SetProperty(ref _updateStatusText, value))
+                OnPropertyChanged(nameof(HasUpdateStatus));
+        }
+    }
+    public bool HasUpdateStatus => !string.IsNullOrWhiteSpace(_updateStatusText);
 
     public ObservableCollection<AccentSwatchViewModel> AccentSwatches { get; } = new();
 
@@ -171,6 +193,10 @@ public sealed class SettingsViewModel : ViewModelBase
     public ICommand SetProxyProtocolCommand { get; }
     public ICommand SaveProxyCommand { get; }
     public ICommand TestProxyCommand { get; }
+    public ICommand CheckUpdatesCommand { get; }
+    public ICommand OpenCoreReleaseCommand { get; }
+    public ICommand OpenTelegramCommand { get; }
+    public ICommand OpenGitHubCommand { get; }
 
     public SettingsViewModel(
         SettingsStore store,
@@ -244,6 +270,58 @@ public sealed class SettingsViewModel : ViewModelBase
 
         SaveProxyCommand = new RelayCommand(() => SaveProxyInternal(showSaved: true));
         TestProxyCommand = new AsyncRelayCommand(TestProxyAsync);
+        CheckUpdatesCommand = new AsyncRelayCommand(CheckUpdatesManuallyAsync);
+        OpenCoreReleaseCommand = new RelayCommand(() => OpenExternalUrl(_moduleManager.CoreReleaseUrl ?? $"{GitHubUrl}/releases/latest"));
+        OpenTelegramCommand = new RelayCommand(() => OpenExternalUrl(TelegramUrl));
+        OpenGitHubCommand = new RelayCommand(() => OpenExternalUrl(GitHubUrl));
+
+        _moduleManager.UpdateStatusChanged += (_, _) => Dispatcher.UIThread.Post(RefreshUpdateStatus);
+        RefreshUpdateStatus();
+    }
+
+    private async Task CheckUpdatesManuallyAsync()
+    {
+        if (IsCheckingUpdates) return;
+        IsCheckingUpdates = true;
+        UpdateStatusText = _loc["CheckingUpdates"];
+        try
+        {
+            await _moduleManager.RefreshRegistryAsync();
+            RefreshUpdateStatus(showUpToDate: true);
+        }
+        finally
+        {
+            IsCheckingUpdates = false;
+        }
+    }
+
+    private void RefreshUpdateStatus() => RefreshUpdateStatus(showUpToDate: false);
+
+    private void RefreshUpdateStatus(bool showUpToDate)
+    {
+        OnPropertyChanged(nameof(HasCoreUpdate));
+        if (_moduleManager.HasCoreUpdate && !string.IsNullOrWhiteSpace(_moduleManager.LatestCoreVersion))
+        {
+            UpdateStatusText = $"{_loc["CoreUpdateAvailable"]} v{_moduleManager.LatestCoreVersion}";
+        }
+        else if (_moduleManager.ModuleUpdatesCount > 0)
+        {
+            UpdateStatusText = $"{_loc["ModuleUpdatesAvailable"]}: {_moduleManager.ModuleUpdatesCount}";
+        }
+        else if (showUpToDate)
+        {
+            UpdateStatusText = _loc["AppUpToDate"];
+        }
+    }
+
+    private static void OpenExternalUrl(string url)
+    {
+        try
+        {
+            if (Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps)
+                Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
+        }
+        catch { }
     }
 
     private void ApplyTheme(AppThemeMode mode)

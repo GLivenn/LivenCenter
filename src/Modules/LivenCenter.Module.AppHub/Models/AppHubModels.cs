@@ -14,7 +14,8 @@ public enum AppCategory
     Browsers = 0,
     SocialGaming = 1,
     VpnProxy = 2,
-    Creative = 3
+    Creative = 3,
+    Music = 4
 }
 
 public enum AppInstallStatus

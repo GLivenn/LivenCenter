@@ -210,7 +210,7 @@
                 HorizontalAlignment="Center"
                 VerticalAlignment="Bottom"
                 Margin="24,0,24,20"
-                Background="{DynamicResource SurfaceBrush}"
+                Background="{DynamicResource ModalSurfaceBrush}"
                 BorderBrush="{DynamicResource BorderStrongBrush}"
                 BorderThickness="1"
                 CornerRadius="26"
@@ -219,7 +219,7 @@
           <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
             <TextBlock Text="{Binding Loc[RestartRequired]}"
                        FontSize="13.5"
-                       FontWeight="Bold"
+                       FontWeight="SemiBold"
                        Foreground="{DynamicResource InkPrimaryBrush}"
                        VerticalAlignment="Center" />
             <Button Classes="primary"
@@ -227,6 +227,42 @@
                     Padding="16,0"
                     Command="{Binding RestartAppCommand}"
                     Content="{Binding Loc[RestartNow]}" />
+          </StackPanel>
+        </Border>
+
+        <!-- Floating Bottom Auto-Update Banner (Core or Module updates detected on startup) -->
+        <Border IsVisible="{Binding IsUpdateBannerVisible}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                Margin="24,0,24,20"
+                Background="{DynamicResource ModalSurfaceBrush}"
+                BorderBrush="{DynamicResource BorderStrongBrush}"
+                BorderThickness="1"
+                CornerRadius="26"
+                BoxShadow="0 10 28 0 #30000000"
+                Padding="20,9,10,9">
+          <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <TextBlock Text="{Binding UpdateBannerMessage}"
+                       FontSize="13.5"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource InkPrimaryBrush}"
+                       VerticalAlignment="Center" />
+            <Button Classes="primary"
+                    Height="32"
+                    Padding="15,0"
+                    Command="{Binding ExecuteUpdateBannerActionCommand}"
+                    Content="{Binding UpdateBannerActionLabel}" />
+            <Button Classes="icon-btn"
+                    Width="28" Height="28"
+                    CornerRadius="14"
+                    Command="{Binding DismissUpdateBannerCommand}">
+              <Path Data="{x:Static srv:VectorIcons.ClosePath}"
+                    Stroke="{DynamicResource InkMutedBrush}"
+                    StrokeThickness="2"
+                    StrokeLineCap="Round"
+                    Width="10" Height="10"
+                    Stretch="Uniform" />
+            </Button>
           </StackPanel>
         </Border>
       </Panel>

@@ -7,6 +7,7 @@
 [![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20(x64)-0078D6?style=flat-square&logo=windows)](https://github.com/GLivenn/LivenCenter/releases)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com/)
 [![UI](https://img.shields.io/badge/UI-Avalonia%2011-7C3AED?style=flat-square)](https://avaloniaui.net/)
+[![Telegram](https://img.shields.io/badge/Telegram-LivenCenter-26A5E4?style=flat-square&logo=telegram)](https://t.me/LivenCenter)
 [![License](https://img.shields.io/badge/License-GPLv3-10B981?style=flat-square)](LICENSE)
 
 <br />
@@ -64,7 +65,7 @@
 | Модуль | Ветка | Что умеет |
 | :--- | :--- | :--- |
 | **SMDownloader** | `module/sm-downloader` | Загрузка видео и аудио с **YouTube, Twitch (VOD/клипы) и TikTok** (включая метод TikWM HD без логина и водяных знаков). Одиночная загрузка и пакетная очередь, выбор качества, раздельный планировщик запросов по площадкам, история, компактный/обычный режим и встроенный прокси. |
-| **AppHub** | `module/app-hub` | Быстрая установка проверенных программ (Zen Browser, Firefox, Chrome, Telegram, Discord, Steam, Figma, Happ, INCY, CapCut, DaVinci Resolve) с выбором папки, экспортом/импортом пресетов (`.livenpreset.json`) и **глубоким удалением программ** (очистка остаточных папок и ключей реестра в Корзину). |
+| **AppHub** | `module/app-hub` | Быстрая установка проверенных программ (Zen Browser, Firefox, Chrome, Opera, Steam, Epic Games, Riot Games, Spotify, Яндекс Музыка, SoundCloud, Telegram, Discord, OBS Studio, Figma, Happ, INCY, CapCut, DaVinci Resolve) с выбором папки, экспортом/импортом пресетов (`.livenpreset.json`) и **глубоким удалением программ** (очистка остаточных папок и ключей реестра в Корзину). |
 | **MediaConverter** | `module/media-converter` | Локальный офлайн-конвертер **фото, видео и аудио** без ограничений и загрузки файлов в сеть: Drag & Drop, пакетная очередь, MP4 → MP3/GIF, PNG/JPG/WEBP/ICO/AVIF, WAV/FLAC/OGG и др. на базе FFmpeg. |
 
 ---
@@ -73,8 +74,8 @@
 
 1. Перейдите в раздел **[Releases](https://github.com/GLivenn/LivenCenter/releases)**.
 2. Скачайте актуальный архив:
-   - `LivenCenter-v1.0.0-win-x64.zip` — чистое ядро (модули устанавливаются прямо внутри программы с GitHub);
-   - или `LivenCenter-v1.0.0-full-win-x64.zip` — полная портативная сборка сразу со всеми официальными модулями.
+   - `LivenCenter-v1.1.0-win-x64.zip` — чистое ядро (модули устанавливаются прямо внутри программы с GitHub);
+   - или `LivenCenter-v1.1.0-full-win-x64.zip` — полная портативная сборка сразу со всеми официальными модулями.
 3. Распакуйте архив в удобную папку и запустите **`LivenCenter.exe`** (`.NET 8` уже встроен внутрь — доустанавливать ничего не нужно).
 
 > **Примечание про Windows SmartScreen:** поскольку open-source сборки не подписаны платным коммерческим EV-сертификатом Microsoft, при первом запуске Windows может показать предупреждение *«Система Windows защитила ваш компьютер»*. Нажмите **«Подробнее» → «Выполнить в любом случае»**. Проверить подлинность скачанного архива можно по файлу `.sha256` рядом с релизом, либо собрать проект самостоятельно из исходников.

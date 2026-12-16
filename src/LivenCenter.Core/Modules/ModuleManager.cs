@@ -62,10 +62,31 @@ public sealed class ModuleManager : IDisposable
     private readonly List<ModuleHostContext> _contexts = new();
 
     public bool IsRemoteRegistryVerified { get; private set; }
+    public string HostVersion => _hostVersion;
+    public string? LatestCoreVersion { get; private set; }
+    public string? CoreReleaseUrl { get; private set; }
+    public bool HasCoreUpdate =>
+        IsRemoteRegistryVerified &&
+        TryParseSemVer(LatestCoreVersion, out var remoteV) &&
+        TryParseSemVer(_hostVersion, out var localV) &&
+        remoteV > localV;
+    public int ModuleUpdatesCount => _modules.Values.Count(m => m.HasUpdate);
     public IReadOnlyCollection<ManagedModuleEntry> Modules => _modules.Values;
 
     public event EventHandler? ModulesChanged;
+    public event EventHandler? UpdateStatusChanged;
     public event EventHandler<string>? ModuleSettingsModalRequested;
+
+    private static bool TryParseSemVer(string? raw, out Version version)
+    {
+        if (!string.IsNullOrWhiteSpace(raw) && Version.TryParse(raw.Trim().TrimStart('v', 'V'), out var parsed))
+        {
+            version = parsed;
+            return true;
+        }
+        version = new Version(0, 0, 0);
+        return false;
+    }
 
     public ModuleManager(
         AppPaths paths,
@@ -175,6 +196,11 @@ public sealed class ModuleManager : IDisposable
 
         if (result.IsRemoteVerified)
         {
+            LatestCoreVersion = result.Document.LatestCoreVersion?.Trim();
+            CoreReleaseUrl = UrlSafety.IsTrustedGitHubDownloadUrl(result.Document.CoreReleaseUrl)
+                ? result.Document.CoreReleaseUrl!.Trim()
+                : "https://github.com/GLivenn/LivenCenter/releases/latest";
+
             var remoteIds = new HashSet<string>(result.Document.Modules.Select(m => m.Id), StringComparer.OrdinalIgnoreCase);
             var staleUninstalled = _modules.Values
                 .Where(m => !m.IsInstalled && !remoteIds.Contains(m.Manifest.Id))
@@ -203,6 +229,7 @@ public sealed class ModuleManager : IDisposable
         }
 
         ModulesChanged?.Invoke(this, EventArgs.Empty);
+        UpdateStatusChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public bool SetModuleEnabled(string moduleId, bool enabled)

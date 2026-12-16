@@ -1,7 +1,7 @@
 {
   "id": "AppHub",
   "name": "AppHub",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "descriptionRu": "Установка приложений пресетами и глубокое удаление программ",
   "descriptionEn": "Preset app installer and deep program uninstaller for Windows",
   "entryAssembly": "LivenCenter.Module.AppHub.dll",

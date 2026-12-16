@@ -15,6 +15,12 @@ public sealed class ModuleRegistryDocument
     [JsonPropertyName("repository")]
     public string Repository { get; set; } = "https://github.com/GLivenn/LivenCenter";
 
+    [JsonPropertyName("latestCoreVersion")]
+    public string? LatestCoreVersion { get; set; }
+
+    [JsonPropertyName("coreReleaseUrl")]
+    public string? CoreReleaseUrl { get; set; }
+
     [JsonPropertyName("modules")]
     public List<ModuleManifest> Modules { get; set; } = new();
 }

@@ -30,7 +30,7 @@
                     {
                         "id":  "AppHub",
                         "name":  "AppHub",
-                        "version":  "1.0.0",
+                        "version":  "1.1.0",
                         "descriptionRu":  "Установка приложений пресетами и глубокое удаление программ",
                         "descriptionEn":  "Preset app installer and deep program uninstaller for Windows",
                         "entryAssembly":  "LivenCenter.Module.AppHub.dll",
@@ -48,8 +48,8 @@
                                               "Install presets"
                                           ],
                         "githubBranch":  "module/app-hub",
-                        "downloadUrl":  "https://github.com/GLivenn/LivenCenter/releases/download/mod-AppHub-v1.0.0/AppHub-1.0.0.zip",
-                        "sha256":  "bbb59cfa4c399c444bb4c3203683cfd7070c615564e449566080f096ab97889a",
+                        "downloadUrl":  "https://github.com/GLivenn/LivenCenter/releases/download/mod-AppHub-v1.1.0/AppHub-1.1.0.zip",
+                        "sha256":  "58374ae4ec6e406d446908969e2f3a64dc150d53ae3f8ad7a7039fb50fdb31f0",
                         "minHostVersion":  "1.0.0"
                     },
                     {
@@ -77,5 +77,7 @@
                         "sha256":  "c477ac0c1a14d0326bf416fcc443d3b93ce9b960d1bf4970d635a0481a9ce257",
                         "minHostVersion":  "1.0.0"
                     }
-                ]
+                ],
+    "latestCoreVersion":  "1.1.0",
+    "coreReleaseUrl":  "https://github.com/GLivenn/LivenCenter/releases/tag/v1.1.0"
 }

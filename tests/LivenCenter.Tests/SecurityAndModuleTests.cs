@@ -381,12 +381,12 @@ public sealed class SecurityAndModuleTests
             Assert.True(vm.IsInstallTabActive);
             Assert.Equal("all", vm.SelectedCategoryOption.Key);
 
-            // Browsers and VPN are unified into single dropdown rows (8 visible rows total)
-            Assert.Equal(8, vm.VisibleApps.Count);
+            // Browsers, VPN, Gaming Launchers, and Music are unified into single dropdown rows (10 visible rows total)
+            Assert.Equal(10, vm.VisibleApps.Count);
 
             var browserRow = vm.VisibleApps.First(r => r.RowId == "group-browsers");
             Assert.True(browserRow.HasVariants);
-            Assert.Equal(3, browserRow.Variants.Count);
+            Assert.Equal(4, browserRow.Variants.Count);
             Assert.Equal("zen-browser", browserRow.Id);
             Assert.True(browserRow.SupportsCustomPath);
 
@@ -416,7 +416,7 @@ public sealed class SecurityAndModuleTests
             Assert.Single(vm.VisibleApps);
             Assert.Equal("group-vpn", vm.VisibleApps[0].RowId);
             vm.SelectedCategoryOption = vm.CategoryOptions.First(o => o.Key == "all");
-            Assert.Equal(8, vm.VisibleApps.Count);
+            Assert.Equal(10, vm.VisibleApps.Count);
 
             // Applying preset updates ONLY the independent Presets tab rows (Install tab stays untouched!)
             browserRow.IsSelected = false;
@@ -708,6 +708,30 @@ public sealed class SecurityAndModuleTests
         Assert.Null(AppInstallerEngine.ResolveSafeInstallDirectory(zen, @"\\attacker\share\Zen"));
         Assert.Null(AppInstallerEngine.ResolveSafeInstallDirectory(zen, "C:\\Apps;whoami"));
         Assert.NotNull(AppInstallerEngine.ResolveSafeInstallDirectory(zen, @"D:\Apps"));
+    }
+
+    [Fact]
+    public void AppHub_CatalogV11_ContainsAllNewGroupsAndValidVectorLogos()
+    {
+        var ids = ApprovedCatalog.All.Select(a => a.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Assert.Contains("opera", ids);
+        Assert.Contains("obs-studio", ids);
+        Assert.Contains("spotify", ids);
+        Assert.Contains("yandex-music", ids);
+        Assert.Contains("soundcloud", ids);
+        Assert.Contains("epic-games", ids);
+        Assert.Contains("riot-games", ids);
+
+        var launchersRow = ApprovedCatalog.Rows.First(r => r.RowId == "group-launchers");
+        Assert.Equal("steam", launchersRow.Variants[0].Id);
+        Assert.Equal(3, launchersRow.Variants.Count);
+
+        var musicRow = ApprovedCatalog.Rows.First(r => r.RowId == "group-music");
+        Assert.Equal(3, musicRow.Variants.Count);
+
+        var browsersRow = ApprovedCatalog.Rows.First(r => r.RowId == "group-browsers");
+        Assert.Equal("zen-browser", browsersRow.Variants[0].Id);
+        Assert.Equal(4, browsersRow.Variants.Count);
     }
 
     private sealed class FakeHostContext : IHostContext

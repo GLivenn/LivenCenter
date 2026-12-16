@@ -42,6 +42,17 @@ public static class ApprovedCatalog
         PathNoteEn: "Installer enforces default path",
         PreferredFolderName: "Google Chrome");
 
+    public static ApprovedAppEntry Opera { get; } = new(
+        Id: "opera",
+        Name: "Opera",
+        Category: AppCategory.Browsers,
+        Source: AppInstallSource.Winget,
+        SupportsCustomPath: true,
+        WingetId: "Opera.Opera",
+        PreferredFolderName: "Opera",
+        SilentArgs: "--silent --launchopera=0",
+        CustomPathArgTemplate: "--installfolder=\"{PATH}\"");
+
     public static ApprovedAppEntry Telegram { get; } = new(
         Id: "telegram",
         Name: "Telegram",
@@ -75,6 +86,75 @@ public static class ApprovedCatalog
         PreferredFolderName: "Steam",
         SilentArgs: "/S",
         CustomPathArgTemplate: "/D={PATH}"); // NSIS /D= must be unquoted and last!
+
+    public static ApprovedAppEntry EpicGames { get; } = new(
+        Id: "epic-games",
+        Name: "Epic Games",
+        Category: AppCategory.SocialGaming,
+        Source: AppInstallSource.Winget,
+        SupportsCustomPath: false,
+        WingetId: "EpicGames.EpicGamesLauncher",
+        PathNoteRu: "Путь фиксирован установщиком",
+        PathNoteEn: "Installer enforces default path",
+        PreferredFolderName: "Epic Games");
+
+    public static ApprovedAppEntry RiotGames { get; } = new(
+        Id: "riot-games",
+        Name: "Riot Games",
+        Category: AppCategory.SocialGaming,
+        Source: AppInstallSource.Winget,
+        SupportsCustomPath: false,
+        WingetId: "RiotGames.Valorant.EU",
+        PathNoteRu: "Установщик Riot Client (путь выбирается внутри)",
+        PathNoteEn: "Riot Client installer (path chosen inside)",
+        PreferredFolderName: "Riot Games",
+        SilentArgs: "");
+
+    public static ApprovedAppEntry Spotify { get; } = new(
+        Id: "spotify",
+        Name: "Spotify",
+        Category: AppCategory.Music,
+        Source: AppInstallSource.Winget,
+        SupportsCustomPath: false,
+        WingetId: "Spotify.Spotify",
+        PathNoteRu: "Путь фиксирован установщиком",
+        PathNoteEn: "Installer enforces default path",
+        PreferredFolderName: "Spotify",
+        SilentArgs: "/silent");
+
+    public static ApprovedAppEntry YandexMusic { get; } = new(
+        Id: "yandex-music",
+        Name: "Яндекс Музыка",
+        Category: AppCategory.Music,
+        Source: AppInstallSource.Winget,
+        SupportsCustomPath: false,
+        WingetId: "Yandex.Music",
+        PathNoteRu: "Путь фиксирован установщиком",
+        PathNoteEn: "Installer enforces default path",
+        PreferredFolderName: "Yandex Music",
+        SilentArgs: "/S");
+
+    public static ApprovedAppEntry SoundCloud { get; } = new(
+        Id: "soundcloud",
+        Name: "SoundCloud",
+        Category: AppCategory.Music,
+        Source: AppInstallSource.OfficialWebPage,
+        SupportsCustomPath: false,
+        OfficialWebUrl: "https://soundcloud.com",
+        PathNoteRu: "Оф. веб-приложение (установка PWA из браузера)",
+        PathNoteEn: "Official web app (install PWA from browser)",
+        PreferredFolderName: "SoundCloud");
+
+    public static ApprovedAppEntry ObsStudio { get; } = new(
+        Id: "obs-studio",
+        Name: "OBS Studio",
+        Category: AppCategory.Creative,
+        Source: AppInstallSource.Winget,
+        SupportsCustomPath: true,
+        WingetId: "OBSProject.OBSStudio",
+        PreferredFolderName: "OBS Studio",
+        SilentArgs: "/S",
+        CustomPathArgTemplate: "/D={PATH}");
 
     public static ApprovedAppEntry Happ { get; } = new(
         Id: "happ",
@@ -135,10 +215,12 @@ public static class ApprovedCatalog
 
     public static IReadOnlyList<ApprovedAppEntry> All { get; } = new List<ApprovedAppEntry>
     {
-        ZenBrowser, Firefox, Chrome,
+        ZenBrowser, Firefox, Chrome, Opera,
         Happ, Incy,
-        Telegram, Discord, Steam,
-        Figma, CapCut, DaVinciResolve
+        Steam, EpicGames, RiotGames,
+        Spotify, YandexMusic, SoundCloud,
+        Telegram, Discord,
+        ObsStudio, Figma, CapCut, DaVinciResolve
     };
 
     public static IReadOnlyList<AppCatalogRowDefinition> Rows { get; } = new List<AppCatalogRowDefinition>
@@ -146,7 +228,7 @@ public static class ApprovedCatalog
         new(
             RowId: "group-browsers",
             Category: AppCategory.Browsers,
-            Variants: new[] { ZenBrowser, Firefox, Chrome },
+            Variants: new[] { ZenBrowser, Firefox, Chrome, Opera },
             GroupLabelRu: "Браузер",
             GroupLabelEn: "Browser"),
         new(
@@ -155,9 +237,21 @@ public static class ApprovedCatalog
             Variants: new[] { Happ, Incy },
             GroupLabelRu: "VPN",
             GroupLabelEn: "VPN"),
+        new(
+            RowId: "group-launchers",
+            Category: AppCategory.SocialGaming,
+            Variants: new[] { Steam, EpicGames, RiotGames },
+            GroupLabelRu: "Игры",
+            GroupLabelEn: "Games"),
+        new(
+            RowId: "group-music",
+            Category: AppCategory.Music,
+            Variants: new[] { Spotify, YandexMusic, SoundCloud },
+            GroupLabelRu: "Музыка",
+            GroupLabelEn: "Music"),
         new("app-telegram", AppCategory.SocialGaming, new[] { Telegram }),
         new("app-discord", AppCategory.SocialGaming, new[] { Discord }),
-        new("app-steam", AppCategory.SocialGaming, new[] { Steam }),
+        new("app-obs-studio", AppCategory.Creative, new[] { ObsStudio }),
         new("app-figma", AppCategory.Creative, new[] { Figma }),
         new("app-capcut", AppCategory.Creative, new[] { CapCut }),
         new("app-davinci-resolve", AppCategory.Creative, new[] { DaVinciResolve })
