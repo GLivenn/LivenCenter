@@ -1104,6 +1104,50 @@ public sealed class SecurityAndModuleTests
         Assert.Equal("Коротко", new ModuleManifest { DescriptionRu = "Коротко" }.GetLongDescription("ru"));
     }
 
+    [Fact]
+    public void Boost_CrossVersionMatrix_Win10_Win11_21H2_Win11_25H2_AndHddGuardsWorkAccurately()
+    {
+        var inspector = new SystemInspector();
+        TweakDefinition Find(string id) => TweakCatalog.All.First(t => t.Id == id);
+
+        // 1. Windows 10 22H2 (Build 19045) with HDD (non-SSD)
+        var win10Hdd = new SystemEnvironmentInfo
+        {
+            BuildNumber = 19045,
+            IsSystemSsd = false,
+            IsHagsSupported = true,
+            GpuVendor = "AMD"
+        };
+        Assert.False(inspector.EvaluateSupport(Find("classic-context-menu"), win10Hdd).Supported);
+        Assert.False(inspector.EvaluateSupport(Find("ui-taskbar-align-left"), win10Hdd).Supported);
+        Assert.False(inspector.EvaluateSupport(Find("ui-taskbar-end-task"), win10Hdd).Supported);
+        Assert.False(inspector.EvaluateSupport(Find("ui-taskbar-hide-copilot"), win10Hdd).Supported);
+        Assert.False(inspector.EvaluateSupport(Find("ui-taskbar-hide-showdesktop"), win10Hdd).Supported);
+        Assert.False(inspector.EvaluateSupport(Find("ui-explorer-compact-mode"), win10Hdd).Supported);
+        Assert.False(inspector.EvaluateSupport(Find("win11-global-timer"), win10Hdd).Supported);
+        Assert.False(inspector.EvaluateSupport(Find("optimize-ssd-ntfs"), win10Hdd).Supported); // HDD guarded!
+        // These MUST remain supported on Win10 22H2:
+        Assert.True(inspector.EvaluateSupport(Find("ui-taskbar-clock-seconds"), win10Hdd).Supported);
+        Assert.True(inspector.EvaluateSupport(Find("ui-taskbar-never-combine"), win10Hdd).Supported);
+        Assert.True(inspector.EvaluateSupport(Find("ui-alttab-windows-only"), win10Hdd).Supported);
+        Assert.True(inspector.EvaluateSupport(Find("ui-explorer-file-extensions"), win10Hdd).Supported);
+
+        // 2. Windows 11 21H2 (Build 22000) — Microsoft removed clock seconds & never-combine in 21H2!
+        var win1121h2 = new SystemEnvironmentInfo { BuildNumber = 22000, IsSystemSsd = true };
+        Assert.True(inspector.EvaluateSupport(Find("classic-context-menu"), win1121h2).Supported);
+        Assert.True(inspector.EvaluateSupport(Find("ui-taskbar-align-left"), win1121h2).Supported);
+        Assert.False(inspector.EvaluateSupport(Find("ui-taskbar-clock-seconds"), win1121h2).Supported);
+        Assert.False(inspector.EvaluateSupport(Find("ui-taskbar-never-combine"), win1121h2).Supported);
+        Assert.False(inspector.EvaluateSupport(Find("ui-taskbar-end-task"), win1121h2).Supported);
+
+        // 3. Windows 11 25H2 (Build 26200) with SSD
+        var win1125h2 = new SystemEnvironmentInfo { BuildNumber = 26200, IsSystemSsd = true };
+        Assert.True(inspector.EvaluateSupport(Find("ui-taskbar-clock-seconds"), win1125h2).Supported);
+        Assert.True(inspector.EvaluateSupport(Find("ui-taskbar-never-combine"), win1125h2).Supported);
+        Assert.True(inspector.EvaluateSupport(Find("ui-taskbar-end-task"), win1125h2).Supported);
+        Assert.True(inspector.EvaluateSupport(Find("optimize-ssd-ntfs"), win1125h2).Supported);
+    }
+
     private sealed class FakeHostContext : IHostContext
     {
         public FakeHostContext(string moduleDir) => ModuleDirectory = moduleDir;

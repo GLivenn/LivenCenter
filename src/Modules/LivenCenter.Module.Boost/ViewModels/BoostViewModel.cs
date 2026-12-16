@@ -1131,17 +1131,41 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
-    // Live Windows 11 System Tray Icons Manager
+    // Live System Tray Icons Manager (Win11 22H2+ NotifyIconSettings OR Win10/Win11-21H2 EnableAutoTray!)
+    private bool _win10ShowAllTrayIcons;
+    public bool SupportsPerAppWin11Tray => _env.BuildNumber == 0 || _env.BuildNumber >= 22621;
+    public bool ShowPerAppTrayList => SupportsPerAppWin11Tray && _isTrayListExpanded;
     public bool IsTrayListExpanded
     {
         get => _isTrayListExpanded;
-        set { if (_isTrayListExpanded != value) { _isTrayListExpanded = value; OnPropertyChanged(); OnPropertyChanged(nameof(TrayToggleExpandLabel)); } }
+        set
+        {
+            if (_isTrayListExpanded != value)
+            {
+                _isTrayListExpanded = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(ShowPerAppTrayList));
+                OnPropertyChanged(nameof(TrayToggleExpandLabel));
+            }
+        }
     }
     public bool HasTrayIcons => TrayIcons.Count > 0;
     public int PromotedTrayCount => TrayIcons.Count(x => x.IsPromoted);
-    public string TraySummaryText => IsEn
-        ? $"Pinned in taskbar tray: {PromotedTrayCount} of {TrayIcons.Count}"
-        : $"Закреплено в трее: {PromotedTrayCount} из {TrayIcons.Count}";
+    public string TraySummaryText
+    {
+        get
+        {
+            if (!SupportsPerAppWin11Tray)
+            {
+                return _win10ShowAllTrayIcons
+                    ? (IsEn ? "Mode: Always show all icons in notification area (EnableAutoTray=0)" : "Режим: Всегда показывать все значки в трее")
+                    : (IsEn ? "Mode: Hide inactive icons into overflow menu (^)" : "Режим: Скрывать неактивные значки в «^»");
+            }
+            return IsEn
+                ? $"Pinned in taskbar tray: {PromotedTrayCount} of {TrayIcons.Count}"
+                : $"Закреплено в трее: {PromotedTrayCount} из {TrayIcons.Count}";
+        }
+    }
     public string TrayToggleExpandLabel => _isTrayListExpanded
         ? (IsEn ? "Hide app list" : "Свернуть список")
         : (IsEn ? $"Manage apps ({TrayIcons.Count})" : $"Настроить по программам ({TrayIcons.Count})");
@@ -3315,8 +3339,15 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
                 StartFolders.Add(new StartFolderItemViewModel(folder, _winStart.VisibleFolders.Contains(folder.FolderGuid), IsEn, SaveStartVisibleFolders));
 
             TrayIcons.Clear();
-            foreach (var tr in WindowsPersonalizationService.ReadTrayIconGroups())
-                TrayIcons.Add(new TrayIconItemViewModel(tr, OnTrayIconToggled));
+            if (SupportsPerAppWin11Tray)
+            {
+                foreach (var tr in WindowsPersonalizationService.ReadTrayIconGroups())
+                    TrayIcons.Add(new TrayIconItemViewModel(tr, OnTrayIconToggled));
+            }
+            else
+            {
+                _win10ShowAllTrayIcons = WindowsPersonalizationService.ReadWin10ShowAllTrayIcons();
+            }
 
             NotifyPersonalizationProperties();
         }
@@ -3351,6 +3382,8 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         OnPropertyChanged(nameof(StartShowRecommendations));
         OnPropertyChanged(nameof(StartShowAccountNotifications));
         OnPropertyChanged(nameof(StartShowSearchHighlights));
+        OnPropertyChanged(nameof(SupportsPerAppWin11Tray));
+        OnPropertyChanged(nameof(ShowPerAppTrayList));
         OnPropertyChanged(nameof(HasTrayIcons));
         OnPropertyChanged(nameof(PromotedTrayCount));
         OnPropertyChanged(nameof(TraySummaryText));
@@ -3423,9 +3456,17 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
     private void SetAllTrayIcons(bool showAll)
     {
         if (!OperatingSystem.IsWindows()) return;
-        WindowsPersonalizationService.SetAllTrayIconsPromoted(showAll);
-        foreach (var item in TrayIcons)
-            item.SetSilent(showAll);
+        if (SupportsPerAppWin11Tray)
+        {
+            WindowsPersonalizationService.SetAllTrayIconsPromoted(showAll);
+            foreach (var item in TrayIcons)
+                item.SetSilent(showAll);
+        }
+        else
+        {
+            WindowsPersonalizationService.SetWin10ShowAllTrayIcons(showAll);
+            _win10ShowAllTrayIcons = showAll;
+        }
         OnPropertyChanged(nameof(PromotedTrayCount));
         OnPropertyChanged(nameof(TraySummaryText));
         SetStatus(showAll
@@ -3478,13 +3519,16 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
                 else
                     WindowsPersonalizationService.ApplyAccentColorHex(p.AccentHex);
                 WindowsPersonalizationService.ApplyColorPrevalence(p.SystemDark && p.AccentOnStartAndTaskbar, p.AccentOnTitleBarsAndBorders);
-                WindowsPersonalizationService.ApplyStartLayout(p.StartLayout);
                 WindowsPersonalizationService.ApplyStartToggle("most_used", p.StartShowMostUsedApps);
                 WindowsPersonalizationService.ApplyStartToggle("recent_items", p.StartShowRecentItems);
-                WindowsPersonalizationService.ApplyStartToggle("recommendations", p.StartShowRecommendations);
-                WindowsPersonalizationService.ApplyStartToggle("account_notifications", p.StartShowAccountNotifications);
                 WindowsPersonalizationService.ApplyStartToggle("search_highlights", p.StartShowSearchHighlights);
-                WindowsPersonalizationService.SetStartVisibleFolders(p.StartVisibleFolders);
+                if (_env.IsWindows11)
+                {
+                    WindowsPersonalizationService.ApplyStartLayout(p.StartLayout);
+                    WindowsPersonalizationService.ApplyStartToggle("recommendations", p.StartShowRecommendations);
+                    WindowsPersonalizationService.ApplyStartToggle("account_notifications", p.StartShowAccountNotifications);
+                    WindowsPersonalizationService.SetStartVisibleFolders(p.StartVisibleFolders);
+                }
                 LoadPersonalizationLiveState();
             }
 

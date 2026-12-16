@@ -1095,7 +1095,7 @@
                       <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
                         <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,16,0">
                           <TextBlock Text="Показывать цвет акцента в «Пуске» и на панели задач" Classes="h3" />
-                          <TextBlock Text="Доступно в Windows 11 только при выбранном тёмном режиме Windows." Classes="caption" TextWrapping="Wrap" />
+                          <TextBlock Text="Доступно в Windows только при выбранном тёмном режиме Windows." Classes="caption" TextWrapping="Wrap" />
                         </StackPanel>
                         <ToggleButton Grid.Column="1" Classes="monolith-toggle"
                                       IsEnabled="{Binding CanToggleAccentOnTaskbar}"
@@ -1153,9 +1153,9 @@
                         <ToggleButton Grid.Column="1" Classes="monolith-toggle" IsChecked="{Binding StartShowRecentItems, Mode=TwoWay}" />
                       </Grid>
 
-                      <Border Classes="glass-divider-h" Opacity="0.55" />
+                      <Border IsVisible="{Binding IsWin11ForStart}" Classes="glass-divider-h" Opacity="0.55" />
 
-                      <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                      <Grid IsVisible="{Binding IsWin11ForStart}" ColumnDefinitions="*,Auto" VerticalAlignment="Center">
                         <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,16,0">
                           <TextBlock Text="Показывать рекомендации (советы, сочетания клавиш, новые приложения)" Classes="h3" TextWrapping="Wrap" />
                           <TextBlock Text="Подсказки Microsoft и рекламные карточки в разделе рекомендаций." Classes="caption" TextWrapping="Wrap" />
@@ -1163,9 +1163,9 @@
                         <ToggleButton Grid.Column="1" Classes="monolith-toggle" IsChecked="{Binding StartShowRecommendations, Mode=TwoWay}" />
                       </Grid>
 
-                      <Border Classes="glass-divider-h" Opacity="0.55" />
+                      <Border IsVisible="{Binding IsWin11ForStart}" Classes="glass-divider-h" Opacity="0.55" />
 
-                      <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                      <Grid IsVisible="{Binding IsWin11ForStart}" ColumnDefinitions="*,Auto" VerticalAlignment="Center">
                         <StackPanel Grid.Column="0" Spacing="2" Margin="0,0,16,0">
                           <TextBlock Text="Показывать уведомления, связанные с учётной записью" Classes="h3" TextWrapping="Wrap" />
                           <TextBlock Text="Точки-напоминания «Войдите в Microsoft / резервная копия OneDrive» на профиле." Classes="caption" TextWrapping="Wrap" />
@@ -1225,12 +1225,12 @@
                                 Command="{Binding SetAllTrayIconsCommand}" CommandParameter="show" Content="Показать все" />
                         <Button Classes="secondary" Height="32" Padding="14,0" FontSize="12" Margin="0,0,8,4"
                                 Command="{Binding SetAllTrayIconsCommand}" CommandParameter="hide" Content="Скрыть все в «^»" />
-                        <Button Classes="ghost" Height="32" Padding="12,0" FontSize="12" Margin="0,0,0,4"
+                        <Button IsVisible="{Binding SupportsPerAppWin11Tray}" Classes="ghost" Height="32" Padding="12,0" FontSize="12" Margin="0,0,0,4"
                                 Command="{Binding ToggleTrayListExpandedCommand}" Content="{Binding TrayToggleExpandLabel}" />
                       </WrapPanel>
                     </StackPanel>
 
-                    <ItemsControl IsVisible="{Binding IsTrayListExpanded}" ItemsSource="{Binding TrayIcons}">
+                    <ItemsControl IsVisible="{Binding ShowPerAppTrayList}" ItemsSource="{Binding TrayIcons}">
                       <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                           <UniformGrid Columns="2" />

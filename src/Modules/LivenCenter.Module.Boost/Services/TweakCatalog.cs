@@ -646,6 +646,9 @@ public static class TweakCatalog
                 Risk = BoostRiskLevel.Safe,
                 InSafePreset = true,
                 SourceTag = "BoosterX + LLC",
+                CapabilityCheck = env => env.IsSystemSsd
+                    ? (true, string.Empty, string.Empty)
+                    : (false, "Системный диск не определён как SSD (TRIM и SSD-оптимизация не требуются для HDD)", "System drive is not detected as an SSD (TRIM optimization is not needed for HDD)"),
                 CustomProbe = _ =>
                 {
                     var lastAccess = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate");
@@ -1554,6 +1557,9 @@ public static class TweakCatalog
                 ImpactTagRu = "Панель задач",
                 ImpactTagEn = "Taskbar",
                 Risk = BoostRiskLevel.Safe,
+                CapabilityCheck = env => env.BuildNumber >= 22000 && env.BuildNumber < 22621
+                    ? (false, $"В Windows 11 21H2 (Build {env.BuildNumber}) Microsoft временно убрала секунды в часах — поддерживается в Windows 10 и Windows 11 22H2+", $"Seconds in taskbar clock are not supported in Windows 11 21H2 (Build {env.BuildNumber}) — supported on Windows 10 and Windows 11 22H2+")
+                    : (true, string.Empty, string.Empty),
                 Operations = new[]
                 {
                     RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowSecondsInSystemClock", 1, 0)
@@ -1599,6 +1605,9 @@ public static class TweakCatalog
                 ImpactTagRu = "Панель задач",
                 ImpactTagEn = "Taskbar",
                 Risk = BoostRiskLevel.Safe,
+                CapabilityCheck = env => env.BuildNumber >= 22000 && env.BuildNumber < 22621
+                    ? (false, $"В Windows 11 21H2 (Build {env.BuildNumber}) режим «Не объединять» отсутствует — поддерживается в Windows 10 и Windows 11 22H2/23H2+", $"Never-combine taskbar labels are not supported in Windows 11 21H2 (Build {env.BuildNumber}) — supported on Windows 10 and Windows 11 22H2/23H2+")
+                    : (true, string.Empty, string.Empty),
                 Operations = new[]
                 {
                     RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarGlomLevel", 2, 0),
@@ -1868,6 +1877,7 @@ public static class TweakCatalog
                 ImpactTagRu = "Окна / Alt+Tab",
                 ImpactTagEn = "Windows",
                 Risk = BoostRiskLevel.Safe,
+                MinBuild = 19042,
                 Operations = new[]
                 {
                     RegDword("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "MultiTaskingAltTabFilter", 3, 0)

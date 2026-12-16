@@ -428,6 +428,31 @@ public static class WindowsPersonalizationService
         }
     }
 
+    public static bool ReadWin10ShowAllTrayIcons()
+    {
+        try
+        {
+            using var exp = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer");
+            // EnableAutoTray: 0 = Always show all icons in notification area, 1 = Hide inactive icons
+            return exp != null && ReadDWord(exp, "EnableAutoTray", 1) == 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static void SetWin10ShowAllTrayIcons(bool showAll)
+    {
+        try
+        {
+            using var exp = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer", writable: true);
+            exp?.SetValue("EnableAutoTray", showAll ? 0 : 1, RegistryValueKind.DWord);
+            BroadcastImmersiveColorSet();
+        }
+        catch { }
+    }
+
     public static int SetAllTrayIconsPromoted(bool promoted)
     {
         var val = promoted ? 1 : 0;
