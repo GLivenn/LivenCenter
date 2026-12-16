@@ -329,10 +329,61 @@ public sealed partial class SystemInspector
         ProbeNicPowerSaving(info);
 
         // Real probe for presence of all services referenced in catalog
-        foreach (var svc in new[] { "DiagTrack", "dmwappushservice", "WerSvc", "SysMain", "WSearch", "Spooler", "ShellHWDetection", "WinDefend", "wuauserv" })
+        foreach (var svc in new[] { "DiagTrack", "dmwappushservice", "WerSvc", "SysMain", "WSearch", "Spooler", "ShellHWDetection", "WinDefend", "wuauserv", "MapsBroker", "NvTelemetryContainer" })
         {
             if (ReadServiceStartType(svc).HasValue)
                 info.PresentServices.Add(svc);
+        }
+
+        // Real probe for key Windows Telemetry Scheduled Tasks (locale-independent XML check!)
+        var keyTelemetryTasks = new[]
+        {
+            @"\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser",
+            @"\Microsoft\Windows\Customer Experience Improvement Program\Consolidator",
+            @"\Microsoft\Windows\Customer Experience Improvement Program\UsbCeip",
+            @"\Microsoft\Windows\DiskDiagnostic\Microsoft-Windows-DiskDiagnosticDataCollector"
+        };
+        var foundTelTasks = 0;
+        var disabledTelTasks = 0;
+        foreach (var tp in keyTelemetryTasks)
+        {
+            var st = IsScheduledTaskEnabled(tp);
+            if (!st.HasValue) continue;
+            foundTelTasks++;
+            if (!st.Value) disabledTelTasks++;
+        }
+        info.AreTelemetryTasksDisabled = foundTelTasks > 0 && disabledTelTasks >= Math.Ceiling(foundTelTasks * 0.75);
+
+        // Real probe for NVIDIA Telemetry (only available on NVIDIA GPUs with NvTelemetryContainer installed)
+        var nvStart = ReadServiceStartType("NvTelemetryContainer");
+        info.HasNvidiaTelemetry = info.GpuVendor.Equals("NVIDIA", StringComparison.OrdinalIgnoreCase) && nvStart.HasValue;
+        info.IsNvidiaTelemetryDisabled = info.HasNvidiaTelemetry && nvStart == 4;
+    }
+
+    public static bool? IsScheduledTaskEnabled(string taskPath)
+    {
+        if (string.IsNullOrWhiteSpace(taskPath))
+            return null;
+        try
+        {
+            var psi = new ProcessStartInfo("schtasks.exe", $"/Query /TN \"{taskPath}\" /XML")
+            {
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            using var proc = Process.Start(psi);
+            if (proc == null) return null;
+            var output = proc.StandardOutput.ReadToEnd();
+            if (!proc.WaitForExit(1500) || proc.ExitCode != 0 || string.IsNullOrWhiteSpace(output))
+                return null;
+
+            return !output.Contains("<Enabled>false</Enabled>", StringComparison.OrdinalIgnoreCase);
+        }
+        catch
+        {
+            return null;
         }
     }
 
@@ -425,6 +476,13 @@ public sealed partial class SystemInspector
             return (false, $"Требуется {verLabel} (у вас Build {env.BuildNumber})", $"Requires {verLabel} (current: Build {env.BuildNumber})");
         }
 
+        if (tweak.CapabilityCheck != null)
+        {
+            var cap = tweak.CapabilityCheck(env);
+            if (!cap.Supported)
+                return cap;
+        }
+
         // Check if every service targeted by this tweak actually exists on this Windows installation
         var svcOps = tweak.Operations.Where(o => o.Kind == BoostOperationKind.ServiceStartType && !string.IsNullOrWhiteSpace(o.ServiceName)).ToList();
         if (svcOps.Count > 0 && env.PresentServices.Count > 0)
@@ -436,9 +494,6 @@ public sealed partial class SystemInspector
                 return (false, $"Служба ({names}) отсутствует в вашей сборке Windows", $"Service ({names}) is not installed on this Windows build");
             }
         }
-
-        if (tweak.CapabilityCheck != null)
-            return tweak.CapabilityCheck(env);
 
         return (true, string.Empty, string.Empty);
     }

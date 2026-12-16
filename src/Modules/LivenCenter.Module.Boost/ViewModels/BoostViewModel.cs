@@ -1308,9 +1308,10 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         OnPropertyChanged(nameof(WizardOptionBBorderBrush));
     }
 
-    public async Task RefreshAllAsync()
+    public async Task RefreshAllAsync(bool manageBusy = true)
     {
-        IsBusy = true;
+        if (manageBusy)
+            await Dispatcher.UIThread.InvokeAsync(() => IsBusy = true);
         try
         {
             var env = await Task.Run(() => _inspector.Inspect()).ConfigureAwait(false);
@@ -1319,7 +1320,7 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
             var appx = await _maintService.ScanInstalledBloatwareAsync().ConfigureAwait(false);
             var exclusions = await _maintService.GetDefenderExclusionsAsync().ConfigureAwait(false);
 
-            Dispatcher.UIThread.Post(() =>
+            await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 _env = env;
                 _selectedWin32Priority = env.Win32PrioritySeparationValue is 0x02 or 0x26 or 0x1A
@@ -1370,7 +1371,8 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
         }
         finally
         {
-            Dispatcher.UIThread.Post(() => IsBusy = false);
+            if (manageBusy)
+                await Dispatcher.UIThread.InvokeAsync(() => IsBusy = false);
         }
     }
 
@@ -1669,9 +1671,9 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
             }
 
             AppendApplyLog(95, IsEn ? "Verifying applied parameters on live system..." : "Проверка применённых параметров в системе...");
-            await RefreshAllAsync().ConfigureAwait(false);
+            await RefreshAllAsync(manageBusy: false).ConfigureAwait(false);
 
-            Dispatcher.UIThread.Post(() =>
+            await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 _lastAppliedSnapshot = savedSnap;
                 _lastApplyReverted = false;
@@ -1693,9 +1695,18 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
                 else
                 {
                     ApplyHasErrors = true;
-                    foreach (var err in result.Errors)
-                        ApplyLogLines.Add($"[{DateTime.Now:HH:mm:ss}]  ! {err}");
-                    ApplyOverlayTitle = IsEn ? "Applied with warnings" : "Выполнено с замечаниями";
+                    if (result.Errors.Count > 0)
+                    {
+                        foreach (var err in result.Errors)
+                            ApplyLogLines.Add($"[{DateTime.Now:HH:mm:ss}]  ! {err}");
+                    }
+                    else if (!string.IsNullOrWhiteSpace(result.Message))
+                    {
+                        ApplyLogLines.Add($"[{DateTime.Now:HH:mm:ss}]  ! {result.Message}");
+                    }
+                    ApplyOverlayTitle = result.AppliedCount == 0
+                        ? (IsEn ? "Execution failed" : "Ошибка применения")
+                        : (IsEn ? "Applied with warnings" : "Выполнено с замечаниями");
                     ApplyOverlaySubtitle = result.Message;
                     SetStatus(result.Message, isError: true);
                 }
@@ -1749,9 +1760,9 @@ public sealed class BoostViewModel : INotifyPropertyChanged, IDisposable
             }
 
             AppendApplyLog(95, IsEn ? "Verifying restored values..." : "Проверка восстановленных значений...");
-            await RefreshAllAsync().ConfigureAwait(false);
+            await RefreshAllAsync(manageBusy: false).ConfigureAwait(false);
 
-            Dispatcher.UIThread.Post(() =>
+            await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 ApplyOverlayProgress = 100;
                 IsApplyInProgress = false;

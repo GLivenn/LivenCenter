@@ -48,7 +48,8 @@ public enum BoostOperationKind
     DefenderQuietTuning = 9,
     NetworkAdapterDisablePowerSaving = 10,
     NetworkSecurityHarden = 11,
-    GpuMsiModeEnable = 12
+    GpuMsiModeEnable = 12,
+    ScheduledTasksDisable = 13
 }
 
 public sealed class TweakOperation
@@ -66,6 +67,9 @@ public sealed class TweakOperation
     public string? ServiceName { get; init; }
     public int ApplyStartType { get; init; } = 4;  // 4=Disabled, 3=Manual, 2=Auto
     public int RevertStartType { get; init; } = 3;
+
+    // For ScheduledTasksDisable
+    public IReadOnlyList<string>? TaskPaths { get; init; }
 
     // Optional constraints
     public bool DesktopOnly { get; init; }
@@ -151,6 +155,9 @@ public sealed class SystemEnvironmentInfo
     public bool IsGameModeEnabled { get; set; }
     public int Win32PrioritySeparationValue { get; set; } = 2;
     public HashSet<string> PresentServices { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public bool AreTelemetryTasksDisabled { get; set; }
+    public bool HasNvidiaTelemetry { get; set; }
+    public bool IsNvidiaTelemetryDisabled { get; set; }
 }
 
 public sealed class RegistryBackupItem
@@ -169,6 +176,12 @@ public sealed class ServiceBackupItem
     public int OriginalStartType { get; set; } = 3;
 }
 
+public sealed class ScheduledTaskBackupItem
+{
+    public string TaskPath { get; set; } = string.Empty;
+    public bool WasEnabled { get; set; } = true;
+}
+
 public sealed class RollbackSnapshot
 {
     public string Id { get; set; } = Guid.NewGuid().ToString("N")[..10];
@@ -177,6 +190,7 @@ public sealed class RollbackSnapshot
     public List<string> TweakIds { get; set; } = new();
     public List<RegistryBackupItem> RegistryBackups { get; set; } = new();
     public List<ServiceBackupItem> ServiceBackups { get; set; } = new();
+    public List<ScheduledTaskBackupItem> ScheduledTaskBackups { get; set; } = new();
     public string? OriginalPowerPlanGuid { get; set; }
     public bool? OriginalHibernationEnabled { get; set; }
 }
@@ -244,6 +258,9 @@ public sealed class BoostExecutionPlan
 {
     public bool CreateRestorePoint { get; set; }
     public string RestorePointName { get; set; } = "LivenCenter Boost";
+    public string RestorePointProgressLabel { get; set; } = "Creating Windows System Restore Point...";
+    public string RestorePointSuccessLabel { get; set; } = "Windows System Restore Point created";
+    public string RestorePointSkippedLabel { get; set; } = "Restore Point skipped (System Protection inactive)";
     public List<BoostPlanStep> Steps { get; set; } = new();
 }
 

@@ -110,6 +110,24 @@ public sealed partial class BoostEngine
                                 "MSISupported");
                         }
                         break;
+                    case BoostOperationKind.ScheduledTasksDisable:
+                        if (op.TaskPaths != null)
+                        {
+                            foreach (var tp in op.TaskPaths)
+                            {
+                                if (string.IsNullOrWhiteSpace(tp)) continue;
+                                var enabled = SystemInspector.IsScheduledTaskEnabled(tp);
+                                if (enabled.HasValue)
+                                {
+                                    snap.ScheduledTaskBackups.Add(new ScheduledTaskBackupItem
+                                    {
+                                        TaskPath = tp,
+                                        WasEnabled = enabled.Value
+                                    });
+                                }
+                            }
+                        }
+                        break;
                 }
             }
         }
@@ -136,7 +154,16 @@ public sealed partial class BoostEngine
         var plan = new BoostExecutionPlan
         {
             CreateRestorePoint = createRestorePoint,
-            RestorePointName = $"LivenCenter Boost ({DateTime.Now:yyyy-MM-dd HH:mm})"
+            RestorePointName = $"LivenCenter Boost ({DateTime.Now:yyyy-MM-dd HH:mm})",
+            RestorePointProgressLabel = isEn
+                ? "Creating Windows System Restore Point..."
+                : "Создание Точки восстановления Windows...",
+            RestorePointSuccessLabel = isEn
+                ? "Windows System Restore Point created"
+                : "Точка восстановления Windows создана",
+            RestorePointSkippedLabel = isEn
+                ? "Restore Point skipped (System Protection inactive)"
+                : "Точка восстановления пропущена (Защита системы не активна)"
         };
 
         var requiresReboot = false;
@@ -271,6 +298,20 @@ public sealed partial class BoostEngine
                     : $"Восстановление службы: {sb.ServiceName}",
                 ServiceName = sb.ServiceName,
                 IntArg = Math.Clamp(sb.OriginalStartType, 2, 4)
+            });
+        }
+
+        foreach (var tb in snapshot.ScheduledTaskBackups)
+        {
+            if (string.IsNullOrWhiteSpace(tb.TaskPath)) continue;
+            plan.Steps.Add(new BoostPlanStep
+            {
+                Action = "sched_task_path_toggle",
+                DisplayLabel = isEn
+                    ? $"Restoring task: {tb.TaskPath}"
+                    : $"Восстановление задачи: {tb.TaskPath}",
+                StringArg = tb.TaskPath,
+                IntArg = tb.WasEnabled ? 1 : 0
             });
         }
 
@@ -456,6 +497,22 @@ public sealed partial class BoostEngine
                     });
                 }
                 break;
+
+            case BoostOperationKind.ScheduledTasksDisable:
+                if (op.TaskPaths != null)
+                {
+                    foreach (var tp in op.TaskPaths)
+                    {
+                        if (string.IsNullOrWhiteSpace(tp)) continue;
+                        plan.Steps.Add(new BoostPlanStep
+                        {
+                            Action = "sched_task_path_toggle",
+                            StringArg = tp,
+                            IntArg = enable ? 0 : 1
+                        });
+                    }
+                }
+                break;
         }
     }
 
@@ -476,8 +533,9 @@ public sealed partial class BoostEngine
 
         try
         {
+            // Write plan.json in UTF-8 without BOM; write runner.ps1 WITH UTF-8 BOM so Windows PowerShell 5.1 ALWAYS parses UTF-8 cleanly!
             await File.WriteAllTextAsync(planPath, JsonSerializer.Serialize(plan, JsonOptions), new UTF8Encoding(false), ct).ConfigureAwait(false);
-            await File.WriteAllTextAsync(scriptPath, BuildHardenedRunnerScript(), new UTF8Encoding(false), ct).ConfigureAwait(false);
+            await File.WriteAllTextAsync(scriptPath, BuildHardenedRunnerScript(), new UTF8Encoding(true), ct).ConfigureAwait(false);
 
             var isAdmin = SystemInspector.CheckIsAdministrator();
             if (!isAdmin)
@@ -523,6 +581,7 @@ public sealed partial class BoostEngine
             if (proc == null)
                 return new BoostExecutionResult { Success = false, Message = "Failed to launch elevated helper." };
 
+            var exitCode = -1;
             using (proc)
             {
                 var readLines = 0;
@@ -566,6 +625,7 @@ public sealed partial class BoostEngine
                 }
 
                 await proc.WaitForExitAsync(ct).ConfigureAwait(false);
+                exitCode = proc.ExitCode;
                 DrainProgress();
             }
 
@@ -580,10 +640,15 @@ public sealed partial class BoostEngine
                 }
             }
 
+            var failMsg = isEn
+                ? $"Elevated helper exited with code {exitCode} without producing a report."
+                : $"Системный исполнитель завершился с кодом {exitCode} без отчёта (проверьте права администратора или антивирус).";
+            _host.LogError("Boost", failMsg);
             return new BoostExecutionResult
             {
                 Success = false,
-                Message = "Elevated helper exited without producing a result report."
+                Message = failMsg,
+                Errors = { failMsg }
             };
         }
         catch (Exception ex)
@@ -617,7 +682,7 @@ public sealed partial class BoostEngine
     [GeneratedRegex(@"^[A-Za-z0-9_-]{2,64}$")]
     private static partial Regex SafeServiceNameRegex();
 
-    private static string BuildHardenedRunnerScript()
+    public static string BuildHardenedRunnerScript()
     {
         return """
 param(
@@ -627,22 +692,41 @@ param(
 )
 
 $ErrorActionPreference = 'Continue'
-$plan = Get-Content -Path $PlanPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $errors = New-Object System.Collections.Generic.List[string]
 $applied = 0
 $rpCreated = $false
-$totalProgressUnits = $plan.Steps.Count + $(if ($plan.CreateRestorePoint) { 1 } else { 0 })
-if ($totalProgressUnits -lt 1) { $totalProgressUnits = 1 }
+$totalProgressUnits = 1
 $progressIndex = 0
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
 function Write-LiveProgress([string]$msg) {
     if (-not [string]::IsNullOrWhiteSpace($ProgressPath) -and -not [string]::IsNullOrWhiteSpace($msg)) {
         try {
-            $utf8 = New-Object System.Text.UTF8Encoding($false)
-            [System.IO.File]::AppendAllText($ProgressPath, "$progressIndex|$totalProgressUnits|$msg`n", $utf8)
+            [System.IO.File]::AppendAllText($ProgressPath, "$progressIndex|$totalProgressUnits|$msg`n", $utf8NoBom)
         } catch {}
     }
 }
+
+function Write-FinalResult([bool]$ok, [string]$msg) {
+    $outObj = [PSCustomObject]@{
+        Success = $ok
+        WasCancelledByUser = $false
+        RestorePointCreated = $rpCreated
+        RequiresReboot = $false
+        AppliedCount = $applied
+        Message = $msg
+        Errors = @($errors)
+    }
+    $jsonText = $outObj | ConvertTo-Json -Depth 5
+    [System.IO.File]::WriteAllText($ResultPath, $jsonText, $utf8NoBom)
+}
+
+try {
+    $planRaw = [System.IO.File]::ReadAllText($PlanPath, $utf8NoBom)
+    $plan = $planRaw | ConvertFrom-Json
+    $stepCount = if ($null -ne $plan.Steps) { $plan.Steps.Count } else { 0 }
+    $totalProgressUnits = $stepCount + $(if ($plan.CreateRestorePoint) { 1 } else { 0 })
+    if ($totalProgressUnits -lt 1) { $totalProgressUnits = 1 }
 
 function Get-RegRoot([string]$hive) {
     if ($hive -eq 'HKCU') { return [Microsoft.Win32.Registry]::CurrentUser }
@@ -748,13 +832,16 @@ public static class LivenSrNative {
 }
 
 if ($plan.CreateRestorePoint) {
-    Write-LiveProgress "Создание Точки восстановления Windows..."
+    $rpStartLabel = if (-not [string]::IsNullOrWhiteSpace($plan.RestorePointProgressLabel)) { $plan.RestorePointProgressLabel } else { "Creating Windows System Restore Point..." }
+    Write-LiveProgress $rpStartLabel
     $rpCreated = Create-NativeRestorePoint $plan.RestorePointName
     $progressIndex++
     if ($rpCreated) {
-        Write-LiveProgress "✓ Точка восстановления Windows создана"
+        $rpOkLabel = if (-not [string]::IsNullOrWhiteSpace($plan.RestorePointSuccessLabel)) { $plan.RestorePointSuccessLabel } else { "Windows System Restore Point created" }
+        Write-LiveProgress $rpOkLabel
     } else {
-        Write-LiveProgress "• Точка восстановления пропущена (Защита системы не активна)"
+        $rpSkipLabel = if (-not [string]::IsNullOrWhiteSpace($plan.RestorePointSkippedLabel)) { $plan.RestorePointSkippedLabel } else { "Restore Point skipped" }
+        Write-LiveProgress $rpSkipLabel
     }
 }
 
@@ -1019,22 +1106,38 @@ public static class LivenMemoryPurge {
                     $applied++
                 }
             }
+            'sched_task_path_toggle' {
+                $tPath = [string]$step.StringArg
+                if (-not [string]::IsNullOrWhiteSpace($tPath) -and $tPath -match '^\\[A-Za-z0-9 _\\.{}-]+$') {
+                    & schtasks.exe /Query /TN $tPath 2>&1 | Out-Null
+                    if ($LASTEXITCODE -eq 0) {
+                        if ([int]$step.IntArg -eq 1) {
+                            & schtasks.exe /Change /TN $tPath /ENABLE 2>&1 | Out-Null
+                        } else {
+                            & schtasks.exe /Change /TN $tPath /DISABLE 2>&1 | Out-Null
+                        }
+                        if ($LASTEXITCODE -eq 0) {
+                            $applied++
+                        }
+                    }
+                }
+            }
         }
     } catch {
-        $errors.Add("$($step.Action): $($_.Exception.Message)")
+        $errMsg = "$($step.Action): $($_.Exception.Message)"
+        $errors.Add($errMsg)
+        Write-LiveProgress "ERROR: $errMsg"
     }
 }
 
-$outObj = [PSCustomObject]@{
-    Success = ($errors.Count -eq 0)
-    WasCancelledByUser = $false
-    RestorePointCreated = $rpCreated
-    RequiresReboot = $false
-    AppliedCount = $applied
-    Message = if ($errors.Count -eq 0) { "OK" } else { ($errors -join '; ') }
-    Errors = @($errors)
+$finalMsg = if ($errors.Count -eq 0) { "OK" } else { ($errors -join '; ') }
+Write-FinalResult ($errors.Count -eq 0) $finalMsg
+} catch {
+    $fatal = "Runner fatal error: $($_.Exception.Message)"
+    $errors.Add($fatal)
+    Write-LiveProgress "ERROR: $fatal"
+    Write-FinalResult $false $fatal
 }
-$outObj | ConvertTo-Json -Depth 5 | Set-Content -Path $ResultPath -Encoding UTF8
 """;
     }
 }

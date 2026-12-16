@@ -235,6 +235,13 @@ public static class TweakCatalog
                 Risk = BoostRiskLevel.Safe,
                 InSafePreset = true,
                 SourceTag = "BoosterX + LLC",
+                CustomProbe = _ =>
+                {
+                    var lastAccess = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate");
+                    var eightDotThree = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisable8dot3NameCreation");
+                    // Bit 0 == 1 means Last Access updates are disabled (both 0x80000001 User Managed & 0x80000003 System Managed)
+                    return lastAccess.HasValue && (lastAccess.Value & 1) == 1 && eightDotThree == 1;
+                },
                 Operations = new[]
                 {
                     RegString("HKCU", @"Control Panel\Mouse", "MouseSpeed", "0", "1"),
@@ -366,6 +373,13 @@ public static class TweakCatalog
                 Risk = BoostRiskLevel.Safe,
                 InSafePreset = true,
                 SourceTag = "BoosterX + LLC",
+                CustomProbe = _ =>
+                {
+                    var lastAccess = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate");
+                    var eightDotThree = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisable8dot3NameCreation");
+                    // Bit 0 == 1 means Last Access updates are disabled (both 0x80000001 User Managed & 0x80000003 System Managed)
+                    return lastAccess.HasValue && (lastAccess.Value & 1) == 1 && eightDotThree == 1;
+                },
                 Operations = new[]
                 {
                     RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Dsh", "AllowNewsAndInterests", 0, null, revertDelete: true),
@@ -391,6 +405,13 @@ public static class TweakCatalog
                 Risk = BoostRiskLevel.Safe,
                 InSafePreset = true,
                 SourceTag = "BoosterX + LLC",
+                CustomProbe = _ =>
+                {
+                    var lastAccess = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate");
+                    var eightDotThree = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisable8dot3NameCreation");
+                    // Bit 0 == 1 means Last Access updates are disabled (both 0x80000001 User Managed & 0x80000003 System Managed)
+                    return lastAccess.HasValue && (lastAccess.Value & 1) == 1 && eightDotThree == 1;
+                },
                 Operations = new[]
                 {
                     RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-338387Enabled", 0, 1),
@@ -558,6 +579,13 @@ public static class TweakCatalog
                 Risk = BoostRiskLevel.Safe,
                 InSafePreset = true,
                 SourceTag = "BoosterX + LLC",
+                CustomProbe = _ =>
+                {
+                    var lastAccess = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate");
+                    var eightDotThree = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisable8dot3NameCreation");
+                    // Bit 0 == 1 means Last Access updates are disabled (both 0x80000001 User Managed & 0x80000003 System Managed)
+                    return lastAccess.HasValue && (lastAccess.Value & 1) == 1 && eightDotThree == 1;
+                },
                 Operations = new[]
                 {
                     RegDword("HKLM", @"SYSTEM\CurrentControlSet\Control\Session Manager\Power", "HiberbootEnabled", 0, 1)
@@ -582,6 +610,13 @@ public static class TweakCatalog
                 Risk = BoostRiskLevel.Safe,
                 InSafePreset = true,
                 SourceTag = "BoosterX + LLC",
+                CustomProbe = _ =>
+                {
+                    var lastAccess = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate");
+                    var eightDotThree = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisable8dot3NameCreation");
+                    // Bit 0 == 1 means Last Access updates are disabled (both 0x80000001 User Managed & 0x80000003 System Managed)
+                    return lastAccess.HasValue && (lastAccess.Value & 1) == 1 && eightDotThree == 1;
+                },
                 Operations = new[]
                 {
                     new TweakOperation { Kind = BoostOperationKind.SsdTrimEnable },
@@ -612,6 +647,13 @@ public static class TweakCatalog
                 Risk = BoostRiskLevel.Safe,
                 InSafePreset = true,
                 SourceTag = "BoosterX + LLC",
+                CustomProbe = _ =>
+                {
+                    var lastAccess = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate");
+                    var eightDotThree = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisable8dot3NameCreation");
+                    // Bit 0 == 1 means Last Access updates are disabled (both 0x80000001 User Managed & 0x80000003 System Managed)
+                    return lastAccess.HasValue && (lastAccess.Value & 1) == 1 && eightDotThree == 1;
+                },
                 Operations = new[]
                 {
                     RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\DataCollection", "AllowTelemetry", 0, null, revertDelete: true),
@@ -643,6 +685,13 @@ public static class TweakCatalog
                 Risk = BoostRiskLevel.Safe,
                 InSafePreset = true,
                 SourceTag = "BoosterX + LLC",
+                CustomProbe = _ =>
+                {
+                    var lastAccess = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate");
+                    var eightDotThree = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisable8dot3NameCreation");
+                    // Bit 0 == 1 means Last Access updates are disabled (both 0x80000001 User Managed & 0x80000003 System Managed)
+                    return lastAccess.HasValue && (lastAccess.Value & 1) == 1 && eightDotThree == 1;
+                },
                 Operations = new[]
                 {
                     RegDword("HKLM", @"SOFTWARE\Microsoft\Windows\Windows Error Reporting", "Disabled", 1, 0),
@@ -752,6 +801,171 @@ public static class TweakCatalog
             },
             new()
             {
+                Id = "disable-telemetry-tasks",
+                Group = BoostSectionGroup.Telemetry,
+                IconKey = "timer",
+                SubGroupRu = "Приватность и телеметрия",
+                SubGroupEn = "Privacy & Telemetry",
+                TitleRu = "Отключить задачи телеметрии в Планировщике (CompatTelRunner / CEIP)",
+                TitleEn = "Disable Telemetry Scheduled Tasks (CompatTelRunner / CEIP)",
+                DescriptionRu = "Отключает тяжёлые фоновые задания Windows в Планировщике: Microsoft Compatibility Appraiser (CompatTelRunner), ProgramDataUpdater, Consolidator, UsbCeip, DiskDiagnosticDataCollector, Feedback Siuf и MapsUpdate.",
+                DescriptionEn = "Disables heavy scheduled telemetry jobs: Microsoft Compatibility Appraiser (CompatTelRunner), ProgramDataUpdater, Consolidator, UsbCeip, DiskDiagnosticDataCollector, Feedback Siuf & MapsUpdate.",
+                WhatBreaksRu = "Ничего — устраняет внезапные всплески нагрузки диска/ЦП от CompatTelRunner. Полностью обратимо в 1 клик.",
+                WhatBreaksEn = "Nothing — stops sudden CompatTelRunner CPU/disk spikes. 100% reversible in 1 click.",
+                Impact = BoostImpactLevel.High,
+                ImpactTagRu = "Диск / ЦП / Фон",
+                ImpactTagEn = "Disk / CPU / Idle",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                SourceTag = "BoosterX + LLC",
+                CustomProbe = env => env.AreTelemetryTasksDisabled,
+                Operations = new[]
+                {
+                    new TweakOperation
+                    {
+                        Kind = BoostOperationKind.ScheduledTasksDisable,
+                        TaskPaths = new[]
+                        {
+                            @"\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser",
+                            @"\Microsoft\Windows\Application Experience\ProgramDataUpdater",
+                            @"\Microsoft\Windows\Application Experience\StartupAppTask",
+                            @"\Microsoft\Windows\Customer Experience Improvement Program\Consolidator",
+                            @"\Microsoft\Windows\Customer Experience Improvement Program\UsbCeip",
+                            @"\Microsoft\Windows\DiskDiagnostic\Microsoft-Windows-DiskDiagnosticDataCollector",
+                            @"\Microsoft\Windows\Feedback\Siuf\DmClient",
+                            @"\Microsoft\Windows\Feedback\Siuf\DmClientOnScenarioDownload",
+                            @"\Microsoft\Windows\Maps\MapsToastTask",
+                            @"\Microsoft\Windows\Maps\MapsUpdateTask",
+                            @"\Microsoft\Windows\Autochk\Proxy"
+                        }
+                    }
+                }
+            },
+            new()
+            {
+                Id = "disable-tailored-inking",
+                Group = BoostSectionGroup.Telemetry,
+                IconKey = "keyboard",
+                SubGroupRu = "Приватность и телеметрия",
+                SubGroupEn = "Privacy & Telemetry",
+                TitleRu = "Отключить персонализацию, запросы отзывов и сбор ввода",
+                TitleEn = "Disable Tailored Experiences, Feedback & Typing Collection",
+                DescriptionRu = "Запрещает Windows собирать статистику нажатий клавиш и рукописного ввода (Inking & Typing), отключает персонализированные рекомендации на базе диагностики и всплывающие окна «Оцените Windows».",
+                DescriptionEn = "Stops Windows from collecting typing/inking data, disables diagnostic-based tailored experiences, and silences 'Rate Windows' feedback prompts.",
+                WhatBreaksRu = "Не будет персонализированных подсказок ввода/рукописного текста от Microsoft.",
+                WhatBreaksEn = "Microsoft personalized typing/inking suggestions will be disabled.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Приватность",
+                ImpactTagEn = "Privacy",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                SourceTag = "BoosterX",
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Privacy", "TailoredExperiencesWithDiagnosticDataEnabled", 0, 1),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\CloudContent", "DisableTailoredExperiencesWithDiagnosticData", 1, null, revertDelete: true),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\DataCollection", "DoNotShowFeedbackNotifications", 1, null, revertDelete: true),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Siuf\Rules", "NumberOfSIUFInPeriod", 0, null, revertDelete: true),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\InputPersonalization", "RestrictImplicitInkCollection", 1, 0),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\InputPersonalization", "RestrictImplicitTextCollection", 1, 0),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\InputPersonalization\TrainedDataStore", "HarvestContacts", 0, 1),
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Personalization\Settings", "AcceptedPrivacyPolicy", 0, 1)
+                }
+            },
+            new()
+            {
+                Id = "disable-app-diagnostics",
+                Group = BoostSectionGroup.Telemetry,
+                IconKey = "lock",
+                SubGroupRu = "Приватность и телеметрия",
+                SubGroupEn = "Privacy & Telemetry",
+                TitleRu = "Запретить трекинг запусков и диагностику приложений",
+                TitleEn = "Disable App Launch Tracking & App Diagnostics",
+                DescriptionRu = "Отключает отслеживание запускаемых программ для меню «Пуск» (Start_TrackProgs=0) и запрещает Store-приложениям читать диагностическую информацию о других запущенных программах.",
+                DescriptionEn = "Stops Windows from tracking app launches for Start suggestions (Start_TrackProgs=0) and blocks apps from reading diagnostics about your other running apps.",
+                WhatBreaksRu = "В меню «Пуск» перестанет формироваться список «Часто используемые».",
+                WhatBreaksEn = "Start menu will no longer generate a 'Most used' app list.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Приватность",
+                ImpactTagEn = "Privacy",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                SourceTag = "BoosterX",
+                Operations = new[]
+                {
+                    RegDword("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_TrackProgs", 0, 1),
+                    RegString("HKCU", @"SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\appDiagnostics", "Value", "Deny", "Allow"),
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\AppPrivacy", "LetAppsGetDiagnosticInfo", 2, null, revertDelete: true)
+                }
+            },
+            new()
+            {
+                Id = "disable-maps-autoupdate",
+                Group = BoostSectionGroup.Telemetry,
+                IconKey = "map-pin",
+                SubGroupRu = "Приватность и телеметрия",
+                SubGroupEn = "Privacy & Telemetry",
+                TitleRu = "Отключить автообновление автономных карт (MapsBroker)",
+                TitleEn = "Disable Offline Maps Auto-Update (MapsBroker)",
+                DescriptionRu = "Отключает фоновую службу диспетчера скачанных карт (MapsBroker) и политику автообновления карт Windows в фоне.",
+                DescriptionEn = "Disables the background Downloaded Maps Manager service (MapsBroker) and automatic background offline map downloads.",
+                WhatBreaksRu = "Встроенное приложение «Карты Windows» не сможет само обновлять офлайн-карты в фоне (Google/Яндекс Карты в браузере работают без изменений).",
+                WhatBreaksEn = "Built-in Windows Maps app won't auto-download offline map updates (web maps in browsers are unaffected).",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Фон / Трафик",
+                ImpactTagEn = "Idle / Traffic",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                SourceTag = "BoosterX",
+                Operations = new[]
+                {
+                    RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\Maps", "AutoDownloadAndUpdateMapData", 0, null, revertDelete: true),
+                    Svc("MapsBroker", 4, 2)
+                }
+            },
+            new()
+            {
+                Id = "disable-nvidia-telemetry",
+                Group = BoostSectionGroup.Telemetry,
+                IconKey = "gpu",
+                SubGroupRu = "Приватность и телеметрия",
+                SubGroupEn = "Privacy & Telemetry",
+                TitleRu = "Отключить телеметрию драйвера NVIDIA",
+                TitleEn = "Disable NVIDIA Driver Telemetry",
+                DescriptionRu = "Отключает фоновую службу NVIDIA Telemetry Container (NvTelemetryContainer) и задачи отчётности драйвера NVIDIA в Планировщике.",
+                DescriptionEn = "Disables the background NVIDIA Telemetry Container service and NVIDIA crash/telemetry scheduled tasks.",
+                WhatBreaksRu = "Драйвер видеокарты и игры работают без изменений; перестанет отправляться диагностика NVIDIA.",
+                WhatBreaksEn = "GPU driver and games work normally; NVIDIA telemetry reporting stops.",
+                Impact = BoostImpactLevel.Low,
+                ImpactTagRu = "Приватность / Фон",
+                ImpactTagEn = "Privacy / Idle",
+                Risk = BoostRiskLevel.Safe,
+                InSafePreset = true,
+                SourceTag = "BoosterX",
+                CustomProbe = env => env.IsNvidiaTelemetryDisabled,
+                CapabilityCheck = env => env.HasNvidiaTelemetry
+                    ? (true, string.Empty, string.Empty)
+                    : (false, $"Служба телеметрии NVIDIA не найдена (обнаружена видеокарта: {env.GpuName})",
+                              $"NVIDIA telemetry service not found (detected GPU: {env.GpuName})"),
+                Operations = new[]
+                {
+                    Svc("NvTelemetryContainer", 4, 2),
+                    new TweakOperation
+                    {
+                        Kind = BoostOperationKind.ScheduledTasksDisable,
+                        TaskPaths = new[]
+                        {
+                            @"\NvTmRep_CrashReport1_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}",
+                            @"\NvTmRep_CrashReport2_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}",
+                            @"\NvTmRep_CrashReport3_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}",
+                            @"\NvTmRep_CrashReport4_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}",
+                            @"\NvTmMon_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}"
+                        }
+                    }
+                }
+            },
+            new()
+            {
                 Id = "disable-uwp-background",
                 Group = BoostSectionGroup.SystemPower,
                 IconKey = "layers",
@@ -797,6 +1011,13 @@ public static class TweakCatalog
                 Risk = BoostRiskLevel.Safe,
                 InSafePreset = true,
                 SourceTag = "BoosterX + LLC",
+                CustomProbe = _ =>
+                {
+                    var lastAccess = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate");
+                    var eightDotThree = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisable8dot3NameCreation");
+                    // Bit 0 == 1 means Last Access updates are disabled (both 0x80000001 User Managed & 0x80000003 System Managed)
+                    return lastAccess.HasValue && (lastAccess.Value & 1) == 1 && eightDotThree == 1;
+                },
                 Operations = new[]
                 {
                     RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", "ExcludeWUDriversInQualityUpdate", 1, null, revertDelete: true),
@@ -853,6 +1074,13 @@ public static class TweakCatalog
                 Risk = BoostRiskLevel.Safe,
                 InSafePreset = true,
                 SourceTag = "BoosterX + LLC",
+                CustomProbe = _ =>
+                {
+                    var lastAccess = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisableLastAccessUpdate");
+                    var eightDotThree = SystemInspector.ReadRegistryDWord("HKLM", @"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisable8dot3NameCreation");
+                    // Bit 0 == 1 means Last Access updates are disabled (both 0x80000001 User Managed & 0x80000003 System Managed)
+                    return lastAccess.HasValue && (lastAccess.Value & 1) == 1 && eightDotThree == 1;
+                },
                 Operations = new[]
                 {
                     RegDword("HKLM", @"SOFTWARE\Policies\Microsoft\WindowsStore", "AutoDownload", 2, null, revertDelete: true)

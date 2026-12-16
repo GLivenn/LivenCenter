@@ -939,6 +939,93 @@ public sealed class SecurityAndModuleTests
         }
     }
 
+    [Fact]
+    public void Boost_RunnerScript_IsPureAscii_AndExecutesRealHkcuPlanCleanly()
+    {
+        var script = BoostEngine.BuildHardenedRunnerScript();
+
+        // Pure ASCII guarantees Windows PowerShell 5.1 can NEVER misparse Cyrillic/UTF-8 bytes regardless of codepage!
+        Assert.All(script, ch => Assert.True(ch <= 127, $"Non-ASCII character U+{(int)ch:X4} found in runner.ps1"));
+
+        if (!OperatingSystem.IsWindows())
+            return;
+
+        var sandbox = Path.Combine(Path.GetTempPath(), "liven_runner_e2e_" + Guid.NewGuid().ToString("N"));
+        var testRegSubKey = $@"Software\LivenCenter_UnitTest_{Guid.NewGuid():N}";
+        Directory.CreateDirectory(sandbox);
+        try
+        {
+            var scriptPath = Path.Combine(sandbox, "runner.ps1");
+            var planPath = Path.Combine(sandbox, "plan.json");
+            var resultPath = Path.Combine(sandbox, "result.json");
+            var progressPath = Path.Combine(sandbox, "progress.log");
+
+            File.WriteAllText(scriptPath, script, new System.Text.UTF8Encoding(true));
+
+            var plan = new BoostExecutionPlan
+            {
+                CreateRestorePoint = false,
+                Steps =
+                {
+                    new BoostPlanStep
+                    {
+                        Action = "reg_set",
+                        DisplayLabel = "Применение: Тестовый ключ SSD",
+                        Hive = "HKCU",
+                        SubKey = testRegSubKey,
+                        ValueName = "TestDword",
+                        ValueKind = "DWord",
+                        ValueData = unchecked((int)0x80000001).ToString()
+                    },
+                    new BoostPlanStep
+                    {
+                        Action = "reg_del",
+                        DisplayLabel = "Сброс: Тестовый ключ SSD",
+                        Hive = "HKCU",
+                        SubKey = testRegSubKey,
+                        ValueName = "TestDword"
+                    }
+                }
+            };
+
+            var jsonOpts = new System.Text.Json.JsonSerializerOptions { WriteIndented = true, PropertyNameCaseInsensitive = true };
+            File.WriteAllText(planPath, System.Text.Json.JsonSerializer.Serialize(plan, jsonOpts), new System.Text.UTF8Encoding(false));
+
+            var psi = new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = "powershell.exe",
+                Arguments = $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"{scriptPath}\" -PlanPath \"{planPath}\" -ResultPath \"{resultPath}\" -ProgressPath \"{progressPath}\"",
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true
+            };
+
+            using var proc = System.Diagnostics.Process.Start(psi)!;
+            var stderr = proc.StandardError.ReadToEnd();
+            Assert.True(proc.WaitForExit(15000), "runner.ps1 timed out");
+            Assert.Equal(0, proc.ExitCode);
+            Assert.True(string.IsNullOrWhiteSpace(stderr), $"Unexpected PowerShell stderr: {stderr}");
+
+            Assert.True(File.Exists(resultPath), "result.json was not written");
+            var res = System.Text.Json.JsonSerializer.Deserialize<BoostExecutionResult>(File.ReadAllText(resultPath), jsonOpts);
+            Assert.NotNull(res);
+            Assert.True(res!.Success, $"Runner failed: {res.Message}");
+            Assert.Equal(2, res.AppliedCount);
+            Assert.Empty(res.Errors);
+
+            Assert.True(File.Exists(progressPath), "progress.log was not written");
+            var progressText = File.ReadAllText(progressPath, System.Text.Encoding.UTF8);
+            Assert.Contains("Применение: Тестовый ключ SSD", progressText);
+            Assert.Contains("Сброс: Тестовый ключ SSD", progressText);
+        }
+        finally
+        {
+            try { Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(testRegSubKey, throwOnMissingSubKey: false); } catch { }
+            try { if (Directory.Exists(sandbox)) Directory.Delete(sandbox, true); } catch { }
+        }
+    }
+
     private sealed class FakeHostContext : IHostContext
     {
         public FakeHostContext(string moduleDir) => ModuleDirectory = moduleDir;
