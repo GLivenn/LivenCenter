@@ -1,7 +1,7 @@
 {
   "id": "AppHub",
   "name": "AppHub",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "descriptionRu": "Установка софта пресетами и чистое удаление программ",
   "descriptionEn": "Preset app installer & deep uninstaller for Windows",
   "longDescriptionRu": "Устанавливайте проверенные программы одним нажатием или собственными пресетами — идеально после переустановки Windows. Встроенный деинсталлятор умеет находить и безопасно очищать остаточные файлы и ключи реестра.",
@@ -21,5 +21,5 @@
     "Install presets"
   ],
   "githubBranch": "module/app-hub",
-  "minHostVersion": "1.0.0"
+  "minHostVersion": "1.2.0"
 }

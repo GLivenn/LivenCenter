@@ -81,6 +81,7 @@ try {
 
     $moduleHashes = @{}
     $moduleVersions = @{}
+    $moduleMinHosts = @{}
     $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
     foreach ($mod in $modules) {
@@ -101,6 +102,8 @@ try {
         $manifestObj = Get-Content (Join-Path $modStageDir "module.json") -Raw -Encoding UTF8 | ConvertFrom-Json
         $modVer = if ($manifestObj.version) { [string]$manifestObj.version } else { $coreVersion }
         $moduleVersions[$mod.Id] = $modVer
+        $modMinHost = if ($manifestObj.minHostVersion) { [string]$manifestObj.minHostVersion } else { "1.0.0" }
+        $moduleMinHosts[$mod.Id] = $modMinHost
 
         $modZipName = "$($mod.Id)-$modVer.zip"
         $modZipPath = Join-Path $readyModulesDir $modZipName
@@ -216,6 +219,9 @@ try {
                 $entry.version = $ver
                 $entry.sha256 = $moduleHashes[$entry.id]
                 $entry.downloadUrl = $expectedUrl
+                if ($moduleMinHosts.ContainsKey($entry.id)) {
+                    $entry.minHostVersion = $moduleMinHosts[$entry.id]
+                }
             } else {
                 # Remove duplicate ZIP for already-published unchanged module version so 3_Ready_Build_GitHub
                 # contains ONLY new/updated release archives matching registry.json SHA-256!

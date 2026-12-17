@@ -1,7 +1,7 @@
 {
   "id": "SMDownloader",
   "name": "SMDownloader",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "descriptionRu": "Загрузка видео и аудио с YouTube, Twitch и TikTok",
   "descriptionEn": "Download video & audio from YouTube, Twitch & TikTok",
   "longDescriptionRu": "Скачивайте ролики, стримы и аудиодорожки с YouTube, Twitch и TikTok в высоком качестве без рекламы, лимитов скорости и водяных знаков. Поддерживает пакетную загрузку по списку ссылок, выбор формата и работу через собственный прокси.",
@@ -21,5 +21,5 @@
     "yt-dlp + ffmpeg engine"
   ],
   "githubBranch": "module/sm-downloader",
-  "minHostVersion": "1.0.0"
+  "minHostVersion": "1.2.0"
 }

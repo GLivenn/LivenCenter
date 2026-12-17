@@ -12,7 +12,7 @@ public sealed class AppHubModule : ILivenModule
 
     public string Id => "AppHub";
     public string DisplayName => "AppHub";
-    public string Version => "1.1.0";
+    public string Version => "1.2.0";
     public string IconPathData => "M4 4H10V10H4ZM14 4H20V10H14ZM4 14H10V20H4ZM14 14H20V20H14Z";
     public bool HasSettings => true;
 

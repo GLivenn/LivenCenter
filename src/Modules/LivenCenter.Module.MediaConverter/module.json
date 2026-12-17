@@ -1,7 +1,7 @@
 {
   "id": "MediaConverter",
   "name": "MediaConverter",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "descriptionRu": "Локальная конвертация видео, аудио и фото без лимитов",
   "descriptionEn": "Offline video, audio & photo converter with zero limits",
   "longDescriptionRu": "Конвертируйте видео, аудио и изображения между популярными форматами (MP4, MKV, MP3, FLAC, PNG, WebP и др.) прямо на компьютере. Работает полностью офлайн на базе FFmpeg без отправки файлов в облако и без ограничений по размеру.",
@@ -21,5 +21,5 @@
     "Offline local conversion"
   ],
   "githubBranch": "module/media-converter",
-  "minHostVersion": "1.0.0"
+  "minHostVersion": "1.2.0"
 }

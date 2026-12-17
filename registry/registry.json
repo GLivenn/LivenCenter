@@ -5,7 +5,7 @@
                     {
                         "id":  "SMDownloader",
                         "name":  "SMDownloader",
-                        "version":  "1.1.0",
+                        "version":  "1.2.0",
                         "descriptionRu":  "Загрузка видео и аудио с YouTube, Twitch и TikTok",
                         "descriptionEn":  "Download video \u0026 audio from YouTube, Twitch \u0026 TikTok",
                         "longDescriptionRu":  "Скачивайте ролики, стримы и аудиодорожки с YouTube, Twitch и TikTok в высоком качестве без рекламы, лимитов скорости и водяных знаков. Поддерживает пакетную загрузку по списку ссылок, выбор формата и работу через собственный прокси.",
@@ -25,14 +25,14 @@
                                               "yt-dlp + ffmpeg engine"
                                           ],
                         "githubBranch":  "module/sm-downloader",
-                        "downloadUrl":  "https://github.com/GLivenn/LivenCenter/releases/download/mod-SMDownloader-v1.1.0/SMDownloader-1.1.0.zip",
-                        "sha256":  "50cda17613e1b04924650d34a3af8e69b4c51eb42ff49e2f2727ceee8440c914",
-                        "minHostVersion":  "1.0.0"
+                        "downloadUrl":  "https://github.com/GLivenn/LivenCenter/releases/download/mod-SMDownloader-v1.2.0/SMDownloader-1.2.0.zip",
+                        "sha256":  "7ef746f676905c854894022f06af42871918f1400850e7879ab288b246e1c7b1",
+                        "minHostVersion":  "1.2.0"
                     },
                     {
                         "id":  "AppHub",
                         "name":  "AppHub",
-                        "version":  "1.1.0",
+                        "version":  "1.2.0",
                         "descriptionRu":  "Установка софта пресетами и чистое удаление программ",
                         "descriptionEn":  "Preset app installer \u0026 deep uninstaller for Windows",
                         "longDescriptionRu":  "Устанавливайте проверенные программы одним нажатием или собственными пресетами — идеально после переустановки Windows. Встроенный деинсталлятор умеет находить и безопасно очищать остаточные файлы и ключи реестра.",
@@ -52,14 +52,14 @@
                                               "Install presets"
                                           ],
                         "githubBranch":  "module/app-hub",
-                        "downloadUrl":  "https://github.com/GLivenn/LivenCenter/releases/download/mod-AppHub-v1.1.0/AppHub-1.1.0.zip",
-                        "sha256":  "a3b06be4c2488154067ce44f43678509c61c4157f6d1a4020c2b021abf11ee09",
-                        "minHostVersion":  "1.0.0"
+                        "downloadUrl":  "https://github.com/GLivenn/LivenCenter/releases/download/mod-AppHub-v1.2.0/AppHub-1.2.0.zip",
+                        "sha256":  "977ecdec1f8a76924a1a2bd98ab2702ca8d58fbc3bdbf1b047f6b07b102b3a16",
+                        "minHostVersion":  "1.2.0"
                     },
                     {
                         "id":  "MediaConverter",
                         "name":  "MediaConverter",
-                        "version":  "1.1.0",
+                        "version":  "1.2.0",
                         "descriptionRu":  "Локальная конвертация видео, аудио и фото без лимитов",
                         "descriptionEn":  "Offline video, audio \u0026 photo converter with zero limits",
                         "longDescriptionRu":  "Конвертируйте видео, аудио и изображения между популярными форматами (MP4, MKV, MP3, FLAC, PNG, WebP и др.) прямо на компьютере. Работает полностью офлайн на базе FFmpeg без отправки файлов в облако и без ограничений по размеру.",
@@ -79,9 +79,9 @@
                                               "Offline local conversion"
                                           ],
                         "githubBranch":  "module/media-converter",
-                        "downloadUrl":  "https://github.com/GLivenn/LivenCenter/releases/download/mod-MediaConverter-v1.1.0/MediaConverter-1.1.0.zip",
-                        "sha256":  "6d27544f28f5fd1ef5a5c1e4f60327d4266fe9b79eaa4bf2a45b1de6a12b9c17",
-                        "minHostVersion":  "1.0.0"
+                        "downloadUrl":  "https://github.com/GLivenn/LivenCenter/releases/download/mod-MediaConverter-v1.2.0/MediaConverter-1.2.0.zip",
+                        "sha256":  "45c9c5d8bb62df8f02271eabcf1cb11dedc9a681bfdc2dd05840b851191e661a",
+                        "minHostVersion":  "1.2.0"
                     },
                     {
                         "id":  "Boost",
