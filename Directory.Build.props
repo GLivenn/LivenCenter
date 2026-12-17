@@ -13,6 +13,12 @@
     <Product>LivenCenter</Product>
     <Copyright>Copyright (c) 2026 GLivenn</Copyright>
     <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildThisFileDirectory)=/src/</PathMap>
     <AvaloniaVersion>11.2.5</AvaloniaVersion>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
 </Project>
