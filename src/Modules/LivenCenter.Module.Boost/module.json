@@ -21,5 +21,5 @@
     "System restore point & rollback snapshots"
   ],
   "githubBranch": "module/boost",
-  "minHostVersion": "1.1.0"
+  "minHostVersion": "1.2.0"
 }

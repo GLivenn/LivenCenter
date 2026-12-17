@@ -9,7 +9,8 @@
 param(
     [string]$Configuration = "Release",
     [string]$Runtime = "win-x64",
-    [switch]$SkipTests = $false
+    [switch]$SkipTests = $false,
+    [string[]]$RefreshModules = @()
 )
 
 $ErrorActionPreference = "Stop"
@@ -208,8 +209,9 @@ try {
         if ($moduleHashes.ContainsKey($entry.id)) {
             $ver = $moduleVersions[$entry.id]
             $expectedUrl = "$repoBase/releases/download/mod-$($entry.id)-v$ver/$($entry.id)-$ver.zip"
-            # Preserve sha256 ONLY if this exact version is already published on origin/main
-            $alreadyPublished = $publishedVersions.ContainsKey($entry.id) -and ($publishedVersions[$entry.id] -eq $ver) -and (-not [string]::IsNullOrWhiteSpace($entry.sha256))
+            # Preserve sha256 ONLY if this exact version is already published on origin/main and not explicitly refreshed
+            $forceRefresh = $RefreshModules -contains $entry.id
+            $alreadyPublished = (-not $forceRefresh) -and $publishedVersions.ContainsKey($entry.id) -and ($publishedVersions[$entry.id] -eq $ver) -and (-not [string]::IsNullOrWhiteSpace($entry.sha256))
             if (-not $alreadyPublished) {
                 $entry.version = $ver
                 $entry.sha256 = $moduleHashes[$entry.id]
