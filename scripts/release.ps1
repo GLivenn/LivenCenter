@@ -126,9 +126,11 @@ try {
                 New-Item -ItemType Directory -Force -Path $mBackup | Out-Null
                 Copy-Item $_.FullName (Join-Path $mBackup $_.Name) -Force
             }
-            if (Test-Path (Join-Path $_.FullName "bin")) {
-                New-Item -ItemType Directory -Force -Path $mBackup | Out-Null
-                Copy-Item (Join-Path $_.FullName "bin") (Join-Path $mBackup "bin") -Recurse -Force
+            foreach ($subDir in @("bin", "backups")) {
+                if (Test-Path (Join-Path $_.FullName $subDir)) {
+                    New-Item -ItemType Directory -Force -Path $mBackup | Out-Null
+                    Copy-Item (Join-Path $_.FullName $subDir) (Join-Path $mBackup $subDir) -Recurse -Force
+                }
             }
         }
     }
@@ -212,6 +214,12 @@ try {
                 $entry.version = $ver
                 $entry.sha256 = $moduleHashes[$entry.id]
                 $entry.downloadUrl = $expectedUrl
+            } else {
+                # Remove duplicate ZIP for already-published unchanged module version so 3_Ready_Build_GitHub
+                # contains ONLY new/updated release archives matching registry.json SHA-256!
+                $dupZip = Join-Path $readyModulesDir "$($entry.id)-$ver.zip"
+                if (Test-Path $dupZip) { Remove-Item -Force $dupZip }
+                Write-Host "  = $($entry.id)-$ver.zip already published on GitHub (SHA-256 preserved; skipped redundant upload ZIP)" -ForegroundColor DarkGray
             }
         }
     }
